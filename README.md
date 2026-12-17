@@ -10,7 +10,7 @@ Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI
 
 ## 🚀 Aşamalar
 - [x] **Aşama 1:** OpenCV ön işleme (boyutlandırma, Gray World beyaz dengesi, Gauss filtresi) ve API
-- [ ] **Aşama 2:** Vücut tipi analizi ve gelişmiş renk analizi
+- [x] **Aşama 2:** Vücut tipi analizi ve gelişmiş renk analizi
 - [ ] **Aşama 3:** Stil öneri sistemi ve adım adım görsel anlatım defteri (Jupyter)
 
 ## ▶️ Çalıştırma

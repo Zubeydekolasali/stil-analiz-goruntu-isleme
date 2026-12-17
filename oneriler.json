@@ -1,0 +1,176 @@
+{
+  "vucut_tipleri": {
+    "Kum Saati": {
+      "simge": "⏳",
+      "tanim": "Omuz ve kalça genişliği birbirine yakın, bel belirgin şekilde ince.",
+      "hedef": "Doğal bel çizgini ortaya çıkarmak ve dengeli oranlarını korumak.",
+      "yakisanlar": {
+        "Üst": ["Kruvaze (wrap) bluzlar", "V yaka ve kalp yaka üstler", "Bele oturan ince trikolar"],
+        "Alt": ["Kalem etek", "Yüksek bel dar ve bootcut pantolon", "Yüksek bel midi etek"],
+        "Elbise": ["Kruvaze elbise", "Bele oturan kalem elbise", "Kemerli midi elbise"],
+        "Dış giyim": ["Kemerli trençkot", "Peplum ceket"]
+      },
+      "kacin": ["Bel çizgini kaybettiren bol, kutu kesim kıyafetler", "Çok kalın ve hacimli kumaşlar", "Düşük bel pantolonlar"],
+      "kombinler": [
+        {"baslik": "Şehir şıklığı", "ust": "{vurgu} V yaka kruvaze bluz", "alt": "{koyu} yüksek bel kalem etek", "ayakkabi": "{notr} stiletto", "sekil": {"ust": "bluz", "alt": "kalem_etek"}},
+        {"baslik": "Günlük zarafet", "ust": "{acik} bele oturan ince triko", "alt": "{koyu} yüksek bel bootcut pantolon", "ayakkabi": "{notr} topuklu bot", "sekil": {"ust": "kazak", "alt": "pantolon"}},
+        {"baslik": "Ofis stili", "ust": "{notr} kemerli peplum ceket", "alt": "{acik} midi kalem etek", "ayakkabi": "{koyu} sivri burun ayakkabı", "sekil": {"ust": "ceket", "alt": "kalem_etek"}},
+        {"baslik": "Akşam yemeği", "ust": "{koyu} kalp yaka body", "alt": "{vurgu} saten midi etek", "ayakkabi": "{notr} ince bantlı sandalet", "sekil": {"ust": "bluz", "alt": "a_etek"}}
+      ]
+    },
+    "Armut (Üçgen)": {
+      "simge": "🍐",
+      "tanim": "Kalçalar omuz ve göğüsten daha geniş, bel genellikle belirgin.",
+      "hedef": "Dikkati üst bedene çekip omuzlarla kalçayı dengelemek.",
+      "yakisanlar": {
+        "Üst": ["Kayık ve kare yaka üstler", "Fırfırlı, desenli, detaylı bluzlar", "Omuz detaylı üstler"],
+        "Alt": ["A kesim ve kloş etekler", "Bootcut ve geniş paça pantolonlar", "Koyu ve düz renk altlar"],
+        "Elbise": ["A kesim elbise", "Üstü dar, eteği açılan (fit and flare) elbise", "Kayık yaka midi elbise"],
+        "Dış giyim": ["Bel hizasında biten kısa ceketler", "Vatkalı blazer"]
+      },
+      "kacin": ["Kalçada büyük cep, desen ya da parlak kumaş", "Açık renk dar alt ile koyu düz üst", "Tam kalça hizasında biten üstler"],
+      "kombinler": [
+        {"baslik": "Zamansız klasik", "ust": "{vurgu} kayık yaka bluz", "alt": "{koyu} A kesim midi etek", "ayakkabi": "{notr} sivri burun babet", "sekil": {"ust": "bluz", "alt": "a_etek"}},
+        {"baslik": "Rahat şıklık", "ust": "{acik} fırfırlı bluz", "alt": "{koyu} geniş paça pantolon", "ayakkabi": "{notr} dolgu topuk", "sekil": {"ust": "bluz", "alt": "genis_pantolon"}},
+        {"baslik": "Hafta sonu", "ust": "{vurgu} kısa vatkalı ceket", "alt": "{koyu} kloş etek", "ayakkabi": "{acik} sneaker", "sekil": {"ust": "ceket", "alt": "a_etek"}},
+        {"baslik": "Davet", "ust": "{acik} kare yaka saten bluz", "alt": "{koyu} yüksek bel palazzo pantolon", "ayakkabi": "{vurgu} topuklu sandalet", "sekil": {"ust": "bluz", "alt": "genis_pantolon"}}
+      ]
+    },
+    "Ters Üçgen": {
+      "simge": "🔻",
+      "tanim": "Omuzlar kalçalardan daha geniş, üst beden daha baskın.",
+      "hedef": "Omuzları yumuşatıp alt bedene hacim katarak dengelemek.",
+      "yakisanlar": {
+        "Üst": ["V yaka ve derin yaka üstler", "Sade, düz ve koyu renk üstler", "Raglan kollu bluzlar"],
+        "Alt": ["Geniş paça ve palazzo pantolonlar", "Pileli, kloş ve A kesim etekler", "Desenli ya da açık renk altlar"],
+        "Elbise": ["Eteği açılan (fit and flare) elbise", "V yaka A kesim elbise"],
+        "Dış giyim": ["Kalçayı geçen uzun hırka", "Yumuşak omuzlu, vatkasız ceket"]
+      },
+      "kacin": ["Vatkalı ve omuz detaylı üstler", "Kayık yaka ve straplez", "Dar, düz kalem etek"],
+      "kombinler": [
+        {"baslik": "Dengeli şıklık", "ust": "{koyu} V yaka düz bluz", "alt": "{vurgu} pileli A kesim midi etek", "ayakkabi": "{notr} sandalet", "sekil": {"ust": "bluz", "alt": "a_etek"}},
+        {"baslik": "Rahat gün", "ust": "{notr} raglan kollu triko", "alt": "{acik} geniş paça pantolon", "ayakkabi": "{koyu} loafer", "sekil": {"ust": "kazak", "alt": "genis_pantolon"}},
+        {"baslik": "Bahar yürüyüşü", "ust": "{koyu} V yaka bluz", "alt": "{vurgu} desenli kloş etek", "ayakkabi": "{acik} babet", "sekil": {"ust": "bluz", "alt": "a_etek"}},
+        {"baslik": "Ofis", "ust": "{koyu} uzun ince hırka", "alt": "{acik} palazzo pantolon", "ayakkabi": "{notr} küt burun topuklu", "sekil": {"ust": "ceket", "alt": "genis_pantolon"}}
+      ]
+    },
+    "Dikdörtgen": {
+      "simge": "▭",
+      "tanim": "Omuz, bel ve kalça genişlikleri birbirine yakın, bel çok belirgin değil.",
+      "hedef": "Bel illüzyonu yaratmak ve siluete kıvrım katmak.",
+      "yakisanlar": {
+        "Üst": ["Peplum bluzlar", "Fırfır ve volan detaylı üstler", "Kemerle bağlanan gömlekler"],
+        "Alt": ["Yüksek bel pantolonlar", "Kloş ve tül etekler", "Detaylı, cepli altlar"],
+        "Elbise": ["Kemerli gömlek elbise", "Kruvaze elbise", "Belden büzgülü elbise"],
+        "Dış giyim": ["Kemerli ceket", "Kısa ve bele oturan ceket"]
+      },
+      "kacin": ["Düz, kutu kesim ve belsiz elbiseler", "Kemersiz, tepeden tırnağa tek renk düz kombinler"],
+      "kombinler": [
+        {"baslik": "Modern kadın", "ust": "{vurgu} peplum bluz", "alt": "{koyu} yüksek bel dar pantolon", "ayakkabi": "{notr} topuklu sandalet", "sekil": {"ust": "bluz", "alt": "pantolon"}},
+        {"baslik": "Romantik", "ust": "{acik} kemerli gömlek", "alt": "{vurgu} kloş midi etek", "ayakkabi": "{notr} babet", "sekil": {"ust": "bluz", "alt": "a_etek"}},
+        {"baslik": "Şehir", "ust": "{koyu} kısa kemerli ceket", "alt": "{acik} yüksek bel geniş paça pantolon", "ayakkabi": "{koyu} loafer", "sekil": {"ust": "ceket", "alt": "genis_pantolon"}},
+        {"baslik": "Kahve molası", "ust": "{notr} volanlı triko", "alt": "{koyu} tül midi etek", "ayakkabi": "{acik} sneaker", "sekil": {"ust": "kazak", "alt": "a_etek"}}
+      ]
+    },
+    "Elma (Oval)": {
+      "simge": "🍎",
+      "tanim": "Bel bölgesi omuz ve kalçaya göre daha dolgun, bacaklar genellikle ince.",
+      "hedef": "Dikey çizgiler oluşturup dikkati yüze ve bacaklara çekmek.",
+      "yakisanlar": {
+        "Üst": ["V yaka üstler", "Empire (göğüs altı) kesim bluzlar", "Akışkan, dökümlü tunikler"],
+        "Alt": ["Düz kesim ve hafif bootcut pantolonlar", "Diz hizasında A kesim etekler", "Uzun tunikle kalem etek"],
+        "Elbise": ["Empire kesim elbise", "V yaka, dökümlü düz elbise"],
+        "Dış giyim": ["Açık önlü uzun hırka ve ceketler", "Tek düğmeli blazer"]
+      },
+      "kacin": ["Bele kemer ya da dar bel vurgusu", "Kalın, sert ve parlak kumaşlar", "Kısa ve dar üstler"],
+      "kombinler": [
+        {"baslik": "Zarif günlük", "ust": "{vurgu} V yaka empire bluz", "alt": "{koyu} düz kesim pantolon", "ayakkabi": "{notr} sivri burun babet", "sekil": {"ust": "bluz", "alt": "pantolon"}},
+        {"baslik": "Akıcı stil", "ust": "{acik} dökümlü tunik", "alt": "{koyu} kalem etek", "ayakkabi": "{notr} topuklu bot", "sekil": {"ust": "bluz", "alt": "kalem_etek"}},
+        {"baslik": "Katmanlı", "ust": "{notr} açık önlü uzun hırka", "alt": "{koyu} bootcut pantolon", "ayakkabi": "{vurgu} babet", "sekil": {"ust": "ceket", "alt": "pantolon"}},
+        {"baslik": "Toplantı", "ust": "{koyu} tek düğmeli blazer", "alt": "{acik} düz kesim pantolon", "ayakkabi": "{notr} loafer", "sekil": {"ust": "ceket", "alt": "pantolon"}}
+      ]
+    }
+  },
+  "mevsimler": {
+    "İlkbahar": {
+      "simge": "🌸",
+      "tanim": "Sıcak alt ton, açık ve canlı görünüm. Taze, parlak ve sıcak renkler yüzünü aydınlatır.",
+      "metal": "Altın",
+      "palet": [
+        {"ad": "Şeftali", "hex": "#FFC4A3", "rol": "acik"},
+        {"ad": "Fildişi", "hex": "#F8EBD0", "rol": "acik"},
+        {"ad": "Mercan", "hex": "#F2795B", "rol": "vurgu"},
+        {"ad": "Turkuaz", "hex": "#2FB3A6", "rol": "vurgu"},
+        {"ad": "Fıstık yeşili", "hex": "#9BBF5A", "rol": "vurgu"},
+        {"ad": "Sıcak lacivert", "hex": "#2D4B78", "rol": "koyu"},
+        {"ad": "Çikolata", "hex": "#6B4226", "rol": "koyu"},
+        {"ad": "Camel", "hex": "#C69C6D", "rol": "notr"}
+      ],
+      "kacin": [
+        {"ad": "Siyah", "hex": "#111111"},
+        {"ad": "Füme", "hex": "#5A5A5A"},
+        {"ad": "Soğuk pembe", "hex": "#D9739F"}
+      ]
+    },
+    "Yaz": {
+      "simge": "🌊",
+      "tanim": "Soğuk alt ton, yumuşak ve zarif görünüm. Pudralı, serin ve yumuşak tonlar sana çok yakışır.",
+      "metal": "Gümüş",
+      "palet": [
+        {"ad": "Pudra pembe", "hex": "#E8B7C0", "rol": "acik"},
+        {"ad": "Lavanta", "hex": "#B9A7D6", "rol": "acik"},
+        {"ad": "Gül kurusu", "hex": "#C07A8A", "rol": "vurgu"},
+        {"ad": "Toz mavi", "hex": "#8AA9C9", "rol": "vurgu"},
+        {"ad": "Adaçayı", "hex": "#9DB5A0", "rol": "vurgu"},
+        {"ad": "Gri lacivert", "hex": "#3E4E6A", "rol": "koyu"},
+        {"ad": "Şarap", "hex": "#7A3B53", "rol": "koyu"},
+        {"ad": "Kül gri", "hex": "#A8A9AD", "rol": "notr"}
+      ],
+      "kacin": [
+        {"ad": "Turuncu", "hex": "#F28C28"},
+        {"ad": "Hardal", "hex": "#C9A227"},
+        {"ad": "Siyah", "hex": "#111111"}
+      ]
+    },
+    "Sonbahar": {
+      "simge": "🍂",
+      "tanim": "Sıcak alt ton, derin ve doğal görünüm. Toprak tonları ve baharat renkleri yüzüne ışıltı verir.",
+      "metal": "Altın ve bakır",
+      "palet": [
+        {"ad": "Bal", "hex": "#E3B778", "rol": "acik"},
+        {"ad": "Bej", "hex": "#D9C2A3", "rol": "acik"},
+        {"ad": "Hardal", "hex": "#C8962E", "rol": "vurgu"},
+        {"ad": "Kiremit", "hex": "#B5562E", "rol": "vurgu"},
+        {"ad": "Zeytin yeşili", "hex": "#6B7A3A", "rol": "vurgu"},
+        {"ad": "Çikolata", "hex": "#4E2E1E", "rol": "koyu"},
+        {"ad": "Petrol", "hex": "#2F5D62", "rol": "koyu"},
+        {"ad": "Camel", "hex": "#B98B5E", "rol": "notr"}
+      ],
+      "kacin": [
+        {"ad": "Pastel pembe", "hex": "#F4C2D0"},
+        {"ad": "Buz mavisi", "hex": "#CFE8F5"},
+        {"ad": "Neon yeşil", "hex": "#39FF14"}
+      ]
+    },
+    "Kış": {
+      "simge": "❄️",
+      "tanim": "Soğuk alt ton, net ve kontrastlı görünüm. Saf, canlı ve keskin renkler seni öne çıkarır.",
+      "metal": "Gümüş ve platin",
+      "palet": [
+        {"ad": "Saf beyaz", "hex": "#FFFFFF", "rol": "acik"},
+        {"ad": "Buz pembe", "hex": "#F3D6E4", "rol": "acik"},
+        {"ad": "Fuşya", "hex": "#C2185B", "rol": "vurgu"},
+        {"ad": "Kraliyet mavisi", "hex": "#1F4FB4", "rol": "vurgu"},
+        {"ad": "Zümrüt", "hex": "#00856F", "rol": "vurgu"},
+        {"ad": "Siyah", "hex": "#111111", "rol": "koyu"},
+        {"ad": "Bordo", "hex": "#7B1E3A", "rol": "koyu"},
+        {"ad": "Antrasit", "hex": "#3C3F44", "rol": "notr"}
+      ],
+      "kacin": [
+        {"ad": "Turuncu", "hex": "#F28C28"},
+        {"ad": "Hardal", "hex": "#C9A227"},
+        {"ad": "Bej", "hex": "#D9C2A3"}
+      ]
+    }
+  }
+}

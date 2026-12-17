@@ -1,0 +1,104 @@
+# oneri_motoru.py - Kural tabanlı stil öneri motoru
+# Vücut tipi + renk mevsimi bilgisinden kişisel stil raporu ve kombinler üretir.
+import json
+import re
+from pathlib import Path
+
+VERI = json.loads((Path(__file__).parent / "oneriler.json").read_text(encoding="utf-8"))
+ROLLER = ("acik", "koyu", "vurgu", "notr")
+UCRETSIZ_KOMBIN_SAYISI = 2
+
+
+def olcuden_vucut_tipi(gogus, bel, kalca):
+    """Kullanıcının girdiği santimetre ölçülerinden vücut tipini hesaplar."""
+    if min(gogus, bel, kalca) <= 0:
+        raise ValueError("Ölçüler sıfırdan büyük olmalı.")
+    bel_kalca = bel / kalca
+
+    if bel_kalca >= 0.85 and bel >= gogus * 0.9:
+        tip = "Elma (Oval)"
+    elif abs(gogus - kalca) <= 5 and (kalca - bel) >= 20 and (gogus - bel) >= 20:
+        tip = "Kum Saati"
+    elif gogus - kalca > 5:
+        tip = "Ters Üçgen"
+    elif kalca - gogus > 5:
+        tip = "Armut (Üçgen)"
+    else:
+        tip = "Dikdörtgen"
+
+    return {
+        "tip": tip,
+        "bel_kalca": round(bel_kalca, 2),
+        "gogus_kalca_farki": round(gogus - kalca, 1),
+    }
+
+
+def _renkleri_rollere_ayir(palet):
+    return {rol: [r for r in palet if r["rol"] == rol] for rol in ROLLER}
+
+
+def kombin_uret(tip, mevsim):
+    """Vücut tipine uygun kombin şablonlarını kişinin renk paletiyle doldurur."""
+    tip_bilgi = VERI["vucut_tipleri"].get(tip)
+    mevsim_bilgi = VERI["mevsimler"].get(mevsim)
+    if tip_bilgi is None or mevsim_bilgi is None:
+        return []
+
+    rol_renkleri = _renkleri_rollere_ayir(mevsim_bilgi["palet"])
+    kombinler = []
+    for sira, sablon in enumerate(tip_bilgi["kombinler"]):
+        parcalar = []
+        for parca in ("ust", "alt", "ayakkabi"):
+            metin = sablon[parca]
+            rol = re.search(r"\{(\w+)\}", metin).group(1)
+            adaylar = rol_renkleri[rol]
+            renk = adaylar[sira % len(adaylar)]  # her kombinde farklı renk
+            parcalar.append({
+                "tur": parca,
+                "metin": metin.replace("{" + rol + "}", renk["ad"]),
+                "renk_adi": renk["ad"],
+                "hex": renk["hex"],
+                "sekil": sablon["sekil"].get(parca, "ayakkabi"),
+            })
+        kombinler.append({"baslik": sablon["baslik"], "parcalar": parcalar})
+    return kombinler
+
+
+def stil_raporu(tip=None, mevsim=None, premium=False):
+    """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya ilk 2 kombin gösterilir."""
+    rapor = {"vucut": None, "renk": None, "kombinler": [], "kilitli_kombin_sayisi": 0}
+
+    if tip in VERI["vucut_tipleri"]:
+        rapor["vucut"] = {"ad": tip, **VERI["vucut_tipleri"][tip]}
+        rapor["vucut"].pop("kombinler", None)
+
+    if mevsim in VERI["mevsimler"]:
+        rapor["renk"] = {"ad": mevsim, **VERI["mevsimler"][mevsim]}
+
+    if rapor["vucut"] and rapor["renk"]:
+        tum_kombinler = kombin_uret(tip, mevsim)
+        if premium:
+            rapor["kombinler"] = tum_kombinler
+        else:
+            rapor["kombinler"] = tum_kombinler[:UCRETSIZ_KOMBIN_SAYISI]
+            rapor["kilitli_kombin_sayisi"] = len(tum_kombinler) - UCRETSIZ_KOMBIN_SAYISI
+
+    return rapor
+
+
+def rehber():
+    """Rehber ekranı için tüm vücut tipleri ve renk mevsimleri."""
+    return {
+        "vucut_tipleri": [{"ad": ad, **{k: v for k, v in b.items() if k != "kombinler"}}
+                          for ad, b in VERI["vucut_tipleri"].items()],
+        "mevsimler": [{"ad": ad, **b} for ad, b in VERI["mevsimler"].items()],
+    }
+
+
+if __name__ == "__main__":
+    # Hızlı deneme: python oneri_motoru.py
+    print(olcuden_vucut_tipi(90, 65, 95))
+    rapor = stil_raporu("Armut (Üçgen)", "Sonbahar")
+    for k in rapor["kombinler"]:
+        print(k["baslik"], "->", " + ".join(p["metin"] for p in k["parcalar"]))
+    print("Kilitli kombin:", rapor["kilitli_kombin_sayisi"])
