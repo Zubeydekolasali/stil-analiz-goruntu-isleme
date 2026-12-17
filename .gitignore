@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+test_sonuc.jpg
+.ipynb_checkpoints/
