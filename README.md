@@ -1,21 +1,48 @@
 # 🔬 Stil Analiz – Görüntü İşleme Modülü
 
-Fotoğraftan **vücut tipi** ve **ten rengi** analizi yapan Python + OpenCV sunucusu.
+Fotoğraftan **vücut tipi** ve **ten rengi (mevsim)** analizi yapan, sonuca göre kıyafet ve renk öneren Python + OpenCV projesi.
 Bu depo **Görüntü İşleme** dersi projesidir.
 
 📱 Mobil uygulama deposu: https://github.com/Zubeydekolasali/stil-analiz-mobil
 
 ## 🛠️ Teknolojiler
-Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI
+Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI, Streamlit, Jupyter
 
 ## 🚀 Aşamalar
 - [x] **Aşama 1:** OpenCV ön işleme (boyutlandırma, Gray World beyaz dengesi, Gauss filtresi) ve API
 - [x] **Aşama 2:** Vücut tipi analizi ve gelişmiş renk analizi
-- [ ] **Aşama 3:** Stil öneri sistemi ve adım adım görsel anlatım defteri (Jupyter)
+- [x] **Aşama 3:** Stil öneri sistemi, masaüstü uygulaması, canlı kamera gösterimi ve adım adım anlatım defteri (Jupyter)
+
+## 🧠 Kullanılan görüntü işleme teknikleri
+| Adım | Teknik |
+|---|---|
+| Ön işleme | Boyutlandırma, Gray World beyaz dengesi, Gauss bulanıklaştırma |
+| Vücut | MediaPipe poz noktaları, siluet maskesi, eşikleme, morfolojik açma/kapama, en büyük kontur, satır genişliği ile omuz/bel/kalça ölçümü |
+| Cilt | YCrCb ten maskesi, CIELab dönüşümü, ITA açısı, alt ton (sıcak/soğuk/nötr) |
+| Saç / göz | K-means renk kümeleme, ΔE renk farkı, iris halka maskesi |
+| Kalite | Laplacian varyansı ile netlik kontrolü |
+| Renk denemesi | Eliptik alfa maskesi ile yüz kesiti, alfa karıştırma |
+
+## 📂 Dosyalar
+| Dosya | Görevi |
+|---|---|
+| `main.py` | FastAPI sunucusu (mobil uygulama buna bağlanır) |
+| `preprocess.py`, `body.py`, `skin.py`, `renk.py` | Görüntü işleme adımları |
+| `oneri_motoru.py`, `oneriler.json` | Kural tabanlı stil öneri sistemi |
+| `stil_analiz_app.py` | Streamlit masaüstü uygulaması (mobildeki bütün ekranlar) |
+| `canli_demo.py` | Kamerayla canlı görüntü işleme gösterimi |
+| `goruntu_isleme_adimlari.ipynb` | Adım adım anlatım defteri |
+| `ornek_fotolar/` | Deneme fotoğrafları (Unsplash, ücretsiz lisans) |
+| `NASIL_CALISTIRILIR.md` | Ayrıntılı çalıştırma rehberi |
 
 ## ▶️ Çalıştırma
 `conda activate stilanaliz`
 
 `pip install -r requirements.txt`
 
-`uvicorn main:app --host 0.0.0.0 --port 8000 --reload`
+- Sunucu: `uvicorn main:app --host 0.0.0.0 --port 8000` (ya da `baslat.bat`)
+- Masaüstü uygulaması: `streamlit run stil_analiz_app.py` (ya da `uygulama_baslat.bat`)
+- Canlı kamera: `python canli_demo.py`
+- Anlatım defteri: `jupyter notebook goruntu_isleme_adimlari.ipynb`
+
+🔒 Fotoğraflar yalnızca bellekte işlenir, sunucuya kaydedilmez.

@@ -1,0 +1,129 @@
+# 👗 Stil Analiz – Nasıl Çalıştırılır? (Anaconda)
+
+> Bu rehber, bilgisayarında **Anaconda zaten kurulu** olduğu varsayılarak hazırlanmıştır.
+> Bütün komutlar **Anaconda Prompt**'a yazılır: `Windows tuşu → "Anaconda Prompt" → Enter`
+
+---
+
+## 🧭 Projede neler var?
+
+| Bölüm | Dosya | Ne işe yarar? |
+|---|---|---|
+| 🖥️ **Masaüstü uygulaması** | `stil_analiz_app.py` | Mobil uygulamanın bilgisayar sürümü: vücut, renk, rapor, kombin, rehber, premium |
+| 🎥 **Canlı kamera gösterimi** | `canli_demo.py` | Görüntü işleme adımlarını kamerada gerçek zamanlı gösterir |
+| 📓 **Adım adım anlatım** | `goruntu_isleme_adimlari.ipynb` | Her tekniği ara görüntüleriyle anlatan Jupyter defteri |
+| 🌐 **Mobil sunucu** | `main.py` | Android uygulamasının bağlandığı API |
+| 🔬 **Görüntü işleme modülleri** | `preprocess.py` · `body.py` · `skin.py` · `renk.py` | Ön işleme, vücut, cilt ve renk analizi |
+| 💡 **Öneri sistemi** | `oneri_motoru.py` · `oneriler.json` | Vücut tipi + renk mevsimine göre kombin önerileri |
+
+---
+
+## 1️⃣ İlk kurulum (yalnızca bir kere)
+
+```
+conda create -n stilanaliz python=3.11 -y
+conda activate stilanaliz
+cd %USERPROFILE%\stil-analiz-goruntu-isleme
+pip install -r requirements.txt
+```
+
+✅ Satırın başında **`(stilanaliz)`** yazıyorsa ortam hazırdır.
+
+---
+
+## 2️⃣ Her açılışta yazılacak iki satır
+
+```
+cd %USERPROFILE%\stil-analiz-goruntu-isleme
+conda activate stilanaliz
+```
+
+---
+
+## 3️⃣ 🖥️ Masaüstü uygulaması (mobil uygulamanın bilgisayar sürümü)
+
+**Kolay yol:** `uygulama_baslat.bat` dosyasına çift tıkla.
+**Komutla:**
+```
+streamlit run stil_analiz_app.py
+```
+Tarayıcıda **http://localhost:8501** adresinde açılır.
+
+| Mobil uygulamadaki | Masaüstü uygulamasındaki karşılığı |
+|---|---|
+| Ana sayfa, profil, Premium kartı | 🏠 **Ana Sayfa** |
+| Fotoğrafla / Ölçülerimle vücut analizi | ◎ **Vücut Analizi** (kamera, dosya veya örnek fotoğraf) |
+| Renk analizi, sanal drapaj | ◐ **Renk Analizi** |
+| Sonuç ekranı, palet, kombin çizimleri | ✦ **Stil raporun** (her analizden sonra) |
+| Rehber (vücut · renk · kombin) | ❖ **Rehber** |
+| Premium (demo ödeme) | ✦ **Premium** |
+| — | 🔬 **Görüntü işleme adımları**: her analizde ara görüntüler |
+
+---
+
+## 4️⃣ 🎥 Canlı kamera gösterimi
+
+> ⚠️ Android emülatörü açıksa kamerayı o kullanıyor olabilir, önce kapat.
+
+```
+python canli_demo.py
+```
+
+| Tuş | Ekranda görünen |
+|:---:|---|
+| **1** | Orijinal görüntü |
+| **2** | Ön işleme: Gray World + Gauss (önce / sonra) |
+| **3** | Segmentasyon: olasılık → eşikleme → morfoloji → silüet |
+| **4** | Vücut analizi: poz noktaları, omuz / bel / kalça, vücut tipi *(2–3 m uzaklaş)* |
+| **5** | Renk analizi: yüz noktaları, ITA, alt ton, mevsim ve palet *(kameraya yaklaş)* |
+| **6** | Kenar tespiti (Canny) |
+| **S** | Kaydet ve tam analiz → `canli_kayitlar` klasörü |
+| **Q** | Çıkış |
+
+📂 Kayıtlara bakmak için: `start canli_kayitlar`
+
+---
+
+## 5️⃣ 📓 Jupyter defteri (adım adım anlatım)
+
+```
+jupyter notebook
+```
+Açılan sayfada **`goruntu_isleme_adimlari.ipynb`** → hücreleri **Shift + Enter** ile sırayla çalıştır.
+
+| Bölüm | İçerik |
+|---|---|
+| 1. Ön işleme | Boyutlandırma, Gray World ve histogram, Gauss filtresi |
+| 2. Vücut analizi | Poz noktaları, segmentasyon, eşikleme, açma/kapama, kontur, ölçüm |
+| 3. Renk analizi | Yüz noktaları, Laplacian, YCrCb, Lab ve ITA, saç / göz / kontrast |
+| 4. Sanal drapaj | Elips maske ve alfa karıştırma |
+| 5. Toplu test | Tüm örnek fotoğrafların sonuç tablosu |
+| 6. Canlı kamera | `canli_demo.py` defterin içinden |
+
+---
+
+## 6️⃣ 📱 Android uygulaması için sunucu
+
+| Yöntem | Ne yapar? |
+|---|---|
+| `kur.bat` (bir kere) | Bilgisayar açılınca sunucu ve emülatör bağlantısı **otomatik** başlar |
+| `baslat.bat` | Sunucuyu elle başlatır |
+| `kaldir.bat` | Otomatik başlatmayı kapatır |
+
+🔎 API test sayfası: **http://localhost:8000/docs**
+
+---
+
+## 🛟 Sık karşılaşılan sorunlar
+
+| Sorun | Çözüm |
+|---|---|
+| `No module named ...` | `conda activate stilanaliz` yazmayı unutma, gerekirse `pip install -r requirements.txt` |
+| `'streamlit' is not recognized` | `pip install streamlit` |
+| Kamera açılmıyor | Emülatörü ve kamerayı kullanan diğer uygulamaları kapat |
+| "Yüz modeli bulunamadı" | `baslat.bat` dosyasını bir kere çalıştır, model otomatik iner |
+| Tarayıcı açılmadı | Elle **http://localhost:8501** adresine git |
+
+---
+
+<sub>🔒 Gizlilik: Fotoğraflar yalnızca bilgisayarda, bellekte işlenir; hiçbir yere kaydedilmez. Örnek fotoğraflar Unsplash lisansıyla kullanılmıştır (`ornek_fotolar/KAYNAK.txt`).</sub>
