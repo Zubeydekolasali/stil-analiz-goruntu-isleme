@@ -104,6 +104,40 @@ def stil_raporu(tip=None, mevsim=None, premium=False):
     return rapor
 
 
+def gerekceli_kurallar(tip, mevsim, omuz_kalca=None, bel_kalca=None, alt_ton=None, guven=None):
+    """Etiketin yanında NEDEN'ini de veren kesim ve renk kuralları."""
+    kurallar = []
+    if guven is not None and guven < 0.55:
+        kurallar.append("Not: Ölçüm güveni düşük; sonucu daha iyi ışıkta tekrar çekerek doğrula.")
+    t = VERI["vucut_tipleri"].get(tip)
+    if t:
+        neden = ""
+        if omuz_kalca is not None:
+            fark = (omuz_kalca - 1) * 100
+            if abs(fark) <= 8:
+                neden = f"Omuz ve kalça genişliğin birbirine yakın (fark %{abs(fark):.0f})"
+            elif fark > 0:
+                neden = f"Omuzların kalçandan %{fark:.0f} geniş"
+            else:
+                neden = f"Kalçan omuzlarından %{-fark:.0f} geniş"
+            if bel_kalca is not None:
+                neden += f", bel/kalça oranın {bel_kalca:.2f}"
+            neden += ". "
+        kurallar.append(f"Kesim: {neden}Hedef: {t['hedef']}")
+        ust = t["yakisanlar"].get("Üst", [])[:2]
+        alt = t["yakisanlar"].get("Alt", [])[:2]
+        if ust or alt:
+            kurallar.append("Bu yüzden: " + ", ".join(ust + alt) + ".")
+        if t.get("kacin"):
+            kurallar.append("Kaçın: " + t["kacin"][0] + ".")
+    m = VERI["mevsimler"].get(mevsim)
+    if m:
+        ton = f"Alt tonun {alt_ton.lower()}; " if alt_ton else ""
+        kurallar.append(f"Renk: {ton}{mevsim} grubu. {m['tanim']}")
+        kurallar.append(f"Metal: {m['metal']}. Kaçınılacak: " + ", ".join(r["ad"] for r in m["kacin"][:3]) + ".")
+    return kurallar
+
+
 def rehber():
     """Rehber ekranı için tüm vücut tipleri ve renk mevsimleri."""
     return {

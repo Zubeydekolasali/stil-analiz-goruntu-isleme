@@ -90,22 +90,26 @@ Tarayıcıda **http://localhost:8501** adresinde açılır.
 
 > ⚠️ Android emülatörü açıksa kamerayı o kullanıyor olabilir, önce kapat.
 
-```
-python canli_demo.py
-```
+Masaüstündeki **Canli Kamera Demo** dosyasına çift tıkla. Sağdaki paneldeki **adımlara ve butonlara fareyle tıkla**
+(klavye kısayolları yalnızca pencere seçiliyken çalışır: 1–6, S, K, Q).
 
-| Tuş | Ekranda görünen |
+| Adım | Ekranda görünen |
 |:---:|---|
-| **1** | Orijinal görüntü |
+| **1** | Orijinal görüntü + ışık / netlik / arka plan kalite kontrolü |
 | **2** | Ön işleme: Gray World + Gauss (önce / sonra) |
 | **3** | Segmentasyon: olasılık → eşikleme → morfoloji → silüet |
-| **4** | Vücut analizi: poz noktaları, omuz / bel / kalça, vücut tipi *(2–3 m uzaklaş)* |
-| **5** | Renk analizi: yüz noktaları, ITA, alt ton, mevsim ve palet *(kameraya yaklaş)* |
+| **4** | Vücut analizi: eğim düzeltme, 15 karelik ortalama, güven skoru *(2–3 m uzaklaş)* |
+| **5** | Renk analizi: göz, kaş, dudak ve saç hariç maske, LAB + HSV alt ton, kontrast *(yaklaş)* |
 | **6** | Kenar tespiti (Canny) |
-| **S** | Kaydet ve tam analiz → `canli_kayitlar` klasörü |
-| **Q** | Çıkış |
 
-📂 Kayıtlara bakmak için: `start canli_kayitlar`
+**● Fotoğraf çek:** 3 saniye geri sayım → 5 tam çözünürlüklü kare → pencere donmadan arka planda analiz →
+çoğunluk oyu ve güven skoru → `canli_kayitlar` klasörüne fotoğraflar, `_rapor.json` (gerekçeli kurallarla) ve `gecmis.json`.
+**Kayıtlar** butonu klasörü açar.
+
+### Tekrarlanabilirlik testi
+
+`python tekrarlanabilirlik_testi.py` → her örnek fotoğrafı 9 koşulda (karanlık, parlak, sarı/mavi ışık, ±7° eğim,
+uzak, bulanık) yeniden analiz eder; sonuç `test_raporu.md` dosyasına yazılır.
 
 ---
 

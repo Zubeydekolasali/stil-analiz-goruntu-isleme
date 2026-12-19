@@ -1,0 +1,100 @@
+﻿foto,kosul,kalite,vucut_tipi,omuz_kalca,eski_alt_ton,eski_aci,yeni_alt_ton,yeni_aci,yeni_guven
+vucut_1.jpg,temel,0.51,Elma (Oval),0.93,,,,,
+vucut_1.jpg,karanlik,0.46,Elma (Oval),0.92,,,,,
+vucut_1.jpg,parlak,0.6,Elma (Oval),0.93,,,,,
+vucut_1.jpg,sari_isik,0.45,Elma (Oval),0.93,,,,,
+vucut_1.jpg,mavi_isik,0.48,Elma (Oval),0.93,,,,,
+vucut_1.jpg,egik_sol,0.51,Elma (Oval),0.96,,,,,
+vucut_1.jpg,egik_sag,0.52,Elma (Oval),0.91,,,,,
+vucut_1.jpg,uzak,0.49,Elma (Oval),0.93,,,,,
+vucut_1.jpg,bulanik,0.58,Elma (Oval),0.93,,,,,
+vucut_2.jpg,temel,0.86,Elma (Oval),0.97,,,,,
+vucut_2.jpg,karanlik,0.75,Elma (Oval),0.98,,,,,
+vucut_2.jpg,parlak,0.5,Elma (Oval),0.97,,,,,
+vucut_2.jpg,sari_isik,0.74,Elma (Oval),0.96,,,,,
+vucut_2.jpg,mavi_isik,0.83,Elma (Oval),0.98,,,,,
+vucut_2.jpg,egik_sol,0.88,Elma (Oval),0.96,,,,,
+vucut_2.jpg,egik_sag,0.88,Elma (Oval),1.0,,,,,
+vucut_2.jpg,uzak,0.94,Elma (Oval),1.0,,,,,
+vucut_2.jpg,bulanik,0.94,Elma (Oval),0.99,,,,,
+vucut_3.jpg,temel,0.71,Dikdörtgen,1.03,,,,,
+vucut_3.jpg,karanlik,0.79,Dikdörtgen,1.03,,,,,
+vucut_3.jpg,parlak,0.56,Dikdörtgen,1.03,,,,,
+vucut_3.jpg,sari_isik,0.65,Dikdörtgen,1.04,,,,,
+vucut_3.jpg,mavi_isik,0.82,Dikdörtgen,1.03,,,,,
+vucut_3.jpg,egik_sol,0.7,Dikdörtgen,0.99,,,,,
+vucut_3.jpg,egik_sag,0.72,Dikdörtgen,1.07,,,,,
+vucut_3.jpg,uzak,0.71,Dikdörtgen,1.04,,,,,
+vucut_3.jpg,bulanik,0.71,Dikdörtgen,1.05,,,,,
+vucut_4.jpg,temel,0.61,Armut (Üçgen),0.88,,,,,
+vucut_4.jpg,karanlik,0.6,Armut (Üçgen),0.86,,,,,
+vucut_4.jpg,parlak,0.67,Armut (Üçgen),0.88,,,,,
+vucut_4.jpg,sari_isik,0.49,Armut (Üçgen),0.87,,,,,
+vucut_4.jpg,mavi_isik,0.56,Armut (Üçgen),0.87,,,,,
+vucut_4.jpg,egik_sol,0.61,Armut (Üçgen),0.86,,,,,
+vucut_4.jpg,egik_sag,0.61,Armut (Üçgen),0.89,,,,,
+vucut_4.jpg,uzak,0.73,Armut (Üçgen),0.88,,,,,
+vucut_4.jpg,bulanik,0.44,Armut (Üçgen),0.88,,,,,
+vucut_5.jpg,temel,0.81,Dikdörtgen,1.06,Soğuk,47.1,Soğuk,43.3,0.75
+vucut_5.jpg,karanlik,0.61,Dikdörtgen,1.05,Soğuk,46.6,Soğuk,42.9,0.75
+vucut_5.jpg,parlak,0.52,Ters Üçgen,1.09,Soğuk,45.8,Nötr,56.9,0.21
+vucut_5.jpg,sari_isik,0.9,Dikdörtgen,1.06,Nötr,56.6,Soğuk,45.5,0.65
+vucut_5.jpg,mavi_isik,0.74,Dikdörtgen,1.06,,,,,
+vucut_5.jpg,egik_sol,0.82,Dikdörtgen,0.97,Soğuk,43.2,Soğuk,43.1,0.75
+vucut_5.jpg,egik_sag,0.81,Ters Üçgen,1.13,,,,,
+vucut_5.jpg,uzak,0.82,Dikdörtgen,1.05,,,,,
+vucut_5.jpg,bulanik,0.83,Dikdörtgen,1.06,,,,,
+yuz_1.jpg,temel,0.75,,,Soğuk,47.6,Soğuk,49.7,0.28
+yuz_1.jpg,karanlik,0.64,,,Soğuk,47.5,Nötr,50.3,0.43
+yuz_1.jpg,parlak,0.74,,,Soğuk,49.3,Nötr,52.8,0.49
+yuz_1.jpg,sari_isik,0.63,,,Nötr,57.5,Nötr,51.3,0.38
+yuz_1.jpg,mavi_isik,0.71,,,Nötr,52.3,Soğuk,48.8,0.28
+yuz_1.jpg,egik_sol,0.75,,,Soğuk,47.6,Soğuk,50.0,0.28
+yuz_1.jpg,egik_sag,0.76,,,Soğuk,47.5,Soğuk,48.8,0.28
+yuz_1.jpg,uzak,0.74,,,Soğuk,47.5,Soğuk,49.3,0.28
+yuz_1.jpg,bulanik,0.58,,,Soğuk,47.6,Nötr,50.1,0.37
+yuz_2.jpg,temel,0.81,,,Nötr,51.1,Soğuk,45.9,0.53
+yuz_2.jpg,karanlik,0.64,,,Nötr,51.0,Soğuk,46.4,0.57
+yuz_2.jpg,parlak,0.88,,,Nötr,51.6,Soğuk,46.3,0.47
+yuz_2.jpg,sari_isik,0.71,,,Nötr,53.7,Soğuk,46.6,0.47
+yuz_2.jpg,mavi_isik,0.83,,,Soğuk,44.8,Soğuk,46.0,0.53
+yuz_2.jpg,egik_sol,0.81,,,Nötr,51.3,Soğuk,45.9,0.54
+yuz_2.jpg,egik_sag,0.81,,,Nötr,50.7,Soğuk,46.6,0.48
+yuz_2.jpg,uzak,0.8,,,Nötr,51.2,Soğuk,43.8,0.63
+yuz_2.jpg,bulanik,0.57,,,Nötr,51.2,Soğuk,46.9,0.46
+yuz_3.jpg,temel,0.91,,,Soğuk,48.3,Soğuk,25.4,0.75
+yuz_3.jpg,karanlik,0.6,,,Soğuk,47.5,Soğuk,31.8,0.75
+yuz_3.jpg,parlak,0.61,,,Nötr,50.2,Soğuk,31.0,0.73
+yuz_3.jpg,sari_isik,0.76,,,Sıcak,61.8,Soğuk,31.3,1.0
+yuz_3.jpg,mavi_isik,0.94,,,Soğuk,5.5,Soğuk,38.9,0.75
+yuz_3.jpg,egik_sol,0.88,,,Soğuk,48.2,Soğuk,25.1,0.75
+yuz_3.jpg,egik_sag,0.91,,,Soğuk,48.2,Soğuk,25.7,0.75
+yuz_3.jpg,uzak,0.96,,,Soğuk,48.4,Soğuk,26.0,0.75
+yuz_3.jpg,bulanik,0.64,,,Soğuk,48.1,Soğuk,25.6,0.75
+yuz_4.jpg,temel,0.63,,,Soğuk,42.3,Soğuk,49.0,0.34
+yuz_4.jpg,karanlik,0.39,,,Soğuk,41.0,Soğuk,44.8,0.7
+yuz_4.jpg,parlak,0.75,,,Soğuk,43.1,Nötr,50.7,0.45
+yuz_4.jpg,sari_isik,0.52,,,Nötr,52.1,Soğuk,49.6,0.34
+yuz_4.jpg,mavi_isik,0.63,,,Soğuk,45.9,Nötr,50.6,0.34
+yuz_4.jpg,egik_sol,0.63,,,Soğuk,41.7,Soğuk,48.7,0.35
+yuz_4.jpg,egik_sag,0.63,,,Soğuk,42.2,Soğuk,48.6,0.36
+yuz_4.jpg,uzak,0.58,,,Soğuk,42.4,Soğuk,48.3,0.39
+yuz_4.jpg,bulanik,0.34,,,Soğuk,41.9,Soğuk,48.9,0.34
+yuz_5.jpg,temel,0.9,,,Nötr,50.4,Soğuk,46.9,0.53
+yuz_5.jpg,karanlik,0.71,,,Nötr,50.7,Soğuk,47.9,0.44
+yuz_5.jpg,parlak,0.52,,,Nötr,51.1,Soğuk,47.5,0.47
+yuz_5.jpg,sari_isik,0.8,,,Nötr,53.8,Soğuk,48.4,0.39
+yuz_5.jpg,mavi_isik,0.93,,,Soğuk,49.8,Soğuk,46.7,0.55
+yuz_5.jpg,egik_sol,0.91,,,Nötr,50.2,Soğuk,46.9,0.53
+yuz_5.jpg,egik_sag,0.9,,,Nötr,50.2,Soğuk,46.9,0.54
+yuz_5.jpg,uzak,0.93,,,Nötr,50.2,Soğuk,45.2,0.67
+yuz_5.jpg,bulanik,0.79,,,Nötr,50.1,Soğuk,46.8,0.55
+yuz_6.jpg,temel,0.77,,,Nötr,53.9,Soğuk,32.9,0.75
+yuz_6.jpg,karanlik,0.62,,,Nötr,53.2,Soğuk,33.3,0.75
+yuz_6.jpg,parlak,0.84,,,Soğuk,49.0,Soğuk,32.9,0.71
+yuz_6.jpg,sari_isik,0.7,,,Sıcak,69.6,Soğuk,39.3,0.75
+yuz_6.jpg,mavi_isik,0.82,,,Soğuk,4.6,Soğuk,32.6,0.75
+yuz_6.jpg,egik_sol,0.77,,,Nötr,53.9,Soğuk,32.7,0.75
+yuz_6.jpg,egik_sag,0.77,,,Nötr,53.9,Soğuk,32.7,0.75
+yuz_6.jpg,uzak,0.75,,,Nötr,53.3,Soğuk,31.5,0.75
+yuz_6.jpg,bulanik,0.59,,,Nötr,54.1,Soğuk,32.2,0.75
