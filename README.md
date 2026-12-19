@@ -22,6 +22,7 @@ Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI, Streamlit, Jupyter
 | Saç / göz | K-means renk kümeleme, ΔE renk farkı, iris halka maskesi |
 | Kalite | Laplacian varyansı ile netlik kontrolü |
 | Renk denemesi | Eliptik alfa maskesi ile yüz kesiti, alfa karıştırma |
+| Uzak fotoğrafta ten | Poz noktalarıyla baş bölgesini bulma, kırpma ve INTER_CUBIC ile büyütme |
 
 ## 📂 Dosyalar
 | Dosya | Görevi |
@@ -33,6 +34,8 @@ Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI, Streamlit, Jupyter
 | `canli_demo.py` | Kamerayla canlı görüntü işleme gösterimi |
 | `goruntu_isleme_adimlari.ipynb` | Adım adım anlatım defteri |
 | `ornek_fotolar/` | Deneme fotoğrafları (Unsplash, ücretsiz lisans) |
+| `kombin_fotolar/` | Her kombin için gerçek insanların giydiği örnek fotoğraflar (Unsplash) |
+| `jupyter_ac.bat`, `canli_demo_ac.bat` | Komut yazmadan çift tıkla açma |
 | `NASIL_CALISTIRILIR.md` | Ayrıntılı çalıştırma rehberi |
 
 ## ▶️ Çalıştırma

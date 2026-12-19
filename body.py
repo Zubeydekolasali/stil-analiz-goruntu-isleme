@@ -4,6 +4,8 @@ import cv2
 import numpy as np
 import mediapipe as mp
 
+from skin import cilt_analizi
+
 MODEL_YOLU = str(Path(__file__).parent / "models" / "pose_landmarker_full.task")
 
 # Sınıflandırma eşikleri (test fotoğraflarıyla ayarlanabilir)
@@ -172,3 +174,58 @@ def vucut_analizi(goruntu, cizim):
         "omuz_kalca": round(float(omuz_kalca), 2),
         "bel_kalca": round(float(bel_kalca), 2),
     }
+
+def bas_bolgesi(goruntu):
+    """Tam boy fotoğrafta başın bulunduğu kareyi döndürür (x1, y1, x2, y2).
+    Uzaktan çekilen fotoğrafta yüz küçük kaldığı için ten analizi yapılamaz;
+    bu kutu kırpılıp büyütülerek ten analizine gönderilir."""
+    h, w = goruntu.shape[:2]
+    rgb = cv2.cvtColor(goruntu, cv2.COLOR_BGR2RGB)
+    sonuc = _poz_bulucu.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
+    if not sonuc.pose_landmarks:
+        return None
+    n = sonuc.pose_landmarks[0]
+
+    def p(i):
+        return np.array([n[i].x * w, n[i].y * h])
+
+    burun = p(0)
+    kulak_genisligi = np.linalg.norm(p(7) - p(8))
+    omuz_genisligi = np.linalg.norm(p(SOL_OMUZ) - p(SAG_OMUZ))
+    bas = max(kulak_genisligi * 1.6, omuz_genisligi * 0.75, 24)
+    x1 = int(max(burun[0] - bas * 0.75, 0))
+    x2 = int(min(burun[0] + bas * 0.75, w))
+    y1 = int(max(burun[1] - bas * 1.0, 0))
+    y2 = int(min(burun[1] + bas * 0.8, h))
+    if x2 - x1 < 12 or y2 - y1 < 12:
+        return None
+    # Yüzün kendisi: burun merkezli, genişliği kulaklar arası mesafe kadar
+    yw = max(kulak_genisligi * 1.05, omuz_genisligi * 0.33, 10)
+    yuz = (int(burun[0] - yw / 2), int(burun[1] - yw * 0.6), int(yw), int(yw * 1.2))
+    return (x1, y1, x2, y2), yuz
+
+
+def uzak_yuzden_cilt(islenmis, cizim):
+    """Tam boy fotoğrafta yüz çok küçükse: başı poz noktalarıyla bul,
+    kırp, 4 kata kadar büyüt (INTER_CUBIC) ve ten analizini o kırpıntıda yap."""
+    bolge = bas_bolgesi(islenmis)
+    if bolge is None:
+        return None
+    (x1, y1, x2, y2), (fx, fy, fw, fh) = bolge
+    kirpinti = islenmis[y1:y2, x1:x2]
+    kat = min(4.0, 480 / max(kirpinti.shape[:2]))
+    kat = max(kat, 1.0)
+    buyuk = cv2.resize(kirpinti, None, fx=kat, fy=kat, interpolation=cv2.INTER_CUBIC)
+    buyuk_cizim = buyuk.copy()
+    sonuc = cilt_analizi(buyuk, buyuk_cizim)
+    if not sonuc.get("basarili"):
+        # Haar büyütülmüş yüzü de bulamazsa: yüzün yerini poz noktalarından hesapla
+        yuz_kutusu = ((fx - x1) * kat, (fy - y1) * kat, fw * kat, fh * kat)
+        buyuk_cizim = buyuk.copy()
+        sonuc = cilt_analizi(buyuk, buyuk_cizim, yuz_kutusu)
+    if sonuc.get("basarili"):
+        # Büyütülmüş çizimi küçültüp asıl fotoğraftaki yerine koy
+        cizim[y1:y2, x1:x2] = cv2.resize(buyuk_cizim, (x2 - x1, y2 - y1), interpolation=cv2.INTER_AREA)
+        cv2.rectangle(cizim, (x1, y1), (x2, y2), (0, 200, 255), 2)
+        sonuc["not"] = "Yüz uzakta olduğu için tam boy fotoğraftan kırpılıp büyütülerek analiz edildi."
+    return sonuc

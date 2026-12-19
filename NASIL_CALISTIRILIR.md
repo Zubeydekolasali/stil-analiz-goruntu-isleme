@@ -5,6 +5,31 @@
 
 ---
 
+## ⚡ En kolay yol: çift tıkla aç (komut yazmadan)
+
+| Ne açmak istiyorsun? | Çift tıkla |
+|---|---|
+| 📓 Adım adım anlatım defteri (Jupyter) | `jupyter_ac.bat` |
+| 🎥 Canlı kamera gösterimi | `canli_demo_ac.bat` |
+| 🖥️ Masaüstü uygulaması | `uygulama_baslat.bat` |
+| 🌐 Mobil uygulamanın sunucusu | `baslat.bat` |
+
+> Komut yazacaksan **her satırı ayrı ayrı** yaz ve her satırdan sonra **Enter**'a bas. İki komutu aynı satıra yapıştırma.
+
+## 🧩 "İkisi birden" analizi nasıl çalışır?
+
+Uzaktan çekilen tam boy fotoğrafta yüz çok küçük kalır. Bu durumda:
+1. MediaPipe poz noktalarından (burun, kulaklar, omuzlar) başın yeri bulunur.
+2. Baş bölgesi kırpılır ve `cv2.INTER_CUBIC` ile 4 kata kadar büyütülür.
+3. Ten analizi bu büyütülmüş yüzde yapılır. Haar yüzü yine bulamazsa yüzün yeri poz noktalarından hesaplanır.
+4. İstenirse ayrıca **yakın yüz fotoğrafı** da gönderilebilir; o zaman ten rengi o fotoğraftan ölçülür.
+
+## 👗 Kombin fotoğrafları
+
+Her kombin için gerçek bir insanın giydiği örnek fotoğraf `kombin_fotolar/` klasöründedir (Unsplash, ücretsiz lisans, kaynaklar `KAYNAK.txt`).
+
+---
+
 ## 🧭 Projede neler var?
 
 | Bölüm | Dosya | Ne işe yarar? |

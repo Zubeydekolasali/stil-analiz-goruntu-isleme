@@ -1,19 +1,24 @@
 # main.py - Stil Analiz sunucusu
 import traceback
+from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import numpy as np
 import cv2
 
-from preprocess import on_isle, boyutlandir, base64_yap
-from body import vucut_analizi
+from preprocess import on_isle, boyutlandir, base64_yap, gurultu_azalt
+from body import vucut_analizi, uzak_yuzden_cilt
 from skin import cilt_analizi
 from renk import renk_analizi
 from oneri_motoru import stil_raporu, olcuden_vucut_tipi, rehber
 
 app = FastAPI(title="Stil Analiz API")
+
+# Kombin örnek fotoğrafları (gerçek insanlar, Unsplash lisanslı): /kombin-foto/kum_saati_1.jpg
+app.mount("/kombin-foto", StaticFiles(directory=str(Path(__file__).parent / "kombin_fotolar")), name="kombin-foto")
 
 # Gizlilik: Fotoğraflar yalnızca bellekte işlenir, diske kaydedilmez ve
 # analiz bittikten sonra silinir.
@@ -37,21 +42,44 @@ def health():
 # ---------------- Görüntü işleme uç noktaları ----------------
 
 @app.post("/analyze")
-async def analyze(file: UploadFile = File(...), mod: str = "hepsi"):
-    """Tam boy fotoğraf analizi. mod: 'hepsi', 'vucut' veya 'cilt'"""
+async def analyze(file: UploadFile = File(...), yuz: Optional[UploadFile] = File(None), mod: str = "hepsi"):
+    """Tam boy fotoğraf analizi. mod: 'hepsi', 'vucut' veya 'cilt'.
+    yuz (isteğe bağlı): ten analizi için ayrıca gönderilen yakın yüz fotoğrafı.
+    Böylece vücut uzaktan, ten yakından çekilmiş fotoğraftan ölçülür."""
     if mod not in GECERLI_MODLAR:
         raise HTTPException(status_code=400, detail="Gecersiz mod. hepsi, vucut veya cilt olmali.")
 
     goruntu = await _fotograf_oku(file)
+    yuz_goruntu = await _fotograf_oku(yuz) if yuz is not None else None
+    yuz_cizim_b64 = None
     try:
         islenmis = on_isle(goruntu)
         cizim = islenmis.copy()
         vucut = vucut_analizi(islenmis, cizim) if mod in ("hepsi", "vucut") else None
-        cilt = cilt_analizi(islenmis, cizim) if mod in ("hepsi", "cilt") else None
+
+        cilt = None
+        if mod in ("hepsi", "cilt"):
+            if yuz_goruntu is not None:
+                # Yakın yüz fotoğrafı: Gray World uygulanmaz (yüz kareyi kapladığı için ten griye kayar)
+                yuz_islenmis = gurultu_azalt(boyutlandir(yuz_goruntu))
+                yuz_cizim = yuz_islenmis.copy()
+                cilt = cilt_analizi(yuz_islenmis, yuz_cizim)
+                if cilt.get("basarili"):
+                    cilt["not"] = "Ten rengi ayrıca gönderilen yakın yüz fotoğrafından ölçüldü."
+                    yuz_cizim_b64 = base64_yap(yuz_cizim)
+            if cilt is None or not cilt.get("basarili"):
+                cilt = cilt_analizi(islenmis, cizim)
+            if not cilt.get("basarili"):
+                uzak = uzak_yuzden_cilt(islenmis, cizim)
+                if uzak is not None and uzak.get("basarili"):
+                    cilt = uzak
+                else:
+                    cilt["hata"] = ("Yüz çok küçük ya da net değil. Ten analizi için "
+                                    "'Yüz fotoğrafı ekle' ile yakın bir yüz fotoğrafı da seç.")
     except Exception:
         traceback.print_exc()
         raise HTTPException(status_code=500,
-                            detail="Vücut analizi sırasında sunucuda bir hata oluştu. Başka bir fotoğrafla tekrar dene.")
+                            detail="Analiz sırasında sunucuda bir hata oluştu. Başka bir fotoğrafla tekrar dene.")
 
     yukseklik, genislik = islenmis.shape[:2]
     return {
@@ -62,6 +90,7 @@ async def analyze(file: UploadFile = File(...), mod: str = "hepsi"):
         "vucut": vucut,
         "cilt": cilt,
         "islenmis_goruntu": base64_yap(cizim),
+        "yuz_goruntu": yuz_cizim_b64,
     }
 
 

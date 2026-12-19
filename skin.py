@@ -46,14 +46,19 @@ def _mevsim(alt_ton, ita):
     return "Yaz" if acik else "Sonbahar"
 
 
-def cilt_analizi(goruntu, cizim):
-    # 1) Yüzü bul
-    gri = cv2.cvtColor(goruntu, cv2.COLOR_BGR2GRAY)
-    gri = cv2.equalizeHist(gri)
-    yuzler = _yuz_bulucu.detectMultiScale(gri, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
-    if len(yuzler) == 0:
-        return _hata("Yüz bulunamadı. Yüzün net göründüğü bir fotoğraf deneyin.")
-    x, y, w, h = [int(v) for v in max(yuzler, key=lambda r: r[2] * r[3])]
+def cilt_analizi(goruntu, cizim, yuz_kutusu=None):
+    """yuz_kutusu verilirse (x, y, w, h) Haar ile yüz aranmaz; o kutu kullanılır.
+    (Uzak fotoğrafta yüzün yeri vücut noktalarından hesaplanıp buraya verilir.)"""
+    if yuz_kutusu is not None:
+        x, y, w, h = [int(v) for v in yuz_kutusu]
+    else:
+        # 1) Yüzü bul
+        gri = cv2.cvtColor(goruntu, cv2.COLOR_BGR2GRAY)
+        gri = cv2.equalizeHist(gri)
+        yuzler = _yuz_bulucu.detectMultiScale(gri, scaleFactor=1.1, minNeighbors=5, minSize=(30, 30))
+        if len(yuzler) == 0:
+            return _hata("Yüz bulunamadı. Yüzün net göründüğü bir fotoğraf deneyin.")
+        x, y, w, h = [int(v) for v in max(yuzler, key=lambda r: r[2] * r[3])]
 
     # 2) Alın ve yanaklardan örnek bölgeler al (göz, dudak, saç karışmasın)
     bolgeler = [

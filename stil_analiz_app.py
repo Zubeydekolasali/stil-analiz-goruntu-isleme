@@ -8,6 +8,7 @@ Rehber · Premium (demo) — ve her analizde görüntü işleme adımlarının g
     conda activate stilanaliz
     streamlit run stil_analiz_app.py
 """
+import base64
 import glob
 import os
 
@@ -278,7 +279,16 @@ def vucut_rehber_karti(v):
 def kombin_karti(k):
     parcalar = "".join(f'<div class="parca"><span class="d" style="background:{p["hex"]}"></span>{p["metin"]}</div>'
                        for p in k["parcalar"])
-    st.markdown(f"""<div class="kart"><div class="kombin">{kiyafet_svg(k['parcalar'])}
+    gorsel = kiyafet_svg(k['parcalar'])
+    if k.get("foto"):
+        # Gerçek bir insanın giydiği örnek kombin fotoğrafı (kombin_fotolar klasörü)
+        yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kombin_fotolar", os.path.basename(k["foto"]))
+        if os.path.exists(yol):
+            with open(yol, "rb") as f:
+                veri = base64.b64encode(f.read()).decode("ascii")
+            gorsel = (f'<img src="data:image/jpeg;base64,{veri}" style="width:150px;height:220px;'
+                      f'object-fit:cover;border-radius:16px;flex-shrink:0">')
+    st.markdown(f"""<div class="kart"><div class="kombin">{gorsel}
     <div><div class="serif" style="font-size:20px;margin-bottom:6px">{k['baslik']}</div>{parcalar}</div></div></div>""",
                 unsafe_allow_html=True)
 
@@ -402,6 +412,11 @@ elif sayfa == "◎ Vücut Analizi":
                     cizim = islenmis.copy()
                     ss.vucut = body.vucut_analizi(islenmis, cizim) if mod != "Sadece ten" else None
                     ss.cilt = skin.cilt_analizi(islenmis, cizim) if mod != "Sadece vücut" else None
+                    if ss.cilt is not None and not ss.cilt.get("basarili"):
+                        # Uzak fotoğraf: başı kırp, büyüt ve teni orada ölç
+                        uzak = body.uzak_yuzden_cilt(islenmis, cizim)
+                        if uzak is not None and uzak.get("basarili"):
+                            ss.cilt = uzak
                     ss.analiz_gorseli = cizim
                     ss.vucut_adimlari = vucut_adimlarini_hesapla(goruntu)
                     if ss.vucut and ss.vucut["basarili"]:

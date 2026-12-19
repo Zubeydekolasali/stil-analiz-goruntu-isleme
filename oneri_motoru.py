@@ -37,6 +37,23 @@ def _renkleri_rollere_ayir(palet):
     return {rol: [r for r in palet if r["rol"] == rol] for rol in ROLLER}
 
 
+# Her kombin için gerçek bir insanın giydiği örnek fotoğraf: kombin_fotolar/<tip>_<sira>.jpg
+FOTO_KLASORU = Path(__file__).parent / "kombin_fotolar"
+TIP_DOSYA_ADI = {
+    "Kum Saati": "kum_saati",
+    "Armut (Üçgen)": "armut",
+    "Ters Üçgen": "ters_ucgen",
+    "Dikdörtgen": "dikdortgen",
+    "Elma (Oval)": "elma",
+}
+
+
+def kombin_fotosu(tip, sira):
+    """Kombinin örnek fotoğrafının sunucudaki adresi (yoksa None)."""
+    ad = f"{TIP_DOSYA_ADI.get(tip, '')}_{sira + 1}.jpg"
+    return f"kombin-foto/{ad}" if (FOTO_KLASORU / ad).exists() else None
+
+
 def kombin_uret(tip, mevsim):
     """Vücut tipine uygun kombin şablonlarını kişinin renk paletiyle doldurur."""
     tip_bilgi = VERI["vucut_tipleri"].get(tip)
@@ -60,7 +77,8 @@ def kombin_uret(tip, mevsim):
                 "hex": renk["hex"],
                 "sekil": sablon["sekil"].get(parca, "ayakkabi"),
             })
-        kombinler.append({"baslik": sablon["baslik"], "parcalar": parcalar})
+        kombinler.append({"baslik": sablon["baslik"], "parcalar": parcalar,
+                          "foto": kombin_fotosu(tip, sira)})
     return kombinler
 
 
