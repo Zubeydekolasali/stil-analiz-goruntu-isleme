@@ -9,6 +9,7 @@
 
 | Ne açmak istiyorsun? | Çift tıkla |
 |---|---|
+| 👗 Stil Laboratuvarı (ana uygulama) | `laboratuvar_ac.bat` |
 | 📓 Adım adım anlatım defteri (Jupyter) | `jupyter_ac.bat` |
 | 🎥 Canlı kamera gösterimi | `canli_demo_ac.bat` |
 | 🖥️ Masaüstü uygulaması | `uygulama_baslat.bat` |

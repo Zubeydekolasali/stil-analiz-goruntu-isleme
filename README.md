@@ -33,6 +33,7 @@ Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI, Streamlit, Jupyter
 | `main.py` | FastAPI sunucusu (mobil uygulama buna bağlanır) |
 | `preprocess.py`, `body.py`, `skin.py`, `renk.py` | Görüntü işleme adımları |
 | `oneri_motoru.py`, `oneriler.json` | Kural tabanlı stil öneri sistemi |
+| `stil_laboratuvari.py` | **Stil Laboratuvarı** masaüstü uygulaması: giriş, analiz seçimi, kamera ve çekim (birden fazla kişi algılanırsa kimin analiz edileceği seçilir), kombinlerim (kaydetme ve PDF rapor) |
 | `stil_analiz_app.py` | Streamlit masaüstü uygulaması (mobildeki bütün ekranlar) |
 | `canli_demo.py` | Kamerayla canlı görüntü işleme gösterimi |
 | `goruntu_isleme_adimlari.ipynb` | Adım adım anlatım defteri |
