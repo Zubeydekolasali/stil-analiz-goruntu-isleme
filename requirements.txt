@@ -4,7 +4,6 @@ python-multipart
 opencv-python
 mediapipe
 numpy
-streamlit
 notebook
 matplotlib
 pillow

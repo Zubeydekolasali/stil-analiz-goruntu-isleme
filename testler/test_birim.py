@@ -3,6 +3,12 @@
 Kamera, model veya sunucu gerektirmeyen testler. Hem doğru girişleri hem de hatalı
 girişleri ve sınır değerlerini dener. Çalıştırma: python test_birim.py
 """
+import sys
+from pathlib import Path
+
+PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+sys.path.insert(0, str(PROJE))
+
 import traceback
 
 import cv2

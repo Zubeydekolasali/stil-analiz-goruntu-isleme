@@ -1,7 +1,7 @@
 {
   "vucut_tipleri": {
     "Kum Saati": {
-      "simge": "⏳",
+      "simge": "KS",
       "tanim": "Omuz ve kalça genişliği birbirine yakın, bel belirgin şekilde ince.",
       "hedef": "Doğal bel çizgini ortaya çıkarmak ve dengeli oranlarını korumak.",
       "yakisanlar": {
@@ -19,7 +19,7 @@
       ]
     },
     "Armut (Üçgen)": {
-      "simge": "🍐",
+      "simge": "A",
       "tanim": "Kalçalar omuz ve göğüsten daha geniş, bel genellikle belirgin.",
       "hedef": "Dikkati üst bedene çekip omuzlarla kalçayı dengelemek.",
       "yakisanlar": {
@@ -37,7 +37,7 @@
       ]
     },
     "Ters Üçgen": {
-      "simge": "🔻",
+      "simge": "TÜ",
       "tanim": "Omuzlar kalçalardan daha geniş, üst beden daha baskın.",
       "hedef": "Omuzları yumuşatıp alt bedene hacim katarak dengelemek.",
       "yakisanlar": {
@@ -55,7 +55,7 @@
       ]
     },
     "Dikdörtgen": {
-      "simge": "▭",
+      "simge": "D",
       "tanim": "Omuz, bel ve kalça genişlikleri birbirine yakın, bel çok belirgin değil.",
       "hedef": "Bel illüzyonu yaratmak ve siluete kıvrım katmak.",
       "yakisanlar": {
@@ -73,7 +73,7 @@
       ]
     },
     "Elma (Oval)": {
-      "simge": "🍎",
+      "simge": "E",
       "tanim": "Bel bölgesi omuz ve kalçaya göre daha dolgun, bacaklar genellikle ince.",
       "hedef": "Dikey çizgiler oluşturup dikkati yüze ve bacaklara çekmek.",
       "yakisanlar": {
@@ -93,7 +93,7 @@
   },
   "mevsimler": {
     "İlkbahar": {
-      "simge": "🌸",
+      "simge": "İ",
       "tanim": "Sıcak alt ton, açık ve canlı görünüm. Taze, parlak ve sıcak renkler yüzünü aydınlatır.",
       "metal": "Altın",
       "palet": [
@@ -113,7 +113,7 @@
       ]
     },
     "Yaz": {
-      "simge": "🌊",
+      "simge": "Y",
       "tanim": "Soğuk alt ton, yumuşak ve zarif görünüm. Pudralı, serin ve yumuşak tonlar sana çok yakışır.",
       "metal": "Gümüş",
       "palet": [
@@ -133,7 +133,7 @@
       ]
     },
     "Sonbahar": {
-      "simge": "🍂",
+      "simge": "S",
       "tanim": "Sıcak alt ton, derin ve doğal görünüm. Toprak tonları ve baharat renkleri yüzüne ışıltı verir.",
       "metal": "Altın ve bakır",
       "palet": [
@@ -153,7 +153,7 @@
       ]
     },
     "Kış": {
-      "simge": "❄️",
+      "simge": "K",
       "tanim": "Soğuk alt ton, net ve kontrastlı görünüm. Saf, canlı ve keskin renkler seni öne çıkarır.",
       "metal": "Gümüş ve platin",
       "palet": [

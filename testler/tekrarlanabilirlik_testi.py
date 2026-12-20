@@ -10,6 +10,12 @@ Sonuç: test_raporu.md ve test_sonuclari.csv
 
 Çalıştırma: python tekrarlanabilirlik_testi.py
 """
+import sys
+from pathlib import Path
+
+PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+sys.path.insert(0, str(PROJE))
+
 import csv
 import glob
 from pathlib import Path
@@ -22,7 +28,7 @@ import body
 import renk as R
 from preprocess import boyutlandir, on_isle
 
-KLASOR = Path(__file__).parent
+KLASOR = PROJE
 
 
 def kosullar(g):
@@ -99,7 +105,7 @@ def main():
                 hedef.append((ad, np.mean([t == temel[anahtar]["alt_ton"] for t in tonlar]), np.std(acilar)))
         print(f"{ad}: tamam")
 
-    with open(KLASOR / "test_sonuclari.csv", "w", newline="", encoding="utf-8-sig") as f:
+    with open(KLASOR / "raporlar" / "test_sonuclari.csv", "w", newline="", encoding="utf-8-sig") as f:
         yaz = csv.DictWriter(f, fieldnames=list(satirlar[0].keys()))
         yaz.writeheader()
         yaz.writerows(satirlar)
@@ -120,7 +126,7 @@ def main():
         rapor.append(f"| {ad} | Vücut tipi ({n}/9 koşulda ölçüldü) | %{t * 100:.0f} | {s:.3f} |")
     for (ad, t1, s1), (_, t2, s2) in zip(ozet_eski, ozet_yeni):
         rapor.append(f"| {ad} | Alt ton eski → yeni | %{t1 * 100:.0f} → %{t2 * 100:.0f} | {s1:.1f}° → {s2:.1f}° |")
-    (KLASOR / "test_raporu.md").write_text("\n".join(rapor) + "\n", encoding="utf-8")
+    (KLASOR / "raporlar" / "test_raporu.md").write_text("\n".join(rapor) + "\n", encoding="utf-8")
     print("\n".join(rapor[:12]))
 
 

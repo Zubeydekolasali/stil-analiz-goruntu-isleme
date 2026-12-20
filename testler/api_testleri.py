@@ -3,6 +3,12 @@
 Önce sunucuyu başlat (baslat.bat), sonra: python api_testleri.py
 Her test beklenen HTTP kodunu ve cevabın içeriğini kontrol eder.
 """
+import sys
+from pathlib import Path
+
+PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+sys.path.insert(0, str(PROJE))
+
 import json
 import urllib.error
 import urllib.request
@@ -10,7 +16,7 @@ import uuid
 from pathlib import Path
 
 ADRES = "http://127.0.0.1:8000"
-KLASOR = Path(__file__).parent
+KLASOR = PROJE
 
 
 def istek(yol, veri=None, json_govde=None, dosya=None, dosya_adi="foto.jpg", yontem=None):

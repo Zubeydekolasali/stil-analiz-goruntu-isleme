@@ -1,26 +1,16 @@
+# Python
 __pycache__/
 *.pyc
-test_sonuc.jpg
 .ipynb_checkpoints/
-renk_sonuc.jpg
-yuz_kesiti.png
 
+# Kisisel veriler (yuz fotograflari, kayitlar) GitHub'a yuklenmez
 canli_kayitlar/
-teshis*
-emulator_duzelt*
-yukle_log.txt
-untitled.txt
-yukle.bat
-hazirla*
-derleme_log.txt
-test_hepsi_sonuc.txt
-test_cikti.txt
-python_test_log.txt
-son_yukle.bat
-birim_tekrar.txt
+
+# Test ciktilari
+testler/son_test_sonucu.txt
 laboratuvar_testi/
-lab_test_log.txt
-lab_test.bat
-yukle3.bat
-durum.bat
-lab_canli_log.txt
+
+# Yerel yardimci dosyalar
+.yerel/
+*_log.txt
+untitled.txt

@@ -5,6 +5,12 @@ yöntemiyle analiz edilir. Ölçülen: kaç koşulda ölçüm yapılabildi, vüc
 koşuldakiyle ne sıklıkla aynı kaldı, omuz/kalça oranının sapması.
 Çalıştırma: python esik_karsilastirma.py   ->  esik_karsilastirma.md
 """
+import sys
+from pathlib import Path
+
+PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+sys.path.insert(0, str(PROJE))
+
 import glob
 from pathlib import Path
 
@@ -15,7 +21,7 @@ import body
 from preprocess import on_isle
 from tekrarlanabilirlik_testi import kosullar
 
-KLASOR = Path(__file__).parent
+KLASOR = PROJE
 
 
 def olc(img, yontem):
@@ -52,7 +58,7 @@ def main():
                      f"{np.nanmean([c for _, _, c in v]):.3f} |")
     rapor += ["", "| Fotoğraf | Yöntem | Temel tip | Ölçülen | Tutarlılık | σ | CLAHE kullanılan koşul |",
               "|---|---|---|---|---|---|---|", *satirlar]
-    (KLASOR / "esik_karsilastirma.md").write_text("\n".join(rapor) + "\n", encoding="utf-8")
+    (KLASOR / "raporlar" / "esik_karsilastirma.md").write_text("\n".join(rapor) + "\n", encoding="utf-8")
     print("\n".join(rapor[:8]))
 
 

@@ -14,7 +14,7 @@ sınıflandırıcıyla etiketlendi. Yani YSA kuralları ÖĞRENİYOR; kurallarda
 olamaz. Kazancı: sınırdaki ölçümlerde olasılık (güven) vermesi ve ders içeriğinin
 (Hafta 11) projede kullanılması. Bu, sunumda açıkça söylenmeli.
 
-Çalıştırma: python ysa_vucut.py   (eğitir, ölçer, ysa_agirliklar.npz ve ysa_raporu.md yazar)
+Çalıştırma: python ysa_vucut.py   (eğitir, ölçer, ysa_agirliklar.npz ve raporlar/ysa_raporu.md yazar)
 """
 from pathlib import Path
 
@@ -227,7 +227,7 @@ def main():
               f"doğru tahminlerinde: {olas[~yanlis].mean():.2f}. "
               "Fark küçük olduğu için YSA olasılığı tek başına güvenilir bir güven skoru sayılmaz; "
               "uygulamada kural sonucunun yanında ikinci görüş olarak gösterilir."]
-    (KLASOR / "ysa_raporu.md").write_text("\n".join(satir) + "\n", encoding="utf-8")
+    (KLASOR / "raporlar" / "ysa_raporu.md").write_text("\n".join(satir) + "\n", encoding="utf-8")
     print("\n".join(satir))
 
 
