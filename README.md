@@ -18,8 +18,12 @@ stil-analiz-goruntu-isleme/
 ├── skin.py, renk.py              Ten, saç ve göz rengi; alt ton ve renk mevsimi
 ├── analiz_hatti.py               Kalite kontrolü ve güven skoru
 ├── ysa_vucut.py                  NumPy ile yazılmış yapay sinir ağı (vücut tipi için ikinci görüş)
-├── oneri_motoru.py               Kural tabanlı öneri sistemi
+├── oneri_motoru.py               Kural tabanlı öneri sistemi (cinsiyet ve boya göre)
 ├── oneriler.json                 Vücut tipleri, renk paletleri ve kombin şablonları
+├── oneriler_erkek.json           Erkek vücut tipi adları, önerileri, kombinleri; boy grupları
+├── kesfet.py                     Keşfet: trend fotoğrafı analizi, mevsimine uyarla, haber başlıkları
+├── trendler.json                 Sezon sezon trend arşivi (yeni trend buraya eklenir)
+├── rehber_modulleri.json         Seçilebilir rehber modülleri (makyaj, sakal-yüz, çerçeve, yaka...)
 ├── stil_laboratuvari.py          Masaüstü uygulaması (kamera, çoklu kişi, öneriler, PDF rapor)
 ├── canli_demo.py                 Kamerada görüntü işleme adımlarını canlı gösterir
 ├── goruntu_isleme_adimlari.ipynb Adım adım anlatım defteri (Hafta 3–11)
@@ -29,7 +33,8 @@ stil-analiz-goruntu-isleme/
 ├── jupyter_ac.bat                Anlatım defterini açar
 ├── models/                       MediaPipe model dosyaları
 ├── ornek_fotolar/                Deneme fotoğrafları (Unsplash)
-├── kombin_fotolar/               Kombin önerilerindeki gerçek fotoğraflar (Unsplash)
+├── kombin_fotolar/               Kombin önerilerindeki gerçek fotoğraflar, kadın ve erkek (Unsplash)
+├── kesfet_fotolar/               Trend fotoğrafları: defile ve manken (Unsplash)
 ├── testler/                      Birim, API, eşikleme ve tekrarlanabilirlik testleri
 └── raporlar/                     Test, eşikleme ve YSA sonuç raporları
 ```
@@ -46,6 +51,9 @@ stil-analiz-goruntu-isleme/
 | Saç ve göz | K-means renk kümeleme, ΔE renk farkı, iris halka maskesi |
 | Kalite | Laplacian varyansı ile netlik; en net kareyi seçme |
 | YSA | NumPy ile sıfırdan yazılmış sinir ağı; doğruluk, F1 ve karmaşıklık matrisi |
+| Işık rengi uyarısı | Gray World varsayımı + CIELab a*/b* ortalaması: sarı, mavi, pembe ya da yeşil ışık algılanırsa uyarı |
+| Trend fotoğrafı analizi | Segmentasyon + Otsu ile silüet, kişinin kendi ten rengine ΔE ile ten çıkarma, K-means (Lab) ile baskın kıyafet renkleri, renk kontrastı, silüet genişliğinden kesim (V / A / düz hat), Laplacian varyansı ve top-hat dönüşümüyle kumaş dokusu ve parlaklık |
+| Mevsimine uyarla | Trendin her baskın rengine kişinin paletinde CIELab uzayında en yakın rengi (ΔE, CIE76) bulma |
 
 ## Kurulum
 
@@ -73,16 +81,24 @@ pip install -r requirements.txt
 | `GET /health` | Sunucu çalışıyor mu |
 | `POST /analyze` | Fotoğraftan vücut ve/veya ten analizi |
 | `POST /renk-analizi` | Yakın yüz fotoğrafından renk mevsimi |
-| `POST /olcu` | Göğüs, bel ve kalça ölçüsünden vücut tipi |
-| `POST /rapor` | Kullanıcı tercihleriyle stil raporu ve kombinler |
+| `POST /olcu` | Göğüs, bel, kalça; isteğe bağlı cinsiyet ve boydan vücut tipi ve boy önerileri |
+| `POST /rapor` | Tercihler, cinsiyet ve boyla stil raporu ve kombinler |
 | `GET /rehber` | Vücut tipleri ve renk mevsimleri rehberi |
+| `GET /kesfet` | Trend arşivi ve her trend fotoğrafının görüntü işleme analizi |
+| `GET /kesfet/uyarla/{trend}?mevsim=` | Trend renklerini kişinin paletine çevirir |
+| `GET /kesfet/haberler` | Moda sitelerinden güncel haber başlıkları (yalnızca başlık ve bağlantı) |
+| `GET /kesfet/rehber?cinsiyet=` | Rehber modülleri (seçilen cinsiyetinkiler önde) |
 
 ## Test sonuçları
 
-- Birim testleri: 24/24, API testleri: 23/23
+- Birim testleri: 38/38, API testleri: 35/35
 - Tekrarlanabilirlik (9 farklı ışık ve açı): vücut tipi %96, alt ton %88
 - Ayrıntılar: `raporlar/test_raporu.md`, `raporlar/esik_karsilastirma.md`, `raporlar/ysa_raporu.md`
 
+## Yeni trend eklemek
+
+`kesfet_fotolar/` klasörüne fotoğrafı koy, `trendler.json` dosyasında `trendler` listesine bir kayıt ve `arsiv` listesindeki sezona kaydın kimliğini ekle. Fotoğraf ilk istekte otomatik analiz edilir ve sonuç `kesfet_fotolar/analiz_onbellek.json` dosyasına yazılır.
+
 ## Gizlilik
 
-Sunucu fotoğrafları yalnızca bellekte işler, diske kaydetmez. Stil Laboratuvarı'nda kaydedilen sonuçlar yalnızca bu bilgisayardaki `canli_kayitlar/` klasöründe tutulur ve GitHub'a yüklenmez.
+Sunucu fotoğrafları yalnızca bellekte işler, diske kaydetmez. Kullanıcı fotoğrafları Keşfet ya da kombin klasörlerine hiçbir zaman yazılmaz. Stil Laboratuvarı'nda kaydedilen sonuçlar yalnızca bu bilgisayardaki `canli_kayitlar/` klasöründe tutulur ve GitHub'a yüklenmez.

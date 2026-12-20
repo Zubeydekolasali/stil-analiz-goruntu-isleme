@@ -199,6 +199,109 @@ def ysa_olasiliklar_toplami_bir():
     assert abs(sum(p.values()) - 1) < 0.01
 
 
+
+# ---------------- Cinsiyet ve boy ----------------
+@test
+def cinsiyet_verilmezse_eski_sonuc():
+    assert olcuden_vucut_tipi(90, 65, 92)["tip"] == olcuden_vucut_tipi(90, 65, 92, None, None)["tip"]
+
+
+@test
+def erkek_v_tipi():
+    s = olcuden_vucut_tipi(110, 85, 98, "erkek", 180)
+    assert s["tip"] == "Ters Üçgen" and s["gorunen_ad"] == "Ters Üçgen (V)"
+
+
+@test
+def erkek_oval():
+    assert olcuden_vucut_tipi(100, 102, 103, "erkek")["gorunen_ad"] == "Oval"
+
+
+@test
+def boy_grubu_cinsiyete_gore():
+    assert olcuden_vucut_tipi(90, 70, 95, "kadin", 165)["boy_grubu"] == "Orta"
+    assert olcuden_vucut_tipi(100, 85, 98, "erkek", 165)["boy_grubu"] == "Kısa"
+    assert olcuden_vucut_tipi(100, 85, 98, "erkek", 190)["boy_grubu"] == "Uzun"
+
+
+@test
+def gecersiz_boy_ve_cinsiyet_reddedilir():
+    for argumanlar in ((90, 70, 95, "kadin", 50), (90, 70, 95, "baska", 170)):
+        try:
+            olcuden_vucut_tipi(*argumanlar)
+            raise AssertionError("hata vermeliydi")
+        except ValueError:
+            pass
+
+
+@test
+def tutarsiz_olcu_uyarisi():
+    assert "uyari" in olcuden_vucut_tipi(90, 140, 95, "kadin", 160)
+
+
+@test
+def erkek_raporunda_erkek_kombin_ve_foto():
+    r = stil_raporu("Ters Üçgen", "Kış", True, cinsiyet="erkek", boy=178)
+    assert r["vucut"]["gorunen_ad"] == "Ters Üçgen (V)" and r["boy"]["boy_grubu"] == "Orta"
+    assert r["kombinler"] and all(k["foto"].startswith("kombin-foto/erkek_") for k in r["kombinler"])
+    assert not any("etek" in p["metin"].lower() for k in r["kombinler"] for p in k["parcalar"])
+
+
+# ---------------- Keşfet ----------------
+@test
+def kesfet_trend_analizi_renk_ve_kesim():
+    import kesfet
+    d = kesfet.trendler()
+    assert len(d["trendler"]) >= 10
+    for t in d["trendler"]:
+        a = t["analiz"]
+        assert a["renkler"] and a["kontrast"] in ("Düşük", "Orta", "Yüksek") and a["kesim"] and a["kumas_dokusu"]
+
+
+@test
+def kesfet_kirmizi_trendde_kirmizi_bulunur():
+    import kesfet
+    t = next(x for x in kesfet.trendler()["trendler"] if x["kimlik"] == "derin-kirmizi")
+    assert any(r["ad"] in ("kırmızı", "bordo", "turuncu") for r in t["analiz"]["renkler"])
+
+
+@test
+def kesfet_cinsiyet_filtresi():
+    import kesfet
+    erkek = kesfet.trendler("erkek")["trendler"]
+    assert erkek and all(t["cinsiyet"] in ("erkek", "hepsi") for t in erkek)
+
+
+@test
+def mevsime_uyarla_palet_renkleri():
+    import kesfet
+    u = kesfet.mevsime_uyarla("kobalt-mavisi", "Kış", VERI)
+    palet = {r["hex"] for r in VERI["mevsimler"]["Kış"]["palet"]}
+    assert 0 <= u["uyum"] <= 100 and all(e["senin_rengin"]["hex"] in palet for e in u["eslesmeler"])
+
+
+@test
+def delta_e_ayni_renk_sifir():
+    import kesfet
+    lab = kesfet.bgr_lab((40, 80, 200))
+    assert kesfet.delta_e(lab, lab) == 0 and kesfet.delta_e(kesfet.bgr_lab((0, 0, 0)), kesfet.bgr_lab((255, 255, 255))) > 90
+
+
+@test
+def isik_sapmasi_sari_isigi_yakalar():
+    import renk
+    sari = np.full((200, 200, 3), (90, 170, 210), np.uint8)       # BGR: sarı-turuncu ışık
+    notr = np.full((200, 200, 3), (150, 150, 150), np.uint8)
+    assert renk.isik_rengi_sapmasi(sari)["uyari"] and renk.isik_rengi_sapmasi(notr)["uyari"] is None
+
+
+@test
+def rehber_modulleri_cinsiyete_gore_siralanir():
+    import kesfet
+    m = kesfet.rehber_modulleri("erkek")["moduller"]
+    assert m[0]["cinsiyet"] in ("erkek", "hepsi") and any(x["cinsiyet"] == "kadin" for x in m)
+
+
 if __name__ == "__main__":
     gecen = 0
     for t in TESTLER:

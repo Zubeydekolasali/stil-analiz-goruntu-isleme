@@ -19,3 +19,15 @@ elma_1.jpg  https://unsplash.com/photos/a-woman-in-a-blue-top-and-white-pants-Of
 elma_2.jpg  https://unsplash.com/photos/a-woman-in-a-blue-floral-tunic-and-pants-G4deIJZW4cA
 elma_3.jpg  https://unsplash.com/photos/woman-in-brown-cardigan-and-blue-denim-jeans-sitting-on-blue-concrete-bench-XbHkXSPGXWY
 elma_4.jpg  https://unsplash.com/photos/a-stylish-woman-in-a-brown-pantsuit-poses-UuFX_dLxDSQ
+
+Erkek kombin fotoğrafları (Unsplash Lisansı):
+erkek_kum_saati_1.jpg  https://images.unsplash.com/photo-1604822106141-d9dccd171fad
+erkek_kum_saati_2.jpg  https://images.unsplash.com/photo-1679101893304-045625840a94
+erkek_armut_1.jpg  https://images.unsplash.com/photo-1617114919297-3c8ddb01f599
+erkek_armut_2.jpg  https://images.unsplash.com/photo-1630173250799-2813d34ed14b
+erkek_ters_ucgen_1.jpg  https://images.unsplash.com/photo-1626557981101-aae6f84aa6ff
+erkek_ters_ucgen_2.jpg  https://images.unsplash.com/photo-1552252059-9d77e4059ad1
+erkek_dikdortgen_1.jpg  https://images.unsplash.com/photo-1616002851413-ebcc9611139d
+erkek_dikdortgen_2.jpg  https://images.unsplash.com/photo-1636590416708-68a4867918f1
+erkek_elma_1.jpg  https://images.unsplash.com/photo-1618886614638-80e3c103d31a
+erkek_elma_2.jpg  https://images.unsplash.com/photo-1642886512785-b5fee9faad7f

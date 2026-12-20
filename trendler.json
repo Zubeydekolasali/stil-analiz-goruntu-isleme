@@ -1,0 +1,166 @@
+{
+  "aciklama": "Keşfet bölümünün trend arşivi. Yeni trend eklemek için 'trendler' listesine bir kayıt, 'arsiv' listesine de kaydın kimliğini eklemek yeterli. Fotoğraflar kesfet_fotolar/ klasöründedir (Unsplash Lisansı). Metinler kaynaklardan özetlenerek yazılmıştır.",
+  "guncelleme": "21.12.2026",
+  "arsiv": [
+    {
+      "kimlik": "2026-sk",
+      "baslik": "Sonbahar/Kış 2026-27: Şimdi giyilenler",
+      "tarih": "21.12.2026",
+      "ozet": "Şubat-Mart 2026 defilelerinde görülen ve bu kış sokağa inen akımlar.",
+      "trendler": ["derin-kirmizi", "gotik-romantizm", "kat-kat-kis", "dar-takim", "deve-tuyu-palto"]
+    },
+    {
+      "kimlik": "2027-iy",
+      "baslik": "İlkbahar/Yaz 2027: Defilelerden gelecek sezon",
+      "tarih": "21.12.2026",
+      "ozet": "Eylül-Ekim 2026 defilelerinde gösterilen, 2027 baharında yaygınlaşacak akımlar.",
+      "trendler": ["likit-saten", "el-isciligi", "mini-sort", "kobalt-mavisi", "hafif-terzilik", "seyahat-gardirobu", "renk-dengesi"]
+    }
+  ],
+  "trendler": [
+    {
+      "kimlik": "derin-kirmizi",
+      "baslik": "Derin kırmızı",
+      "sezon": "Sonbahar/Kış 2026-27",
+      "cinsiyet": "kadin",
+      "ozet": "Bu kışın öne çıkan renkleri kırmızı, mor, şişe yeşili ve hardal oldu. Akan kumaşlarda koyu kırmızı, tek parça başına bütün görünümü taşıyor.",
+      "nasil_giyilir": ["Tek renk kırmızı elbise ya da etekle aksesuarları sade tut.", "Soğuk alt tonda mürdüm ve vişne, sıcak alt tonda kiremit ve pas kırmızısı seç."],
+      "kumas": "Akışkan, hafif parlak",
+      "kaynak": "NET-A-PORTER, FW26 trend raporu",
+      "kaynak_url": "https://www.net-a-porter.com/en-us/porter/article-c99dca08ba956cfc/fashion/art-of-style/fw26-fashion-trends",
+      "foto": "derin-kirmizi.jpg"
+    },
+    {
+      "kimlik": "gotik-romantizm",
+      "baslik": "Gotik romantizm",
+      "sezon": "Sonbahar/Kış 2026-27",
+      "cinsiyet": "kadin",
+      "ozet": "Londra defilelerinde başlayan koyu, romantik hava sezonun ortak çizgisi oldu: dantel, korse detayları ve koyu tonlarla açık renk parçaların karşıtlığı.",
+      "nasil_giyilir": ["Koyu bir parçayı tek bir açık renk detayla dengele (yaka, korse, bluz).", "Dantel detayı günlükte tek parçayla sınırla."],
+      "kumas": "Dantel, kadife, yapılı korse",
+      "kaynak": "NET-A-PORTER, FW26 trend raporu",
+      "kaynak_url": "https://www.net-a-porter.com/en-us/porter/article-c99dca08ba956cfc/fashion/art-of-style/fw26-fashion-trends",
+      "foto": "gotik-romantizm.jpg"
+    },
+    {
+      "kimlik": "kat-kat-kis",
+      "baslik": "Kat kat kış: uzun hırka ve atkı",
+      "sezon": "Sonbahar/Kış 2026-27",
+      "cinsiyet": "kadin",
+      "ozet": "Sezonun önemli derslerinden biri katmanlama: uzun hırka ya da palto, kalın atkı ve tek renk alt. Kumaşların dokusu, rengin yerini alıyor.",
+      "nasil_giyilir": ["Gri, siyah ve krem gibi nötrlerle ton ton katman yap.", "Atkıyı yüzüne yakın tuttuğun için paletindeki bir renkten seç."],
+      "kumas": "Örgü, yün, kaşe",
+      "kaynak": "NET-A-PORTER, FW26 trend raporu",
+      "kaynak_url": "https://www.net-a-porter.com/en-us/porter/article-c99dca08ba956cfc/fashion/art-of-style/fw26-fashion-trends",
+      "foto": "kat-kat-kis.jpg"
+    },
+    {
+      "kimlik": "dar-takim",
+      "baslik": "Dar kesim takım elbise",
+      "sezon": "Sonbahar/Kış 2026-27",
+      "cinsiyet": "erkek",
+      "ozet": "Bol, kutu kesim ceketlerin yerini vücuda oturan ince takımlar alıyor. Kış defilelerinde dar takımlar ve yapılı siluetler ağırlıktaydı.",
+      "nasil_giyilir": ["Ceket omuzda bitsin, kollardan gömlek 1 cm görünsün.", "Paçayı kısa ve kırışıksız (no break) tut."],
+      "kumas": "Yün, ince dokuma",
+      "kaynak": "Coveteur, Winter 2026 trendleri",
+      "kaynak_url": "https://coveteur.com/winter-fashion-trends-2026",
+      "foto": "dar-takim.jpg"
+    },
+    {
+      "kimlik": "deve-tuyu-palto",
+      "baslik": "Deve tüyü palto ve yelek",
+      "sezon": "Sonbahar/Kış 2026-27",
+      "cinsiyet": "erkek",
+      "ozet": "Kışın asıl parçası dikkat çeken dış giyim oldu. Camel palto, yelekli takımın üstünde klasik ama güncel bir görünüm veriyor.",
+      "nasil_giyilir": ["Palto, ceketin boyunu tamamen örtecek uzunlukta olsun.", "Camel sıcak alt tona, kömür grisi palto soğuk alt tona daha iyi uyar."],
+      "kumas": "Kaşe, yün",
+      "kaynak": "NET-A-PORTER, FW26 trend raporu",
+      "kaynak_url": "https://www.net-a-porter.com/en-us/porter/article-c99dca08ba956cfc/fashion/art-of-style/fw26-fashion-trends",
+      "foto": "deve-tuyu-palto.jpg"
+    },
+    {
+      "kimlik": "likit-saten",
+      "baslik": "Likit saten",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "kadin",
+      "ozet": "2026'nın sert tafta kumaşından sonra 2027 baharında vücudun üzerinden akan, ışığı yansıtan saten öne çıkıyor.",
+      "nasil_giyilir": ["Saten ışığı yansıttığı için en çok yansıyan yere paletindeki en uyumlu rengi koy.", "Gündüz saten eteği düz bir triko ya da tişörtle sadeleştir."],
+      "kumas": "Saten, parlak ve akışkan",
+      "kaynak": "Who What Wear, NYFW İlkbahar/Yaz 2027",
+      "kaynak_url": "https://www.whowhatwear.com/fashion/runway/new-york-fashion-week-trends-spring-summer-2027",
+      "foto": "likit-saten.jpg"
+    },
+    {
+      "kimlik": "el-isciligi",
+      "baslik": "El işçiliği ve dokulu kumaş",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "kadin",
+      "ozet": "Tasarımcılar el emeğini görünür kılıyor: ajurlu bluzlar, tığ işi etekler, işlemeli ve dokunsal yüzeyler.",
+      "nasil_giyilir": ["Dokulu parçayı tek tutup geri kalanı düz kumaştan seç.", "Açık renk dokulu parça, düşük kontrastlı kişilerde çok uyumlu durur."],
+      "kumas": "Tığ işi, işleme, ajur",
+      "kaynak": "Who What Wear, İlkbahar/Yaz 2027 trendleri",
+      "kaynak_url": "https://www.whowhatwear.com/fashion/runway/fashion-week-trends-spring-summer-2027",
+      "foto": "el-isciligi.jpg"
+    },
+    {
+      "kimlik": "mini-sort",
+      "baslik": "Mini şort geri dönüyor",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "hepsi",
+      "ozet": "Önce erkek defilelerinde görülen kısa şortlar kadın koleksiyonlarına da geçti. Ceket ya da blazerla birlikte daha şık bir yorum kazanıyor.",
+      "nasil_giyilir": ["Kısa şortu üstte daha kapalı ve yapılı bir parçayla dengele.", "Kısa boyluysan yüksek bel şort bacakları uzun gösterir."],
+      "kumas": "Denim, keten",
+      "kaynak": "The Impression, Spring 2027 trend tahmini",
+      "kaynak_url": "https://theimpression.com/spring-2027-fashion-trends-forecast/",
+      "foto": "mini-sort.jpg"
+    },
+    {
+      "kimlik": "kobalt-mavisi",
+      "baslik": "Kobalt mavisi",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "hepsi",
+      "ozet": "New York defilelerinin açık ara rengi kobalt mavisi oldu; erkek koleksiyonlarında da su mavisi tonları öne çıktı.",
+      "nasil_giyilir": ["Kobalt, soğuk alt tonlu ve yüksek kontrastlı kişilere en çok yakışan tondur.", "Sıcak alt tondaysan daha yumuşak bir petrol ya da gece mavisi seç."],
+      "kumas": "Yün takım, poplin",
+      "kaynak": "Who What Wear (NYFW) ve Hypebeast (SS27 erkek)",
+      "kaynak_url": "https://www.whowhatwear.com/fashion/runway/new-york-fashion-week-trends-spring-summer-2027",
+      "foto": "kobalt-mavisi.jpg"
+    },
+    {
+      "kimlik": "hafif-terzilik",
+      "baslik": "Açık renk, hafif terzilik",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "erkek",
+      "ozet": "Erkek defilelerinde terzilik hafifledi, siluetler daha ince ve zarif oranlara döndü. Beyaz ve krem takımlar yazın klasik parçası oluyor.",
+      "nasil_giyilir": ["Açık renk takımın altına ton ton bir üst giy.", "Saf beyaz soğuk alt tona, krem ve ekru sıcak alt tona yakışır."],
+      "kumas": "Keten, yün-ipek karışımı",
+      "kaynak": "The Impression, Spring 2027 Menswear",
+      "kaynak_url": "https://theimpression.com/the-spring-2027-collection-trend-forecast/",
+      "foto": "hafif-terzilik.jpg"
+    },
+    {
+      "kimlik": "seyahat-gardirobu",
+      "baslik": "Seyahate hazır gardırop",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "erkek",
+      "ozet": "2027 erkek koleksiyonlarının ana fikri 'kaçış' oldu: yolculuğa uygun, işlevsel ceketler, haki ve toprak tonları, büyük çantalar.",
+      "nasil_giyilir": ["Haki ve zeytin yeşili sıcak alt tona çok uyar.", "Cepli ceketi sade bir alt ve rahat ayakkabıyla dengele."],
+      "kumas": "Pamuklu gabardin, naylon",
+      "kaynak": "The Impression, Spring 2027 Menswear",
+      "kaynak_url": "https://theimpression.com/the-spring-2027-collection-trend-forecast/",
+      "foto": "seyahat-gardirobu.jpg"
+    },
+    {
+      "kimlik": "renk-dengesi",
+      "baslik": "Canlı renk + nötr denge",
+      "sezon": "İlkbahar/Yaz 2027",
+      "cinsiyet": "erkek",
+      "ozet": "Erkek defilelerinde iki üç canlı renk bir arada kullanıldı; kontrastı yumuşatmak için yanlarına bir nötr ton eklendi.",
+      "nasil_giyilir": ["Canlı rengi altta ya da tek parçada tut, yüzüne yakın yere nötr koy.", "Beyaz ceket + yeşil pantolon gibi bir renk ve bir nötr en kolay başlangıç."],
+      "kumas": "Pamuk, keten",
+      "kaynak": "METAL Magazine, SS27 erkek trendleri",
+      "kaynak_url": "https://metalmagazine.eu/en/post/trends-in-menswear",
+      "foto": "renk-dengesi.jpg"
+    }
+  ]
+}

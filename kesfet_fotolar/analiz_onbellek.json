@@ -1,0 +1,338 @@
+{
+ "derin-kirmizi": {
+  "imza": "v3-119333",
+  "renkler": [
+   {
+    "hex": "#222119",
+    "ad": "siyah",
+    "oran": 0.53,
+    "L": 12.9
+   },
+   {
+    "hex": "#62261B",
+    "ad": "bordo",
+    "oran": 0.44,
+    "L": 24.1
+   }
+  ],
+  "kontrast": "Düşük",
+  "kontrast_farki": 11.2,
+  "kesim": "A hat (alta doğru genişleyen)",
+  "omuz_kalca": 1.07,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 33.0,
+  "parlak_oran": 0.073,
+  "kisi_bulundu": true
+ },
+ "gotik-romantizm": {
+  "imza": "v3-53585",
+  "renkler": [
+   {
+    "hex": "#06070A",
+    "ad": "siyah",
+    "oran": 0.82,
+    "L": 2.1
+   },
+   {
+    "hex": "#ABA7B3",
+    "ad": "gri",
+    "oran": 0.13,
+    "L": 69.1
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 67.0,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 1.05,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 73.3,
+  "parlak_oran": 0.033,
+  "kisi_bulundu": true
+ },
+ "kat-kat-kis": {
+  "imza": "v3-121354",
+  "renkler": [
+   {
+    "hex": "#131618",
+    "ad": "siyah",
+    "oran": 0.62,
+    "L": 7.3
+   },
+   {
+    "hex": "#777675",
+    "ad": "gri",
+    "oran": 0.28,
+    "L": 50.1
+   },
+   {
+    "hex": "#B3BABA",
+    "ad": "bej",
+    "oran": 0.1,
+    "L": 74.9
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 67.6,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 0.99,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 55.8,
+  "parlak_oran": 0.043,
+  "kisi_bulundu": true
+ },
+ "dar-takim": {
+  "imza": "v3-116450",
+  "renkler": [
+   {
+    "hex": "#0B0B0F",
+    "ad": "siyah",
+    "oran": 0.94,
+    "L": 3.2
+   }
+  ],
+  "kontrast": "Düşük",
+  "kontrast_farki": 0.0,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 1.07,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 92.0,
+  "parlak_oran": 0.032,
+  "kisi_bulundu": true
+ },
+ "deve-tuyu-palto": {
+  "imza": "v3-165433",
+  "renkler": [
+   {
+    "hex": "#0D1117",
+    "ad": "siyah",
+    "oran": 0.58,
+    "L": 5.4
+   },
+   {
+    "hex": "#C36C4E",
+    "ad": "camel",
+    "oran": 0.19,
+    "L": 55.1
+   },
+   {
+    "hex": "#793C2F",
+    "ad": "kahverengi",
+    "oran": 0.18,
+    "L": 33.0
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 49.7,
+  "kesim": "V hat (omuz vurgulu)",
+  "omuz_kalca": 1.27,
+  "kumas_dokusu": "Parlak, ışığı yansıtan yüzey (saten, deri, naylon gibi)",
+  "doku_degeri": 119.3,
+  "parlak_oran": 0.109,
+  "kisi_bulundu": true
+ },
+ "likit-saten": {
+  "imza": "v3-82130",
+  "renkler": [
+   {
+    "hex": "#BDA99B",
+    "ad": "bej",
+    "oran": 0.6,
+    "L": 70.8
+   },
+   {
+    "hex": "#181917",
+    "ad": "siyah",
+    "oran": 0.25,
+    "L": 8.8
+   },
+   {
+    "hex": "#524939",
+    "ad": "kahverengi",
+    "oran": 0.16,
+    "L": 31.4
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 62.0,
+  "kesim": "Alt hacimli (kalça ve etek vurgulu)",
+  "omuz_kalca": 0.78,
+  "kumas_dokusu": "Parlak, ışığı yansıtan yüzey (saten, deri, naylon gibi)",
+  "doku_degeri": 74.0,
+  "parlak_oran": 0.084,
+  "kisi_bulundu": true
+ },
+ "el-isciligi": {
+  "imza": "v3-82794",
+  "renkler": [
+   {
+    "hex": "#EDE8E3",
+    "ad": "beyaz",
+    "oran": 0.6,
+    "L": 92.3
+   },
+   {
+    "hex": "#D8CCC5",
+    "ad": "krem",
+    "oran": 0.33,
+    "L": 83.0
+   }
+  ],
+  "kontrast": "Düşük",
+  "kontrast_farki": 9.3,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 0.93,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 78.1,
+  "parlak_oran": 0.05,
+  "kisi_bulundu": true
+ },
+ "mini-sort": {
+  "imza": "v3-152243",
+  "renkler": [
+   {
+    "hex": "#1F1B1B",
+    "ad": "siyah",
+    "oran": 0.38,
+    "L": 10.4
+   },
+   {
+    "hex": "#DEDBD0",
+    "ad": "krem",
+    "oran": 0.25,
+    "L": 87.8
+   },
+   {
+    "hex": "#EFB87E",
+    "ad": "camel",
+    "oran": 0.25,
+    "L": 78.7
+   },
+   {
+    "hex": "#7F6657",
+    "ad": "gri",
+    "oran": 0.11,
+    "L": 45.3
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 77.4,
+  "kesim": "Alt hacimli (kalça ve etek vurgulu)",
+  "omuz_kalca": 0.86,
+  "kumas_dokusu": "Parlak, ışığı yansıtan yüzey (saten, deri, naylon gibi)",
+  "doku_degeri": 257.9,
+  "parlak_oran": 0.179,
+  "kisi_bulundu": true
+ },
+ "kobalt-mavisi": {
+  "imza": "v3-115478",
+  "renkler": [
+   {
+    "hex": "#1D2F61",
+    "ad": "lacivert",
+    "oran": 0.74,
+    "L": 21.1
+   },
+   {
+    "hex": "#D5DAE3",
+    "ad": "beyaz",
+    "oran": 0.2,
+    "L": 87.2
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 66.1,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 1.01,
+  "kumas_dokusu": "Parlak, ışığı yansıtan yüzey (saten, deri, naylon gibi)",
+  "doku_degeri": 160.3,
+  "parlak_oran": 0.099,
+  "kisi_bulundu": true
+ },
+ "hafif-terzilik": {
+  "imza": "v3-47358",
+  "renkler": [
+   {
+    "hex": "#E1D9D4",
+    "ad": "beyaz",
+    "oran": 0.56,
+    "L": 87.3
+   },
+   {
+    "hex": "#968A84",
+    "ad": "gri",
+    "oran": 0.37,
+    "L": 58.5
+   },
+   {
+    "hex": "#120B08",
+    "ad": "siyah",
+    "oran": 0.06,
+    "L": 3.7
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 83.6,
+  "kesim": "V hat (omuz vurgulu)",
+  "omuz_kalca": 1.39,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 82.9,
+  "parlak_oran": 0.052,
+  "kisi_bulundu": true
+ },
+ "seyahat-gardirobu": {
+  "imza": "v3-119787",
+  "renkler": [
+   {
+    "hex": "#14100D",
+    "ad": "siyah",
+    "oran": 0.54,
+    "L": 5.4
+   },
+   {
+    "hex": "#645A3B",
+    "ad": "haki",
+    "oran": 0.46,
+    "L": 38.8
+   }
+  ],
+  "kontrast": "Orta",
+  "kontrast_farki": 33.4,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 0.92,
+  "kumas_dokusu": "Parlak, ışığı yansıtan yüzey (saten, deri, naylon gibi)",
+  "doku_degeri": 134.2,
+  "parlak_oran": 0.217,
+  "kisi_bulundu": true
+ },
+ "renk-dengesi": {
+  "imza": "v3-156741",
+  "renkler": [
+   {
+    "hex": "#E9EBEB",
+    "ad": "beyaz",
+    "oran": 0.42,
+    "L": 93.1
+   },
+   {
+    "hex": "#151410",
+    "ad": "siyah",
+    "oran": 0.46,
+    "L": 6.4
+   },
+   {
+    "hex": "#ACA49B",
+    "ad": "gri",
+    "oran": 0.11,
+    "L": 67.9
+   }
+  ],
+  "kontrast": "Yüksek",
+  "kontrast_farki": 86.7,
+  "kesim": "Düz hat (omuz ve kalça dengeli)",
+  "omuz_kalca": 0.99,
+  "kumas_dokusu": "Düz, mat yüzey",
+  "doku_degeri": 90.1,
+  "parlak_oran": 0.048,
+  "kisi_bulundu": true
+ }
+}

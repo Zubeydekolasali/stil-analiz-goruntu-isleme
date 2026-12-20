@@ -13,12 +13,16 @@ from preprocess import on_isle, boyutlandir, base64_yap, gurultu_azalt
 from body import vucut_analizi, uzak_yuzden_cilt
 from skin import cilt_analizi
 from renk import renk_analizi
-from oneri_motoru import stil_raporu, olcuden_vucut_tipi, rehber
+from oneri_motoru import VERI, stil_raporu, olcuden_vucut_tipi, rehber
+import kesfet
 
 app = FastAPI(title="Stil Analiz API")
 
 # Kombin örnek fotoğrafları (gerçek insanlar, Unsplash lisanslı): /kombin-foto/kum_saati_1.jpg
 app.mount("/kombin-foto", StaticFiles(directory=str(Path(__file__).parent / "kombin_fotolar")), name="kombin-foto")
+# Keşfet trend fotoğrafları (Unsplash lisanslı manken ve podyum fotoğrafları): /kesfet-foto/likit-saten.jpg
+# Kullanıcı fotoğrafları hiçbir zaman bu klasörlere yazılmaz; yalnızca bellekte işlenir.
+app.mount("/kesfet-foto", StaticFiles(directory=str(Path(__file__).parent / "kesfet_fotolar")), name="kesfet-foto")
 
 # Gizlilik: Fotoğraflar yalnızca bellekte işlenir, diske kaydedilmez ve
 # analiz bittikten sonra silinir.
@@ -124,26 +128,32 @@ class RaporIstegi(BaseModel):
     # Kullanıcı tercihleri (isteğe bağlı)
     etek_istemiyor: bool = False
     kacinilan_renkler: List[str] = []
+    cinsiyet: Optional[str] = None      # "kadin", "erkek" ya da boş
+    boy: Optional[float] = None         # santimetre
 
 
 class OlcuIstegi(BaseModel):
     gogus: float
     bel: float
     kalca: float
+    cinsiyet: Optional[str] = None      # "kadin", "erkek" ya da boş
+    boy: Optional[float] = None         # santimetre
 
 
 @app.post("/rapor")
 def rapor_uc(istek: RaporIstegi):
     """Vücut tipi ve renk mevsimine göre kişisel stil raporu ve kombinler."""
+    if istek.cinsiyet not in (None, "kadin", "erkek"):
+        raise HTTPException(status_code=400, detail="Cinsiyet 'kadin' ya da 'erkek' olmalı.")
     return stil_raporu(istek.tip, istek.mevsim, istek.premium,
-                       istek.etek_istemiyor, istek.kacinilan_renkler)
+                       istek.etek_istemiyor, istek.kacinilan_renkler, istek.cinsiyet, istek.boy)
 
 
 @app.post("/olcu")
 def olcu_uc(istek: OlcuIstegi):
     """Santimetre ölçülerinden vücut tipi hesaplar."""
     try:
-        return olcuden_vucut_tipi(istek.gogus, istek.bel, istek.kalca)
+        return olcuden_vucut_tipi(istek.gogus, istek.bel, istek.kalca, istek.cinsiyet, istek.boy)
     except ValueError as hata:
         raise HTTPException(status_code=400, detail=str(hata))
 
@@ -152,3 +162,34 @@ def olcu_uc(istek: OlcuIstegi):
 def rehber_uc():
     """Rehber ekranı: tüm vücut tipleri ve renk mevsimleri."""
     return rehber()
+
+
+# ---------------- Keşfet: trendler, mevsimine uyarla, haber başlıkları, rehber modülleri ----------------
+
+@app.get("/kesfet")
+def kesfet_uc(cinsiyet: Optional[str] = None):
+    """Trend arşivi ve her trend fotoğrafının görüntü işleme analizi (renkler, kontrast, kesim, doku)."""
+    return kesfet.trendler(cinsiyet)
+
+
+@app.get("/kesfet/uyarla/{kimlik}")
+def kesfet_uyarla_uc(kimlik: str, mevsim: str):
+    """'Bu görünümü kendi mevsimine uyarla': trend renklerini kişinin paletindeki en yakın renklere çevirir."""
+    try:
+        return kesfet.mevsime_uyarla(kimlik, mevsim, VERI)
+    except KeyError as hata:
+        raise HTTPException(status_code=404, detail=str(hata.args[0]))
+    except ValueError as hata:
+        raise HTTPException(status_code=400, detail=str(hata))
+
+
+@app.get("/kesfet/haberler")
+def kesfet_haberler_uc():
+    """Moda sitelerinden güncel haber başlıkları (yalnızca başlık ve bağlantı)."""
+    return kesfet.haber_basliklari()
+
+
+@app.get("/kesfet/rehber")
+def kesfet_rehber_uc(cinsiyet: Optional[str] = None):
+    """Seçilebilir rehber modülleri (makyaj ailesi, sakal-yüz dengesi, çerçeve, yaka, bakım...)."""
+    return kesfet.rehber_modulleri(cinsiyet)

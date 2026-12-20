@@ -111,8 +111,32 @@ def kalite_kontrol(goruntu, yuz_kutusu):
         uyarilar.append("Fotoğraf çok parlak. Doğrudan güneş veya flaş kullanma.")
     if w < 120:
         uyarilar.append("Yüz küçük görünüyor. Daha yakından çekersen sonuç iyileşir.")
+    isik = isik_rengi_sapmasi(goruntu)
+    if isik["uyari"]:
+        uyarilar.append(isik["uyari"])
 
-    return {"keskinlik": round(keskinlik, 1), "parlaklik": round(parlaklik, 1), "uyarilar": uyarilar}
+    return {"keskinlik": round(keskinlik, 1), "parlaklik": round(parlaklik, 1), "uyarilar": uyarilar,
+            "isik_sapmasi": isik}
+
+
+def isik_rengi_sapmasi(goruntu):
+    """Ortam ışığının rengini tahmin eder (Gray World varsayımı + CIELab).
+    Bütün fotoğrafın ortalama rengi griye yakın olmalıdır; Lab'da a* (yeşil-kırmızı) ve
+    b* (mavi-sarı) ortalamaları 0'dan belirgin şekilde saparsa ışık renklidir ve ten rengi
+    olduğundan farklı ölçülebilir. OpenCV 8 bit Lab'da nötr değer 128'dir."""
+    lab = cv2.cvtColor(goruntu, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
+    a = float(lab[:, 1].mean() - 128)
+    b = float(lab[:, 2].mean() - 128)
+    uyari = None
+    if b > 14:
+        uyari = "Işık sarı/turuncu (ampul ışığı gibi). Ten olduğundan sıcak ölçülebilir; gün ışığında tekrar çek."
+    elif b < -10:
+        uyari = "Işık mavi/soğuk (gölge, ekran ya da beyaz LED). Ten olduğundan soğuk ölçülebilir; gün ışığında tekrar çek."
+    elif a > 12:
+        uyari = "Işık pembe/kırmızı tonlu. Alt ton yanlış ölçülebilir; beyaz ışıkta tekrar çek."
+    elif a < -8:
+        uyari = "Işık yeşil tonlu (floresan lamba gibi). Ten rengi yanlış ölçülebilir; gün ışığında tekrar çek."
+    return {"a": round(a, 1), "b": round(b, 1), "uyari": uyari}
 
 
 def _cilt_analizi(goruntu, nk, yuz_genislik, cizim):

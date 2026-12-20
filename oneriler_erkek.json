@@ -1,0 +1,99 @@
+{
+  "aciklama": "Erkek kullanıcılar için vücut tipi adları, öneriler ve kombin şablonları. Anahtarlar oneriler.json ile aynıdır; böylece analiz kodu değişmeden iki veri setini de kullanır.",
+  "vucut_tipleri": {
+    "Kum Saati": {
+      "ad": "Dengeli (Trapez)",
+      "simge": "T",
+      "tanim": "Omuzlar kalçadan biraz geniş, bel orta; erkeklerde en dengeli oran.",
+      "hedef": "Doğal dengeyi korumak; oturan, abartısız kesimler seçmek.",
+      "yakisanlar": {
+        "Üst": ["Tam oturan gömlek ve polo", "İnce triko", "Tek düğmeli blazer"],
+        "Alt": ["Düz paça (straight) pantolon", "Hafif daralan (tapered) chino"],
+        "Dış giyim": ["Kemerli trençkot", "Kısa bomber ceket"],
+        "Aksesuar": ["Orta kalınlıkta kemer", "Orta boy saat kadranı"]
+      },
+      "kacin": ["Çok bol, kutu kesim üstler", "Aşırı dar (skinny) pantolon"],
+      "kombinler": [
+        {"baslik": "Ekose takım", "ust": "{notr} ekose takım ceketi", "alt": "{koyu} kumaş pantolon", "ayakkabi": "{koyu} derby ayakkabı", "sekil": {"ust": "ceket", "alt": "pantolon"}},
+        {"baslik": "Üç parça klasik", "ust": "{koyu} yelekli takım", "alt": "{koyu} düz paça pantolon", "ayakkabi": "{vurgu} kahverengi oxford", "sekil": {"ust": "ceket", "alt": "pantolon"}}
+      ]
+    },
+    "Armut (Üçgen)": {
+      "ad": "Üçgen",
+      "simge": "Ü",
+      "tanim": "Kalça ve bel bölgesi omuzlardan geniş, üst beden daha dar.",
+      "hedef": "Omuzları genişletip üst bedene yapı kazandırmak.",
+      "yakisanlar": {
+        "Üst": ["Omuzu yapılı blazer", "Göğüs cepli gömlek", "Yatay çizgili ya da açık renk üst"],
+        "Alt": ["Koyu, düz paça pantolon", "Sade, cepsiz chino"],
+        "Dış giyim": ["Apoletli ceket", "Kısa deri ya da süet ceket"],
+        "Aksesuar": ["İnce kemer", "Göğüs cebi mendili"]
+      },
+      "kacin": ["Kalçada büyük cep ve desen", "Açık renk dar pantolon", "Yumuşak, omzu düşük üstler"],
+      "kombinler": [
+        {"baslik": "Süet ceket", "ust": "{vurgu} süet ceket", "alt": "{koyu} koyu kot pantolon", "ayakkabi": "{vurgu} süet bot", "sekil": {"ust": "ceket", "alt": "pantolon"}},
+        {"baslik": "Gri blazer", "ust": "{notr} yapılı blazer", "alt": "{koyu} dar düz pantolon", "ayakkabi": "{acik} beyaz sneaker", "sekil": {"ust": "ceket", "alt": "pantolon"}}
+      ]
+    },
+    "Ters Üçgen": {
+      "ad": "Ters Üçgen (V)",
+      "simge": "V",
+      "tanim": "Omuz ve göğüs geniş, bel ve kalça dar; atletik görünüm.",
+      "hedef": "Omuzları abartmadan alt bedene denge katmak.",
+      "yakisanlar": {
+        "Üst": ["V yaka tişört ve triko", "Sade, düz renk gömlek", "Vatkasız ceket"],
+        "Alt": ["Açık renk ya da desenli pantolon", "Düz ya da hafif bol paça"],
+        "Dış giyim": ["Yumuşak omuzlu ceket", "Uzun palto"],
+        "Aksesuar": ["Belirgin kemer", "Renkli çorap"]
+      },
+      "kacin": ["Vatkalı ve apoletli ceketler", "Çok dar (skinny) pantolon", "Göğüste büyük logo"],
+      "kombinler": [
+        {"baslik": "Desenli gömlek", "ust": "{acik} desenli kısa kollu gömlek", "alt": "{acik} açık renk pantolon", "ayakkabi": "{notr} sneaker", "sekil": {"ust": "bluz", "alt": "pantolon"}},
+        {"baslik": "Beyaz gömlek ve kot", "ust": "{acik} keten gömlek", "alt": "{koyu} düz paça kot", "ayakkabi": "{acik} beyaz sneaker", "sekil": {"ust": "bluz", "alt": "pantolon"}}
+      ]
+    },
+    "Dikdörtgen": {
+      "ad": "Dikdörtgen",
+      "simge": "D",
+      "tanim": "Omuz, bel ve kalça genişliği birbirine yakın; düz bir hat.",
+      "hedef": "Katmanlarla boyut ve hareket katmak.",
+      "yakisanlar": {
+        "Üst": ["Ekose ve desenli gömlek", "Kalın örgü kazak", "Katmanlı tişört + gömlek"],
+        "Alt": ["Hafif daralan pantolon", "Kargo ve chino"],
+        "Dış giyim": ["Kaban ve palto", "Overshirt (gömlek ceket)"],
+        "Aksesuar": ["Atkı", "Dokulu kemer"]
+      },
+      "kacin": ["Tek parça düz ve ince kumaş kombin", "Çok uzun, bol tişörtler"],
+      "kombinler": [
+        {"baslik": "Ekose gömlek", "ust": "{vurgu} ekose gömlek", "alt": "{koyu} kot pantolon", "ayakkabi": "{notr} bot", "sekil": {"ust": "bluz", "alt": "pantolon"}},
+        {"baslik": "Katmanlı şehir", "ust": "{notr} uzun palto ve tişört", "alt": "{koyu} açık mavi kot", "ayakkabi": "{acik} beyaz sneaker", "sekil": {"ust": "ceket", "alt": "pantolon"}}
+      ]
+    },
+    "Elma (Oval)": {
+      "ad": "Oval",
+      "simge": "O",
+      "tanim": "Bel bölgesi omuz ve kalçaya göre daha dolgun.",
+      "hedef": "Dikey çizgilerle boyu uzatıp orta bölgeyi sadeleştirmek.",
+      "yakisanlar": {
+        "Üst": ["Koyu, düz renk gömlek", "V yaka", "Tek düğmeli ceket"],
+        "Alt": ["Düz paça, orta bel pantolon", "Koyu renk chino"],
+        "Dış giyim": ["Uzun, düz palto", "Açık bırakılan ceket"],
+        "Aksesuar": ["Pantolonla aynı tonda kemer", "Uzun ince kravat"]
+      },
+      "kacin": ["Belde yatay çizgi ve kalın kemer", "Dar, gergin tişörtler", "Kruvaze ceket"],
+      "kombinler": [
+        {"baslik": "Tek renk siyah", "ust": "{koyu} tek düğmeli takım ceketi", "alt": "{koyu} düz paça pantolon", "ayakkabi": "{koyu} oxford", "sekil": {"ust": "ceket", "alt": "pantolon"}},
+        {"baslik": "Bordo gömlek", "ust": "{vurgu} koyu renk gömlek", "alt": "{koyu} siyah pantolon", "ayakkabi": "{koyu} loafer", "sekil": {"ust": "bluz", "alt": "pantolon"}}
+      ]
+    }
+  },
+  "boy": {
+    "kadin": {"kisa": 158, "uzun": 172},
+    "erkek": {"kisa": 170, "uzun": 185}
+  },
+  "boy_onerileri": {
+    "Kısa": ["Tek renk ya da aynı tonlu kombinler boyu uzun gösterir.", "Yüksek bel alt ve kısa ceket bacakları uzatır.", "Dikey çizgi, V yaka ve ince kemer seç; çok uzun palto ve büyük desenden kaçın."],
+    "Orta": ["Çoğu boy ve kesim sana uyar; oranları vücut tipine göre seç.", "Üst ve altı farklı renkte giyerek oran oyunları yapabilirsin."],
+    "Uzun": ["Renk bloklama ve yatay bölmeler oranı dengeler.", "Bol paça, uzun palto ve büyük desenler sana yakışır.", "Belirgin kemer ve katmanlar boyu böler."]
+  }
+}
