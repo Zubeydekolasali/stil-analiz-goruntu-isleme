@@ -1,12 +1,12 @@
 # stil_laboratuvari.py - Stil Analiz: Görüntü İşleme ve Stil Laboratuvarı (masaüstü uygulaması)
 """
-4 ekranlı masaüstü uygulaması:
-  01 Giriş            : tanıtım ve kamera bağlantı durumu
-  02 Analiz seçimi    : Vücut / Renk / Tam analiz
-  03 Kamera ve çekim  : canlı önizleme, birden fazla kişi algılanırsa kimin analiz edileceğini seçme,
-                        moda göre fotoğraf çekim alanları (geri sayım + en net kareyi seçme)
-  04 Kombinlerim      : kişiye göre kombinler, giymek istediklerini işaretleme,
-                        kombinleri kaydetme ve PDF rapor çıktısı
+Telefon uygulaması görünümünde 4 ekranlı masaüstü uygulaması (alttaki gezinme çubuğuyla):
+  Ana Sayfa : tanıtım, nasıl çalışır, kamera bağlantı durumu
+  Analiz    : Tam / Vücut / Renk analizi seçimi
+  Kamera    : canlı önizleme, deklanşör tuşu (ya da Boşluk tuşu), birden fazla kişi varsa
+              kimin analiz edileceğini seçme, çekilen fotoğrafların hemen altta gösterilmesi
+  Öneriler  : çekilen fotoğraf + ölçüm çizimleri, vücut tipi ve renk mevsimi sonuçları,
+              gerçek fotoğraflı kombin önerileri, kaydetme ve PDF rapor
 
 Çalıştırma: masaüstündeki "Stil Analiz Laboratuvari" dosyasına çift tıkla
            ya da Anaconda Prompt: conda activate stilanaliz  ->  python stil_laboratuvari.py
@@ -15,6 +15,7 @@ Test (kamerasız, ekran görüntüsü üretir): python stil_laboratuvari.py --te
 Görüntü işleme adımları body.py, renk.py, analiz_hatti.py ve preprocess.py'den gelir;
 bu dosya yalnızca arayüzü, kamera akışını ve çoklu kişi seçimini yönetir.
 """
+import base64
 import json
 import os
 import sys
@@ -32,29 +33,34 @@ from oneri_motoru import VERI, gerekceli_kurallar, kombin_uret, kombin_fotosu
 
 KLASOR = Path(__file__).parent
 KAYIT = KLASOR / "canli_kayitlar"
-W, H = 540, 780                     # uygulama ekranı
-ONIZLEME = (500, 281)               # kamera önizleme kutusu (16:9)
+W, H = 540, 800                     # uygulama ekranı (telefon oranı)
+UST, NAV = 56, 66                   # üst çubuk ve alt gezinme çubuğu yükseklikleri
+ONIZLEME = (540, 304)               # kamera önizleme alanı (16:9)
 PENCERE = "STIL ANALIZ - Goruntu Isleme ve Stil Laboratuvari"
 
-# ---------------- Renkler (RGB) ----------------
-ZEMIN = (247, 242, 234)
-KART = (255, 253, 249)
-CIZGI = (229, 217, 203)
-KUM = (214, 201, 186)
-BORDO = (110, 36, 32)
-BORDO_ACIK = (150, 70, 60)
-BORDO_TINT = (246, 233, 226)
+# ---------------- Renkler (RGB) - Android uygulamasıyla aynı marka paleti ----------------
+BEJ = (239, 232, 223)               # sayfa zemini
+KREM = (250, 247, 242)              # kart zemini
+KAHVE = (86, 43, 26)                # ana renk
+KARAMEL = (203, 138, 88)            # vurgu
+KARAMEL_ACIK = (241, 220, 201)      # vurgulu kart zemini
+VIZON = (178, 159, 145)             # çizgi, pasif
+CIZGI = (226, 215, 204)
 METIN = (46, 26, 18)
-YUMUSAK = (128, 108, 96)
-YESIL = (64, 122, 82)
-KARAMEL = (196, 128, 74)
+YUMUSAK = (110, 90, 78)
+YESIL = (52, 112, 72)
+YESIL_ACIK = (226, 238, 228)
+HATA = (160, 60, 40)
+KOYU = (34, 24, 20)                 # kamera kontrol şeridi
+BEYAZ = (255, 252, 248)
 
-EKRANLAR = [("giris", "Giriş"), ("secim", "Analiz Seçimi"), ("kamera", "Kamera ve Çekim"), ("sonuc", "Kombinlerim")]
 MODLAR = {
-    "vucut": ("Vücut Analizi", "Vücut hatları, silüet ve oransal hesaplama.", "Vücut Analizini Seç"),
-    "renk": ("Renk Analizi", "Cilt alt tonu, mevsimsel palet ve renk kontrastı.", "Renk Analizini Seç"),
-    "tam": ("Tam Analiz", "Vücut ve renk analizini tek seferde birlikte gerçekleştirin.", "Tam Analizi Seç"),
+    "tam": ("Tam Analiz", "Vücut tipi, renk mevsimi ve kombin önerileri birlikte.", "2 fotoğraf: tam boy + yüz"),
+    "vucut": ("Vücut Analizi", "Omuz, bel ve kalça oranlarından vücut tipi.", "1 fotoğraf: tam boy"),
+    "renk": ("Renk Analizi", "Cilt alt tonu, renk mevsimi ve sana yakışan palet.", "1 fotoğraf: yüz"),
 }
+ALANLAR = {"vucut": ("Tam boy", "2–3 m uzaklaş, tam boy görün"),
+           "yuz": ("Yüz", "Kameraya yaklaş, yüzün aydınlık olsun")}
 
 
 # =====================================================================
@@ -74,18 +80,15 @@ SERIF = ["georgiab.ttf", "DejaVuSerif-Bold.ttf"]
 DUZ = ["segoeui.ttf", "DejaVuSans.ttf"]
 KALIN = ["seguisb.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf"]
 F = {
-    "logo": _font(SERIF, 46), "baslik": _font(KALIN, 20), "alt": _font(DUZ, 14), "kucuk": _font(DUZ, 12),
-    "mini": _font(DUZ, 11), "etiket": _font(KALIN, 11), "kart": _font(KALIN, 16), "govde": _font(DUZ, 13),
-    "buton": _font(KALIN, 13), "sayi": _font(SERIF, 88), "kalin13": _font(KALIN, 13),
+    "logo": _font(SERIF, 40), "h1": _font(KALIN, 21), "h2": _font(KALIN, 16), "baslik": _font(KALIN, 14),
+    "govde": _font(DUZ, 14), "kucuk": _font(DUZ, 12), "mini": _font(DUZ, 11), "etiket": _font(KALIN, 11),
+    "buton": _font(KALIN, 15), "nav": _font(DUZ, 11), "navk": _font(KALIN, 11), "sayi": _font(SERIF, 88),
+    "ust": _font(KALIN, 17), "marka": _font(SERIF, 46), "marka_alt": _font(DUZ, 17),
 }
 
 
 def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-
-
-def koyulastir(rgb, k=0.7):
-    return tuple(int(v * k) for v in rgb)
 
 
 def sar(c, metin, font, genislik):
@@ -109,95 +112,138 @@ def tik(c, x, y, boy=10, renk=YESIL, kalinlik=2):
     c.line((x, y + boy * 0.55, x + boy * 0.38, y + boy, x + boy, y), fill=renk, width=kalinlik, joint="curve")
 
 
+def ok_isareti(c, x, y, boy=7, renk=VIZON, yon="sag", kalinlik=2):
+    if yon == "sag":
+        c.line((x, y - boy, x + boy, y, x, y + boy), fill=renk, width=kalinlik, joint="curve")
+    else:
+        c.line((x + boy, y - boy, x, y, x + boy, y + boy), fill=renk, width=kalinlik, joint="curve")
+
+
+def foto_yerlestir(pil, foto, kutu, kapla=True, yaricap=12, ust_pay=0.15):
+    """Fotoğrafı (BGR dizi) kutuya yerleştirir: kapla=True kutuyu doldurur (kırparak),
+    False ise tamamı görünür. Köşeler yuvarlatılır."""
+    x1, y1, x2, y2 = (int(round(v)) for v in kutu)
+    bw, bh = x2 - x1, y2 - y1
+    fh, fw = foto.shape[:2]
+    s = max(bw / fw, bh / fh) if kapla else min(bw / fw, bh / fh)
+    yeni = (max(1, round(fw * s)), max(1, round(fh * s)))
+    k = cv2.resize(foto, yeni, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    if kapla:
+        sol = (k.shape[1] - bw) // 2
+        ust = int((k.shape[0] - bh) * ust_pay)
+        k = k[ust:ust + bh, sol:sol + bw]
+        ox, oy = x1, y1
+    else:
+        ox, oy = x1 + (bw - k.shape[1]) // 2, y1 + (bh - k.shape[0]) // 2
+    im = Image.fromarray(cv2.cvtColor(k, cv2.COLOR_BGR2RGB))
+    maske = Image.new("L", im.size, 0)
+    ImageDraw.Draw(maske).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=yaricap, fill=255)
+    pil.paste(im, (ox, oy), maske)
+
+
+_FOTO_ONBELLEK = {}
+
+
+def kombin_foto_oku(k):
+    """Kombinin gerçek fotoğrafı (kombin_fotolar klasöründen, bir kez okunur)."""
+    if not k.get("foto"):
+        return None
+    yol = KLASOR / k["foto"].replace("kombin-foto", "kombin_fotolar")
+    if yol not in _FOTO_ONBELLEK:
+        _FOTO_ONBELLEK[yol] = cv2.imdecode(np.fromfile(str(yol), np.uint8), cv2.IMREAD_COLOR) if yol.exists() else None
+    return _FOTO_ONBELLEK[yol]
+
+
+def b64_goruntu(metin):
+    if not metin:
+        return None
+    try:
+        return cv2.imdecode(np.frombuffer(base64.b64decode(metin.split(",")[-1]), np.uint8), cv2.IMREAD_COLOR)
+    except (ValueError, TypeError):
+        return None
+
+
 # =====================================================================
-# Çizimler: manken + renk çarkı, simgeler, kıyafet simgeleri
+# Çizimler: manken, renk çarkı ve simgeler
 # =====================================================================
-def manken_ciz(c, cx, ust, boy, renk=BORDO):
+def manken_ciz(c, cx, ust, boy, renk=KAHVE, kalinlik=3, olcu=True):
     """Terzi mankeni: omuz, göğüs, bel ve kalça genişlikleri kontrol noktalarından yumuşak
     bir eğriyle (np.interp + kayan ortalama) hesaplanır; ölçü çizgileri omuz/bel/kalçayı gösterir."""
-    # t: gövde boyunca 0 (boyun dibi) -> 1 (gövde altı); g: yarı genişlik / boy
     t_k = [0.00, 0.04, 0.10, 0.28, 0.55, 0.80, 0.92, 1.00]
     g_k = [0.050, 0.150, 0.200, 0.180, 0.115, 0.190, 0.180, 0.140]
     ts = np.linspace(0, 1, 60)
     gs = np.interp(ts, t_k, g_k)
-    gs = np.convolve(np.pad(gs, 3, mode="edge"), np.ones(7) / 7, mode="valid")   # köşeleri yumuşat
+    gs = np.convolve(np.pad(gs, 3, mode="edge"), np.ones(7) / 7, mode="valid")
     govde_ust, govde_boy = ust + boy * 0.13, boy * 0.58
     sol = [(cx - g * boy, govde_ust + t * govde_boy) for t, g in zip(ts, gs)]
     sag = [(cx + g * boy, govde_ust + t * govde_boy) for t, g in zip(ts, gs)]
-    c.line(sol, fill=renk, width=3, joint="curve")
-    c.line(sag, fill=renk, width=3, joint="curve")
+    c.line(sol, fill=renk, width=kalinlik, joint="curve")
+    c.line(sag, fill=renk, width=kalinlik, joint="curve")
     alt_y = sol[-1][1]
-    c.arc((sol[-1][0], alt_y - 12, sag[-1][0], alt_y + 12), 0, 180, fill=renk, width=3)       # gövde altı
-    c.line((sol[0][0], sol[0][1], sag[0][0], sag[0][1]), fill=renk, width=3)
-    c.rectangle((cx - boy * 0.035, ust + boy * 0.07, cx + boy * 0.035, govde_ust), outline=renk, width=3)  # boyun
-    c.ellipse((cx - boy * 0.055, ust, cx + boy * 0.055, ust + boy * 0.075), outline=renk, width=3)          # başlık
-    c.line((cx, alt_y + 12, cx, ust + boy * 0.95), fill=renk, width=3)                                      # ayak
-    c.line((cx - boy * 0.14, ust + boy * 0.96, cx + boy * 0.14, ust + boy * 0.96), fill=renk, width=4)
-    for t in (0.10, 0.55, 0.85):             # ölçü çizgileri: omuz, bel, kalça
-        i = int(t * (len(ts) - 1))
-        y, g = govde_ust + ts[i] * govde_boy, gs[i] * boy
-        for dx in range(int(-g) + 4, int(g) - 4, 9):
-            c.line((cx + dx, y, cx + dx + 4, y), fill=KARAMEL, width=2)
+    e = boy * 0.04
+    c.arc((sol[-1][0], alt_y - e, sag[-1][0], alt_y + e), 0, 180, fill=renk, width=kalinlik)
+    c.line((sol[0][0], sol[0][1], sag[0][0], sag[0][1]), fill=renk, width=kalinlik)
+    c.rectangle((cx - boy * 0.035, ust + boy * 0.07, cx + boy * 0.035, govde_ust), outline=renk, width=kalinlik)
+    c.ellipse((cx - boy * 0.055, ust, cx + boy * 0.055, ust + boy * 0.075), outline=renk, width=kalinlik)
+    c.line((cx, alt_y + e, cx, ust + boy * 0.95), fill=renk, width=kalinlik)
+    c.line((cx - boy * 0.14, ust + boy * 0.96, cx + boy * 0.14, ust + boy * 0.96), fill=renk, width=kalinlik + 1)
+    if olcu:
+        for t in (0.10, 0.55, 0.85):
+            i = int(t * (len(ts) - 1))
+            y, g = govde_ust + ts[i] * govde_boy, gs[i] * boy
+            for dx in range(int(-g) + 4, int(g) - 4, 9):
+                c.line((cx + dx, y, cx + dx + 4, y), fill=KARAMEL, width=2)
 
 
-def renk_carki(c, cx, cy, r, renkler):
+def renk_carki(c, cx, cy, r, renkler, orta=BEJ):
     n = len(renkler)
     for i, hx in enumerate(renkler):
         c.pieslice((cx - r, cy - r, cx + r, cy + r), i * 360 / n - 90, (i + 1) * 360 / n - 90, fill=hex_rgb(hx))
-    c.ellipse((cx - r * 0.42, cy - r * 0.42, cx + r * 0.42, cy + r * 0.42), fill=ZEMIN)
+    c.ellipse((cx - r * 0.42, cy - r * 0.42, cx + r * 0.42, cy + r * 0.42), fill=orta)
 
 
-def simge_vucut(c, x, y, boy=60):
-    manken_ciz(c, x + boy / 2, y, boy, renk=BORDO_ACIK)
+def simge_palet(c, cx, cy, r, renk=KAHVE, delik=KARAMEL_ACIK):
+    c.ellipse((cx - r, cy - r * 0.8, cx + r, cy + r * 0.8), outline=renk, width=2)
+    c.ellipse((cx + r * 0.2, cy + r * 0.15, cx + r * 0.55, cy + r * 0.5), fill=delik, outline=renk, width=2)
+    for i, hx in enumerate(["#B85C4A", "#D9A441", "#5F8A6B", "#4F6D9A"]):
+        a = np.radians(195 + i * 42)
+        px, py = cx + np.cos(a) * r * 0.55, cy + np.sin(a) * r * 0.45
+        c.ellipse((px - r * 0.17, py - r * 0.17, px + r * 0.17, py + r * 0.17), fill=hex_rgb(hx))
 
 
-def simge_palet(c, x, y, boy=60):
-    c.ellipse((x, y + 6, x + boy, y + boy - 6), outline=BORDO_ACIK, width=3)
-    c.ellipse((x + boy * 0.55, y + boy * 0.55, x + boy * 0.75, y + boy * 0.75), fill=ZEMIN, outline=BORDO_ACIK, width=2)
-    for i, hx in enumerate(["#B85C4A", "#D9A441", "#5F8A6B", "#4F6D9A", "#8E5A8A"]):
-        a = np.radians(200 + i * 38)
-        px, py = x + boy / 2 + np.cos(a) * boy * 0.3, y + boy / 2 + np.sin(a) * boy * 0.25
-        c.ellipse((px - 6, py - 6, px + 6, py + 6), fill=hex_rgb(hx))
+def simge_kamera(c, cx, cy, r, renk=KAHVE, kalinlik=2):
+    c.rounded_rectangle((cx - r, cy - r * 0.62, cx + r, cy + r * 0.72), radius=r * 0.25, outline=renk, width=kalinlik)
+    c.rectangle((cx - r * 0.35, cy - r * 0.85, cx + r * 0.25, cy - r * 0.62), fill=renk)
+    c.ellipse((cx - r * 0.42, cy - r * 0.37, cx + r * 0.42, cy + r * 0.47), outline=renk, width=kalinlik)
 
 
-def simge_kamera_palet(c, x, y, boy=60):
-    c.rounded_rectangle((x, y + 14, x + boy * 0.7, y + boy * 0.62), radius=6, outline=BORDO_ACIK, width=3)
-    c.ellipse((x + boy * 0.2, y + boy * 0.28, x + boy * 0.5, y + boy * 0.58), outline=BORDO_ACIK, width=3)
-    c.rectangle((x + boy * 0.1, y + 8, x + boy * 0.28, y + 14), fill=BORDO_ACIK)
-    simge_palet(c, x + boy * 0.35, y + boy * 0.4, boy * 0.6)
+def simge_ev(c, cx, cy, r, renk, kalinlik=2):
+    c.line((cx - r, cy - r * 0.05, cx, cy - r, cx + r, cy - r * 0.05), fill=renk, width=kalinlik, joint="curve")
+    c.line((cx - r * 0.72, cy - r * 0.3, cx - r * 0.72, cy + r * 0.85, cx + r * 0.72, cy + r * 0.85,
+            cx + r * 0.72, cy - r * 0.3), fill=renk, width=kalinlik, joint="curve")
+    c.rectangle((cx - r * 0.2, cy + r * 0.3, cx + r * 0.2, cy + r * 0.85), outline=renk, width=kalinlik)
 
 
-def kiyafet_ciz(c, kutu, sekil, rgb):
-    """Kıyafet simgesi (kombin kartları için). sekil: oneriler.json'daki parça şekli."""
-    x1, y1, x2, y2 = kutu
-    w, h = x2 - x1, y2 - y1
-    kenar = koyulastir(rgb, 0.65)
+def simge_analiz(c, cx, cy, r, renk, kalinlik=2):
+    for i, oran in enumerate((0.55, 1.0, 0.75)):
+        x = cx - r * 0.7 + i * r * 0.7
+        c.rounded_rectangle((x - r * 0.2, cy + r * 0.85 - r * 1.7 * oran, x + r * 0.2, cy + r * 0.85), radius=2,
+                            outline=renk, width=kalinlik)
 
-    def P(*nokt):
-        return [(x1 + a * w, y1 + b * h) for a, b in nokt]
-    if sekil in ("bluz", "kazak", "ceket"):
-        kol = 0.55 if sekil == "bluz" else 0.95
-        govde = P((0.30, 0.08), (0.42, 0.04), (0.58, 0.04), (0.70, 0.08), (0.95, 0.25), (0.95, kol), (0.80, kol),
-                  (0.76, 0.40), (0.76, 0.96), (0.24, 0.96), (0.24, 0.40), (0.20, kol), (0.05, kol), (0.05, 0.25))
-        c.polygon(govde, fill=rgb, outline=kenar)
-        if sekil == "ceket":
-            c.line(P((0.42, 0.04), (0.50, 0.50), (0.58, 0.04)), fill=kenar, width=2)
-            c.line(P((0.50, 0.50), (0.50, 0.96)), fill=kenar, width=1)
-        else:
-            c.arc((x1 + 0.42 * w, y1 - 0.02 * h, x1 + 0.58 * w, y1 + 0.14 * h), 0, 180, fill=kenar, width=2)
-    elif sekil in ("pantolon", "genis_pantolon"):
-        ac = 0.0 if sekil == "pantolon" else 0.10
-        c.polygon(P((0.25, 0.04), (0.75, 0.04), (0.78 + ac, 0.98), (0.56, 0.98), (0.50, 0.30),
-                    (0.44, 0.98), (0.22 - ac, 0.98)), fill=rgb, outline=kenar)
-        c.line(P((0.25, 0.12), (0.75, 0.12)), fill=kenar, width=1)
-    elif sekil in ("kalem_etek", "a_etek"):
-        ac = 0.06 if sekil == "kalem_etek" else 0.22
-        c.polygon(P((0.28, 0.12), (0.72, 0.12), (0.72 + ac, 0.86), (0.28 - ac, 0.86)), fill=rgb, outline=kenar)
-        c.line(P((0.28, 0.20), (0.72, 0.20)), fill=kenar, width=1)
-    else:   # ayakkabı
-        c.polygon(P((0.10, 0.55), (0.45, 0.55), (0.55, 0.68), (0.92, 0.74), (0.92, 0.86), (0.10, 0.86)),
-                  fill=rgb, outline=kenar)
-        c.rectangle(P((0.12, 0.86), (0.24, 0.95)), fill=kenar)
+
+def simge_aski(c, cx, cy, r, renk, kalinlik=2):
+    """Elbise askısı simgesi (Öneriler)."""
+    c.arc((cx - r * 0.25, cy - r, cx + r * 0.25, cy - r * 0.45), 180, 90, fill=renk, width=kalinlik)
+    c.line((cx, cy - r * 0.45, cx, cy - r * 0.25), fill=renk, width=kalinlik)
+    c.line((cx, cy - r * 0.25, cx + r, cy + r * 0.55, cx - r, cy + r * 0.55, cx, cy - r * 0.25),
+           fill=renk, width=kalinlik, joint="curve")
+
+
+def simge_galeri(c, cx, cy, r, renk, kalinlik=2):
+    c.rounded_rectangle((cx - r, cy - r * 0.8, cx + r, cy + r * 0.8), radius=4, outline=renk, width=kalinlik)
+    c.line((cx - r * 0.8, cy + r * 0.6, cx - r * 0.25, cy - r * 0.05, cx + r * 0.15, cy + r * 0.35,
+            cx + r * 0.45, cy + r * 0.1, cx + r * 0.8, cy + r * 0.6), fill=renk, width=kalinlik, joint="curve")
+    c.ellipse((cx + r * 0.25, cy - r * 0.55, cx + r * 0.55, cy - r * 0.25), fill=renk)
 
 
 # =====================================================================
@@ -410,6 +456,7 @@ def analiz_et(fotolar, mod, secim, ilerleme):
                     r["guven"] = renk_guveni(r, AH.kalite_raporu(kirpik)["genel"])
                     kisi["renk"] = r
                     kisi["yuz_foto"] = kirpik
+                    kisi["renk_cizim"] = b64_goruntu(r.get("islenmis_goruntu"))
                     if kisi["foto"] is None:
                         kisi["foto"] = kirpik
                 else:
@@ -437,321 +484,523 @@ def analiz_et(fotolar, mod, secim, ilerleme):
             if x and x["guven"] < 0.55:
                 kisi["gerekceler"].insert(0, f"Not: {ad} ölçümünün güveni düşük (%{x['guven'] * 100:.0f}); "
                                              "daha iyi ışıkta tekrar çekerek doğrula.")
-        kisi["secili"] = set()
         sonuclar.append(kisi)
     ilerleme["adim"] = "Tamamlandı"
     return sonuclar
 
 
 # =====================================================================
-# Uygulama durumu ve ekran çizimi
+# Uygulama durumu ve ekran çizimi (telefon uygulaması görünümü)
 # =====================================================================
 class Uygulama:
     def __init__(self):
         self.ekran = "giris"
         self.mod = "tam"
         self.kamera_durumu = "Kamera kontrol ediliyor"
+        self.kamera_var = False
         self.kisiler = []           # canlı önizlemedeki kişiler
         self.secim = 0              # 0, 1, ... ya da "hepsi"
         self.fotolar = {}           # {'vucut': bgr, 'yuz': bgr}
+        self.aktif_alan = "vucut"   # deklanşöre basınca hangi fotoğraf çekilecek
         self.cekim = None           # (alan, bitiş zamanı)
         self.toplanan = []
         self.ilerleme = {"adim": ""}
         self.is_parcacigi = None
         self.sonuclar = []
         self.aktif = 0
+        self.kaydir = 0             # öneriler ekranında kaydırma miktarı (piksel)
+        self.icerik_boyu = 0
+        self._onbellek = None
         self.bildirim, self.bildirim_bitis = "", 0.0
         self.butonlar = []
+
+    def gerekli_alanlar(self):
+        return {"vucut": ["vucut"], "renk": ["yuz"], "tam": ["vucut", "yuz"]}[self.mod]
+
+    def calisiyor(self):
+        return self.is_parcacigi is not None and self.is_parcacigi.is_alive()
 
     # ---------- ortak parçalar ----------
     def buton(self, c, kutu, yazi, eylem, tur="birincil", font=None):
         font = font or F["buton"]
         x1, y1, x2, y2 = kutu
-        if tur == "birincil":
-            c.rounded_rectangle(kutu, radius=8, fill=BORDO)
-            renk = (255, 250, 245)
-        elif tur == "pasif":
-            c.rounded_rectangle(kutu, radius=8, fill=KUM)
-            renk = (250, 246, 239)
-        else:
-            c.rounded_rectangle(kutu, radius=8, fill=KART, outline=BORDO_ACIK, width=1)
-            renk = BORDO
+        yaricap = (y2 - y1) / 2
+        renkler = {"birincil": (KAHVE, None, BEYAZ), "ikincil": (KREM, KAHVE, KAHVE),
+                   "pasif": (CIZGI, None, VIZON), "acik": (KARAMEL_ACIK, None, KAHVE)}
+        dolgu, kenar, yazi_renk = renkler[tur]
+        c.rounded_rectangle(kutu, radius=yaricap, fill=dolgu, outline=kenar, width=1 if kenar else 0)
         tw = c.textlength(yazi, font=font)
-        c.text(((x1 + x2 - tw) / 2, (y1 + y2) / 2 - font.size * 0.62), yazi, font=font, fill=renk)
+        c.text(((x1 + x2 - tw) / 2, (y1 + y2) / 2 - font.size * 0.66), yazi, font=font, fill=yazi_renk)
         if eylem and tur != "pasif":
             self.butonlar.append((kutu, eylem))
 
-    def ust_bar(self, c, adim):
-        c.rectangle((0, 0, W, 40), fill=KART)
-        c.line((0, 40, W, 40), fill=CIZGI)
-        c.rounded_rectangle((16, 13, 30, 27), radius=3, fill=BORDO)
-        ad = dict(EKRANLAR)[adim]
-        c.text((38, 12), f"STİL ANALİZ — {ad}", font=F["kalin13"], fill=METIN)
-        for i, (anahtar, _) in enumerate(EKRANLAR):
-            x = W - 16 - (4 - i) * 30
-            aktif = anahtar == adim
-            c.rounded_rectangle((x, 11, x + 24, 29), radius=5, fill=BORDO if aktif else ZEMIN,
-                                outline=None if aktif else CIZGI)
-            t = f"0{i + 1}"
-            c.text((x + 12 - c.textlength(t, font=F["etiket"]) / 2, 13), t, font=F["etiket"],
-                   fill=(255, 250, 245) if aktif else YUMUSAK)
-        if adim != "giris":
-            onceki = {"secim": "giris", "kamera": "secim", "sonuc": "kamera"}[adim]
-            c.text((W - 16 - 4 * 30 - 46, 11), "‹ Geri", font=F["kalin13"], fill=BORDO)
-            self.butonlar.append(((W - 16 - 4 * 30 - 52, 6, W - 16 - 4 * 30 - 4, 34), ("git", onceki)))
+    def ust_cubuk(self, c, baslik, geri=None, sag=None):
+        c.rectangle((0, 0, W, UST), fill=BEJ)
+        x = 20
+        if geri:
+            c.ellipse((10, 10, 46, 46), fill=KREM)
+            ok_isareti(c, 23, 28, 7, KAHVE, "sol", 3)
+            self.butonlar.append(((4, 4, 52, 52), ("git", geri)))
+            x = 58
+        c.text((x, 16), baslik, font=F["ust"], fill=METIN)
+        if sag:
+            sw = c.textlength(sag, font=F["etiket"]) + 22
+            c.rounded_rectangle((W - 16 - sw, 16, W - 16, 40), radius=12, fill=KARAMEL_ACIK)
+            c.text((W - 16 - sw + 11, 20), sag, font=F["etiket"], fill=KAHVE)
 
-    def alt_bilgi(self, c, metin):
-        c.line((20, H - 34, W - 20, H - 34), fill=CIZGI)
-        tw = c.textlength(metin, font=F["mini"])
-        c.text(((W - tw) / 2, H - 25), metin, font=F["mini"], fill=YUMUSAK)
+    def alt_gezinme(self, c):
+        y0 = H - NAV
+        c.rectangle((0, y0, W, H), fill=KREM)
+        c.line((0, y0, W, y0), fill=CIZGI)
+        ogeler = [("giris", "Ana Sayfa", simge_ev), ("secim", "Analiz", simge_analiz),
+                  ("kamera", "Kamera", simge_kamera), ("sonuc", "Öneriler", simge_aski)]
+        aktif_ekran = self.ekran
+        for i, (anahtar, ad, simge) in enumerate(ogeler):
+            cx = W / 8 + i * W / 4
+            aktif = anahtar == aktif_ekran
+            pasif = anahtar == "sonuc" and not self.sonuclar
+            renk = KAHVE if aktif else (CIZGI if pasif else YUMUSAK)
+            if aktif:
+                c.rounded_rectangle((cx - 30, y0 + 8, cx + 30, y0 + 36), radius=14, fill=KARAMEL_ACIK)
+            simge(c, cx, y0 + 22, 9, renk, 2)
+            font = F["navk"] if aktif else F["nav"]
+            c.text((cx - c.textlength(ad, font=font) / 2, y0 + 41), ad, font=font, fill=renk)
+            self.butonlar.append(((cx - W / 8, y0, cx + W / 8, H), ("git", anahtar)))
 
-    # ---------- 01 Giriş ----------
+    # ---------- Ana Sayfa ----------
     def ciz_giris(self, c, pil):
-        self.ust_bar(c, "giris")
-        t = "STİL ANALİZ"
-        c.text(((W - c.textlength(t, font=F["logo"])) / 2, 78), t, font=F["logo"], fill=BORDO)
-        alt = "Görüntü İşleme ile Kişisel Stil ve Oran Analizi Laboratuvarı. Benzersiz özelliklerinizi ve ideal stilinizi keşfedin."
-        for i, s in enumerate(sar(c, alt, F["alt"], 400)):
-            c.text(((W - c.textlength(s, font=F["alt"])) / 2, 142 + i * 21), s, font=F["alt"], fill=METIN)
-        manken_ciz(c, W / 2 - 40, 225, 300)
+        c.rounded_rectangle((16, 16, W - 16, 340), radius=28, fill=KARAMEL_ACIK)
+        manken_ciz(c, 196, 44, 290, renk=KAHVE)
         palet = ["#E8B4B8", "#B5A1D6", "#7FA7C9", "#5F8A6B", "#D9A441", "#C9773C", "#8C3B2E", "#4A3A5E",
                  "#2F4858", "#9B6B43", "#D6CFC4", "#6B2420"]
-        renk_carki(c, W / 2 + 85, 430, 62, palet)
-        self.buton(c, (W / 2 - 110, 560, W / 2 + 110, 604), "Mod Seçimine Geç  →", ("git", "secim"))
-        durum_renk = YESIL if "hazır" in self.kamera_durumu else KARAMEL
-        metin = f"Görüntü İşleme Laboratuvarı v3.0  ·  {self.kamera_durumu}"
-        tw = c.textlength(metin, font=F["mini"])
-        c.line((20, H - 34, W - 20, H - 34), fill=CIZGI)
-        c.ellipse(((W - tw) / 2 - 14, H - 22, (W - tw) / 2 - 6, H - 14), fill=durum_renk)
-        c.text(((W - tw) / 2, H - 25), metin, font=F["mini"], fill=YUMUSAK)
+        renk_carki(c, 372, 214, 66, palet, orta=KARAMEL_ACIK)
+        c.text((24, 362), "Stil Analiz", font=F["logo"], fill=KAHVE)
+        alt = "Fotoğrafını çek; vücut tipini, renk mevsimini ve sana yakışan kombinleri gör."
+        for i, s in enumerate(sar(c, alt, F["govde"], W - 48)):
+            c.text((24, 416 + i * 21), s, font=F["govde"], fill=YUMUSAK)
+        adimlar = [("1", "Analiz türünü seç"), ("2", "Fotoğrafını çek"), ("3", "Önerilerini gör")]
+        kw = (W - 48 - 20) / 3
+        for i, (no, metin) in enumerate(adimlar):
+            x = 24 + i * (kw + 10)
+            c.rounded_rectangle((x, 476, x + kw, 566), radius=16, fill=KREM)
+            c.ellipse((x + 12, 488, x + 40, 516), fill=KAHVE)
+            c.text((x + 26 - c.textlength(no, font=F["baslik"]) / 2, 491), no, font=F["baslik"], fill=BEYAZ)
+            for j, s in enumerate(sar(c, metin, F["baslik"], kw - 24)):
+                c.text((x + 12, 524 + j * 18), s, font=F["baslik"], fill=METIN)
+        self.buton(c, (24, 590, W - 24, 642), "Analize Başla", ("git", "secim"))
+        durum_renk = YESIL if self.kamera_var else KARAMEL
+        tw = c.textlength(self.kamera_durumu, font=F["kucuk"])
+        x = (W - tw) / 2
+        c.ellipse((x - 14, 666, x - 6, 674), fill=durum_renk)
+        c.text((x, 660), self.kamera_durumu, font=F["kucuk"], fill=YUMUSAK)
 
-    # ---------- 02 Analiz seçimi ----------
+    # ---------- Analiz seçimi ----------
     def ciz_secim(self, c, pil):
-        self.ust_bar(c, "secim")
-        c.text((24, 60), "ANALİZ TÜRÜNÜ SEÇİN", font=F["baslik"], fill=METIN)
-        c.text((24, 88), "Başlamak istediğiniz analiz modunu seçin", font=F["alt"], fill=YUMUSAK)
-        simgeler = {"vucut": simge_vucut, "renk": simge_palet, "tam": simge_kamera_palet}
-        y = 124
-        for anahtar in ("vucut", "renk", "tam"):
-            baslik, aciklama, dugme = MODLAR[anahtar]
+        self.ust_cubuk(c, "Analiz Türü", geri="giris")
+        c.text((20, 70), "Ne analiz edelim?", font=F["h1"], fill=METIN)
+        c.text((20, 100), "Bir analiz türüne dokun, kamera açılsın.", font=F["govde"], fill=YUMUSAK)
+        y = 136
+        for anahtar in ("tam", "vucut", "renk"):
+            baslik, aciklama, foto = MODLAR[anahtar]
             onerilen = anahtar == "tam"
-            yuks = 176 if onerilen else 160
-            c.rounded_rectangle((20, y, W - 20, y + yuks), radius=12, fill=BORDO_TINT if onerilen else KART,
-                                outline=BORDO_ACIK if onerilen else CIZGI, width=2 if onerilen else 1)
-            ic = y + 14
+            kutu = (16, y, W - 16, y + 118)
+            c.rounded_rectangle(kutu, radius=22, fill=KREM, outline=KAHVE if onerilen else CIZGI,
+                                width=2 if onerilen else 1)
+            cx, cy = 66, y + 59
+            c.ellipse((cx - 34, cy - 34, cx + 34, cy + 34), fill=KARAMEL_ACIK)
+            if anahtar == "vucut":
+                manken_ciz(c, cx, cy - 26, 54, renk=KAHVE, kalinlik=2, olcu=False)
+            elif anahtar == "renk":
+                simge_palet(c, cx, cy, 20)
+            else:
+                simge_kamera(c, cx - 3, cy - 2, 17, KAHVE, 2)
+                c.ellipse((cx + 8, cy + 6, cx + 22, cy + 20), fill=hex_rgb("#C9773C"))
+            c.text((118, y + 18), baslik, font=F["h2"], fill=METIN)
             if onerilen:
-                etiket = "ÖNERİLEN · TAM ANALİZ"
-                ew = c.textlength(etiket, font=F["etiket"]) + 30
-                c.rounded_rectangle((130, ic, 130 + ew, ic + 20), radius=10, fill=KART, outline=BORDO_ACIK)
-                tik(c, 140, ic + 6, 8, BORDO, 2)
-                c.text((154, ic + 3), etiket, font=F["etiket"], fill=BORDO)
-                ic += 28
-            simgeler[anahtar](c, 40, ic + 2, 70)
-            c.text((130, ic), baslik, font=F["kart"], fill=METIN)
-            for i, s in enumerate(sar(c, aciklama, F["govde"], W - 170)):
-                c.text((130, ic + 26 + i * 18), s, font=F["govde"], fill=YUMUSAK)
-            self.buton(c, (130, y + yuks - 48, 130 + c.textlength(dugme, font=F["buton"]) + 36, y + yuks - 14),
-                       dugme, ("mod", anahtar), tur="birincil" if onerilen else "ikincil")
-            y += yuks + 14
-        self.alt_bilgi(c, "Seçilen moda göre kamera ve çekim yönlendirmeleri etkinleşir.")
+                bx = 124 + c.textlength(baslik, font=F["h2"])
+                c.rounded_rectangle((bx, y + 19, bx + 76, y + 39), radius=10, fill=KAHVE)
+                c.text((bx + 38 - c.textlength("Önerilen", font=F["etiket"]) / 2, y + 22), "Önerilen",
+                       font=F["etiket"], fill=BEYAZ)
+            for i, s in enumerate(sar(c, aciklama, F["kucuk"], W - 118 - 56)[:2]):
+                c.text((118, y + 44 + i * 17), s, font=F["kucuk"], fill=YUMUSAK)
+            simge_kamera(c, 124, y + 95, 6, KARAMEL, 1)
+            c.text((136, y + 87), foto, font=F["etiket"], fill=KARAMEL)
+            ok_isareti(c, W - 42, y + 59, 7, VIZON, "sag", 2)
+            self.butonlar.append((kutu, ("mod", anahtar)))
+            y += 132
+        c.rounded_rectangle((16, y + 4, W - 16, y + 72), radius=18, fill=KARAMEL_ACIK)
+        ipucu = "İpucu: Gün ışığında ve düz bir arka planın önünde çekilen fotoğraf en doğru sonucu verir."
+        for i, s in enumerate(sar(c, ipucu, F["kucuk"], W - 64)):
+            c.text((32, y + 18 + i * 18), s, font=F["kucuk"], fill=KAHVE)
 
-    # ---------- 03 Kamera ve çekim ----------
-    def gerekli_alanlar(self):
-        return {"vucut": ["vucut"], "renk": ["yuz"], "tam": ["vucut", "yuz"]}[self.mod]
-
+    # ---------- Kamera ----------
     def ciz_kamera(self, c, pil, onizleme):
-        self.ust_bar(c, "kamera")
-        c.rounded_rectangle((14, 52, W - 14, 52 + 32 + ONIZLEME[1] + 14), radius=12, fill=KART, outline=CIZGI)
-        c.text((28, 60), "Canlı Kamera Önizleme", font=F["kalin13"], fill=METIN)
-        c.text((W - 28 - c.textlength(MODLAR[self.mod][0], font=F["kucuk"]), 61), MODLAR[self.mod][0],
-               font=F["kucuk"], fill=YUMUSAK)
-        ox, oy = 20, 84
+        self.ust_cubuk(c, "Fotoğraf Çek", geri="secim", sag=MODLAR[self.mod][0])
+        ox, oy = 0, UST
+        pw, ph = ONIZLEME
         if onizleme is not None:
             pil.paste(Image.fromarray(cv2.cvtColor(onizleme, cv2.COLOR_BGR2RGB)), (ox, oy))
         else:
-            c.rectangle((ox, oy, ox + ONIZLEME[0], oy + ONIZLEME[1]), fill=(60, 50, 46))
-            m = "Kamera bulunamadı — Dosyadan fotoğraf yükleyebilirsin"
-            c.text((ox + (ONIZLEME[0] - c.textlength(m, font=F["govde"])) / 2, oy + 130), m, font=F["govde"],
-                   fill=(240, 232, 222))
-        # Çoklu kişi seçimi
+            c.rectangle((ox, oy, ox + pw, oy + ph), fill=(52, 42, 38))
+            simge_kamera(c, W / 2, oy + 120, 22, (150, 135, 125), 3)
+            m = ("Kamera açılıyor…" if not self.kamera_durumu.startswith("Kamera bulunamadı")
+                 else "Kamera bulunamadı — galeriden fotoğraf seçebilirsin")
+            c.text(((W - c.textlength(m, font=F["govde"])) / 2, oy + 160), m, font=F["govde"], fill=(235, 225, 215))
+        # hangi fotoğraf çekilecek
+        alan_ad, ipucu = ALANLAR[self.aktif_alan]
+        m = f"{alan_ad} fotoğrafı · {ipucu}"
+        mw = c.textlength(m, font=F["etiket"]) + 24
+        c.rounded_rectangle((12, oy + 12, 12 + mw, oy + 36), radius=12, fill=(40, 30, 26))
+        c.text((24, oy + 16), m, font=F["etiket"], fill=BEYAZ)
+        # birden fazla kişi
         n = len(self.kisiler)
         if n >= 2:
-            by = oy + ONIZLEME[1] - 62
-            c.rounded_rectangle((ox + 60, by, ox + ONIZLEME[0] - 60, by + 56), radius=10, fill=(255, 250, 245))
+            by = oy + ph - 70
+            c.rounded_rectangle((40, by, W - 40, by + 60), radius=16, fill=BEYAZ)
             mesaj = f"{n} kişi algılandı — Kimi analiz edelim?"
-            c.text((ox + (ONIZLEME[0] - c.textlength(mesaj, font=F["kalin13"])) / 2, by + 5), mesaj,
-                   font=F["kalin13"], fill=METIN)
+            c.text(((W - c.textlength(mesaj, font=F["baslik"])) / 2, by + 6), mesaj, font=F["baslik"], fill=METIN)
             secenekler = [(i, k["ad"]) for i, k in enumerate(self.kisiler[:3])] + [("hepsi", "Hepsi" if n > 2 else "Her ikisi")]
-            genislik = sum(c.textlength(a, font=F["etiket"]) + 20 for _, a in secenekler) + 6 * (len(secenekler) - 1)
-            bx = ox + (ONIZLEME[0] - genislik) / 2
+            genislik = sum(c.textlength(a, font=F["etiket"]) + 24 for _, a in secenekler) + 8 * (len(secenekler) - 1)
+            bx = (W - genislik) / 2
             for anahtar, ad in secenekler:
-                bw = c.textlength(ad, font=F["etiket"]) + 20
+                bw = c.textlength(ad, font=F["etiket"]) + 24
                 secili = self.secim == anahtar
-                c.rounded_rectangle((bx, by + 28, bx + bw, by + 50), radius=6, fill=BORDO if secili else KART,
-                                    outline=BORDO_ACIK)
-                c.text((bx + 10, by + 31), ad, font=F["etiket"], fill=(255, 250, 245) if secili else BORDO)
-                self.butonlar.append(((bx, by + 28, bx + bw, by + 50), ("kisi", anahtar)))
-                bx += bw + 6
-        elif onizleme is not None:
-            m = "1 kişi algılandı" if n == 1 else ("Yüzünü kameraya yaklaştır" if self.mod == "renk" else "Kadraja gir, tam boy görün")
-            mw = c.textlength(m, font=F["etiket"]) + 20
-            c.rounded_rectangle((ox + 10, oy + ONIZLEME[1] - 32, ox + 10 + mw, oy + ONIZLEME[1] - 10), radius=11,
-                                fill=(255, 250, 245))
-            c.text((ox + 20, oy + ONIZLEME[1] - 29), m, font=F["etiket"], fill=METIN)
+                c.rounded_rectangle((bx, by + 30, bx + bw, by + 54), radius=12, fill=KAHVE if secili else KREM,
+                                    outline=KAHVE)
+                c.text((bx + 12, by + 34), ad, font=F["etiket"], fill=BEYAZ if secili else KAHVE)
+                self.butonlar.append(((bx, by + 26, bx + bw, by + 58), ("kisi", anahtar)))
+                bx += bw + 8
+        elif onizleme is not None and not self.cekim:
+            m = "1 kişi algılandı" if n == 1 else ("Yüzünü kameraya yaklaştır" if self.aktif_alan == "yuz" else "Kadraja gir, tam boy görün")
+            mw = c.textlength(m, font=F["etiket"]) + 24
+            c.rounded_rectangle(((W - mw) / 2, oy + ph - 36, (W + mw) / 2, oy + ph - 12), radius=12, fill=BEYAZ)
+            c.text(((W - mw) / 2 + 12, oy + ph - 32), m, font=F["etiket"], fill=METIN)
 
-        # Fotoğraf çekim alanları
-        y = 52 + 32 + ONIZLEME[1] + 26
-        c.text((20, y), "FOTOĞRAF ÇEKİM ALANLARI", font=F["etiket"], fill=KARAMEL)
-        y += 20
-        alanlar = {"vucut": ("Vücut / Tam Boy Fotoğrafı", "2–3 m uzaklaş, önden ve tam boy görün."),
-                   "yuz": ("Yüz / Renk Fotoğrafı", "Kameraya yaklaş, yüzün gün ışığında olsun.")}
-        for no, alan in enumerate(self.gerekli_alanlar(), 1):
-            baslik, ipucu = alanlar[alan]
-            c.rounded_rectangle((20, y, W - 20, y + 96), radius=10, fill=KART, outline=CIZGI)
-            c.text((34, y + 10), f"{no}. {baslik}", font=F["kalin13"], fill=METIN)
-            c.text((34, y + 30), ipucu, font=F["kucuk"], fill=YUMUSAK)
-            cekiliyor = self.cekim and self.cekim[0] == alan
-            self.buton(c, (34, y + 52, 160, y + 82), "Çekiliyor…" if cekiliyor else "Fotoğraf Çek",
-                       ("cek", alan), tur="pasif" if (cekiliyor or onizleme is None) else "birincil", font=F["etiket"])
-            self.buton(c, (168, y + 52, 262, y + 82), "Dosyadan", ("dosya", alan), tur="ikincil", font=F["etiket"])
-            if alan in self.fotolar:
-                tik(c, 274, y + 62, 10, YESIL, 2)
-                c.text((290, y + 59), "Tamamlandı", font=F["kucuk"], fill=YESIL)
-                kucuk = self.fotolar[alan]
-                kh = 80
-                kw = int(kucuk.shape[1] * kh / kucuk.shape[0])
-                kw = min(kw, 110)
-                im = Image.fromarray(cv2.cvtColor(cv2.resize(kucuk, (kw, kh), interpolation=cv2.INTER_AREA),
-                                                  cv2.COLOR_BGR2RGB))
-                pil.paste(im, (W - 32 - kw, y + 8))
-            else:
-                c.text((274, y + 59), "Bekleniyor", font=F["kucuk"], fill=YUMUSAK)
-            y += 106
-        hazir = all(a in self.fotolar for a in self.gerekli_alanlar())
-        calisiyor = self.is_parcacigi is not None and self.is_parcacigi.is_alive()
-        self.buton(c, (20, H - 92, W - 20, H - 48), "ANALİZ EDİLİYOR…" if calisiyor else "ANALİZİ BAŞLAT",
-                   ("analiz",), tur="birincil" if hazir and not calisiyor else "pasif")
-        if calisiyor:
-            m = self.ilerleme.get("adim", "")
-            c.text(((W - c.textlength(m, font=F["kucuk"])) / 2, H - 30), m, font=F["kucuk"], fill=YUMUSAK)
+        # kamera kontrol şeridi: son fotoğraf · deklanşör · galeri
+        sy = oy + ph
+        c.rectangle((0, sy, W, sy + 112), fill=KOYU)
+        alanlar = self.gerekli_alanlar()
+        tx = W / 2 - (len(alanlar) - 1) * 50
+        for a in alanlar:
+            ad = ALANLAR[a][0].upper()
+            font = F["etiket"]
+            aktif = a == self.aktif_alan
+            c.text((tx - c.textlength(ad, font=font) / 2, sy + 8), ad, font=font,
+                   fill=KARAMEL if aktif else (190, 178, 168))
+            if aktif:
+                c.ellipse((tx - 2, sy + 24, tx + 2, sy + 28), fill=KARAMEL)
+            self.butonlar.append(((tx - 45, sy, tx + 45, sy + 30), ("alan", a)))
+            tx += 100
+        dx, dy = W / 2, sy + 68
+        cekilebilir = self.kamera_var and onizleme is not None and not self.cekim and not self.calisiyor()
+        c.ellipse((dx - 33, dy - 33, dx + 33, dy + 33), outline=BEYAZ, width=4)
+        c.ellipse((dx - 25, dy - 25, dx + 25, dy + 25),
+                  fill=KARAMEL if self.cekim else (BEYAZ if cekilebilir else (110, 100, 95)))
+        if cekilebilir:
+            self.butonlar.append(((dx - 40, dy - 40, dx + 40, dy + 40), ("cek",)))
+        son = self.fotolar.get(self.aktif_alan)
+        if son is None and self.fotolar:
+            son = list(self.fotolar.values())[-1]
+        if son is not None:
+            foto_yerlestir(pil, son, (60, dy - 24, 108, dy + 24), kapla=True, yaricap=10)
+            c.rounded_rectangle((60, dy - 24, 108, dy + 24), radius=10, outline=BEYAZ, width=2)
         else:
-            self.alt_bilgi(c, "Önizleme küçük karede, analiz tam çözünürlükteki en net karede yapılır.")
+            c.rounded_rectangle((60, dy - 24, 108, dy + 24), radius=10, outline=(120, 108, 100), width=2)
+        gx = W - 84
+        c.ellipse((gx - 24, dy - 24, gx + 24, dy + 24), fill=(70, 58, 52))
+        simge_galeri(c, gx, dy, 11, BEYAZ, 2)
+        self.butonlar.append(((gx - 30, dy - 30, gx + 30, dy + 30), ("dosya",)))
 
-    # ---------- 04 Kombinlerim ----------
+        # çekilen fotoğraflar
+        y = sy + 112 + 14
+        c.text((20, y), "ÇEKTİĞİN FOTOĞRAFLAR", font=F["etiket"], fill=KARAMEL)
+        c.text((W - 20 - c.textlength("Yeniden çekmek için dokun", font=F["mini"]), y + 1),
+               "Yeniden çekmek için dokun", font=F["mini"], fill=YUMUSAK)
+        y += 22
+        n = len(alanlar)
+        kw = (W - 32 - 12 * (n - 1)) / n
+        for i, a in enumerate(alanlar):
+            x = 16 + i * (kw + 12)
+            kutu = (x, y, x + kw, y + 158)
+            aktif = a == self.aktif_alan
+            c.rounded_rectangle(kutu, radius=18, fill=KREM, outline=KAHVE if aktif else CIZGI, width=2 if aktif else 1)
+            fk = (x + 8, y + 8, x + kw - 8, y + 112)
+            if a in self.fotolar:
+                c.rounded_rectangle(fk, radius=12, fill=BEJ)
+                foto_yerlestir(pil, self.fotolar[a], fk, kapla=False, yaricap=10)
+            else:
+                c.rounded_rectangle(fk, radius=12, fill=BEJ, outline=CIZGI)
+                simge_kamera(c, (fk[0] + fk[2]) / 2, (fk[1] + fk[3]) / 2 - 8, 14, VIZON, 2)
+                t = "Henüz çekilmedi"
+                c.text(((fk[0] + fk[2] - c.textlength(t, font=F["mini"])) / 2, fk[3] - 30), t, font=F["mini"], fill=YUMUSAK)
+            c.text((x + 12, y + 120), f"{ALANLAR[a][0]} fotoğrafı", font=F["baslik"], fill=METIN)
+            if a in self.fotolar:
+                tik(c, x + 12, y + 142, 9, YESIL, 2)
+                c.text((x + 26, y + 137), "Çekildi", font=F["kucuk"], fill=YESIL)
+            else:
+                c.text((x + 12, y + 137), "Sırada" if aktif else "Bekliyor", font=F["kucuk"],
+                       fill=KARAMEL if aktif else YUMUSAK)
+            self.butonlar.append((kutu, ("alan", a)))
+        hazir = all(a in self.fotolar for a in alanlar)
+        self.buton(c, (16, H - NAV - 62, W - 16, H - NAV - 12), "Analizi Başlat", ("analiz",),
+                   tur="birincil" if hazir and not self.calisiyor() else "pasif")
+
+    # ---------- Öneriler (kaydırılabilir) ----------
     def ciz_sonuc(self, c, pil):
-        self.ust_bar(c, "sonuc")
-        c.text((24, 54), "GİYMEK İSTEDİĞİM KOMBİNLER", font=F["baslik"], fill=METIN)
-        c.text((24, 82), "Analiz sonuçlarınıza özel seçilen kombinler", font=F["alt"], fill=YUMUSAK)
+        self.ust_cubuk(c, "Analiz Sonucu", geri="kamera",
+                       sag=MODLAR[self.mod][0] if self.sonuclar else None)
+        gorunur = H - NAV - UST
         if not self.sonuclar:
-            c.text((24, 130), "Henüz analiz yok.", font=F["alt"], fill=YUMUSAK)
+            c.text((20, UST + 30), "Henüz analiz yok.", font=F["h2"], fill=METIN)
+            c.text((20, UST + 58), "Kamera sekmesinden fotoğraf çekip analizi başlat.", font=F["govde"], fill=YUMUSAK)
             return
-        y = 108
-        if len(self.sonuclar) > 1:                      # kişi sekmeleri
-            x = 24
-            for i, k in enumerate(self.sonuclar):
-                bw = c.textlength(k["ad"], font=F["etiket"]) + 24
-                c.rounded_rectangle((x, y, x + bw, y + 24), radius=12, fill=BORDO if i == self.aktif else KART,
-                                    outline=BORDO_ACIK)
-                c.text((x + 12, y + 5), k["ad"], font=F["etiket"], fill=(255, 250, 245) if i == self.aktif else BORDO)
-                self.butonlar.append(((x, y, x + bw, y + 24), ("aktif", i)))
-                x += bw + 8
-            y += 32
+        anahtar = (id(self.sonuclar), self.aktif)
+        if self._onbellek is None or self._onbellek[0] != anahtar:
+            icerik, butonlar, boy = self._sonuc_icerigi()
+            self._onbellek = (anahtar, icerik, butonlar, boy)
+        _, icerik, butonlar, boy = self._onbellek
+        self.icerik_boyu = boy
+        self.kaydir = int(max(0, min(self.kaydir, boy - gorunur)))
+        pil.paste(icerik.crop((0, self.kaydir, W, self.kaydir + gorunur)), (0, UST))
+        for (x1, y1, x2, y2), eylem in butonlar:
+            y1, y2 = y1 - self.kaydir + UST, y2 - self.kaydir + UST
+            if y2 > UST and y1 < H - NAV:
+                self.butonlar.append(((x1, max(y1, UST), x2, min(y2, H - NAV)), eylem))
+        if boy > gorunur:                          # kaydırma çubuğu
+            cb = gorunur * gorunur / boy
+            cy = UST + (gorunur - cb) * self.kaydir / (boy - gorunur)
+            c.rounded_rectangle((W - 6, cy + 4, W - 3, cy + cb - 4), radius=2, fill=VIZON)
+        c.line((0, UST, W, UST), fill=CIZGI)
+
+    def _sonuc_icerigi(self):
+        """Öneriler sayfasının tamamını uzun bir tuvale çizer (kaydırma bu tuvalden kırpılır)."""
+        pil = Image.new("RGB", (W, 4000), BEJ)
+        c = ImageDraw.Draw(pil)
+        dis = self.butonlar
+        self.butonlar = []
         kisi = self.sonuclar[self.aktif]
         v, r = kisi["vucut"], kisi["renk"]
-        # Özet şeridi
-        parcalar = []
-        if v:
-            parcalar.append(f"{v['tip']} · güven %{v['guven'] * 100:.0f}")
-        if r:
-            parcalar.append(f"{r['mevsim']} · {r['cilt']['alt_ton']} alt ton · güven %{r['guven'] * 100:.0f}")
-        x = 24
-        for p in parcalar:
-            pw = c.textlength(p, font=F["etiket"]) + 20
-            c.rounded_rectangle((x, y, x + pw, y + 22), radius=11, fill=BORDO_TINT)
-            c.text((x + 10, y + 4), p, font=F["etiket"], fill=BORDO)
-            x += pw + 8
-        y += 30
-        for h in kisi["hata"][:2]:
-            c.text((24, y), h, font=F["kucuk"], fill=(160, 60, 40))
-            y += 18
+        y = 14
+        if len(self.sonuclar) > 1:                         # kişi sekmeleri
+            x = 16
+            for i, k in enumerate(self.sonuclar):
+                bw = c.textlength(k["ad"], font=F["baslik"]) + 32
+                c.rounded_rectangle((x, y, x + bw, y + 34), radius=17, fill=KAHVE if i == self.aktif else KREM,
+                                    outline=KAHVE)
+                c.text((x + 16, y + 7), k["ad"], font=F["baslik"], fill=BEYAZ if i == self.aktif else KAHVE)
+                self.butonlar.append(((x, y, x + bw, y + 34), ("aktif", i)))
+                x += bw + 8
+            y += 48
 
+        # 1) Çekilen fotoğraf + ölçüm çizimleri
+        gorseller = []
+        if kisi.get("vucut_cizim") is not None:
+            gorseller.append(("Vücut ölçümü", kisi["vucut_cizim"]))
+        if kisi.get("renk_cizim") is not None:
+            gorseller.append(("Renk ölçümü", kisi["renk_cizim"]))
+        if not gorseller and kisi.get("foto") is not None:
+            gorseller.append(("Çektiğin fotoğraf", kisi["foto"]))
+        if gorseller:
+            gh = 300 if len(gorseller) == 1 else 250
+            c.rounded_rectangle((16, y, W - 16, y + gh + 74), radius=22, fill=KREM)
+            c.text((32, y + 14), "Çektiğin fotoğraf", font=F["h2"], fill=METIN)
+            n = len(gorseller)
+            gw = (W - 64 - 12 * (n - 1)) / n
+            for i, (ad, g) in enumerate(gorseller):
+                x = 32 + i * (gw + 12)
+                c.rounded_rectangle((x, y + 44, x + gw, y + 44 + gh), radius=14, fill=BEJ)
+                foto_yerlestir(pil, g, (x, y + 44, x + gw, y + 44 + gh), kapla=False, yaricap=12)
+                c.text((x + 4, y + gh + 50), ad, font=F["kucuk"], fill=YUMUSAK)
+            y += gh + 74 + 12
+
+        # 2) Sonuç kutucukları
+        kutular = [x for x in (("vucut", v), ("renk", r)) if x[1]]
+        if kutular:
+            n = len(kutular)
+            kw = (W - 32 - 12 * (n - 1)) / n
+            for i, (tur, x_) in enumerate(kutular):
+                x = 16 + i * (kw + 12)
+                c.rounded_rectangle((x, y, x + kw, y + 172), radius=20, fill=KREM)
+                if tur == "vucut":
+                    c.text((x + 16, y + 14), "VÜCUT TİPİ", font=F["etiket"], fill=KARAMEL)
+                    c.text((x + 16, y + 32), x_["tip"], font=F["h1"], fill=METIN)
+                    satirlar = [f"Omuz/kalça {x_['omuz_kalca']:.2f}", f"Bel/kalça {x_['bel_kalca']:.2f}"]
+                    if x_.get("ysa"):
+                        satirlar.append(f"YSA: {x_['ysa']['tip']} (%{x_['ysa']['olasilik'] * 100:.0f})")
+                    for j, s in enumerate(satirlar):
+                        c.text((x + 16, y + 66 + j * 18), s, font=F["kucuk"], fill=YUMUSAK)
+                else:
+                    c.text((x + 16, y + 14), "RENK MEVSİMİ", font=F["etiket"], fill=KARAMEL)
+                    c.text((x + 16, y + 32), x_["mevsim"], font=F["h1"], fill=METIN)
+                    c.text((x + 16, y + 66), f"{x_['cilt']['alt_ton']} alt ton · {x_['kontrast']} kontrast",
+                           font=F["kucuk"], fill=YUMUSAK)
+                    for j, rr in enumerate(VERI["mevsimler"][x_["mevsim"]]["palet"][:6]):
+                        px = x + 16 + j * 26
+                        c.ellipse((px, y + 90, px + 20, y + 110), fill=hex_rgb(rr["hex"]), outline=CIZGI)
+                guven = x_["guven"]
+                c.text((x + 16, y + 126), f"Güven %{guven * 100:.0f}", font=F["etiket"], fill=METIN)
+                c.rounded_rectangle((x + 16, y + 146, x + kw - 16, y + 154), radius=4, fill=CIZGI)
+                c.rounded_rectangle((x + 16, y + 146, x + 16 + (kw - 32) * guven, y + 154), radius=4,
+                                    fill=YESIL if guven >= 0.55 else KARAMEL)
+            y += 172 + 12
+        for h in kisi["hata"][:3]:
+            for s in sar(c, h, F["kucuk"], W - 40):
+                c.text((20, y), s, font=F["kucuk"], fill=HATA)
+                y += 17
+            y += 4
+
+        # 3) Neden bu sonuç?
+        if kisi["gerekceler"]:
+            satirlar = []
+            for kural in kisi["gerekceler"][:3]:
+                satirlar.append(sar(c, kural, F["kucuk"], W - 80))
+            yuk = 48 + sum(len(s) * 17 + 8 for s in satirlar)
+            c.rounded_rectangle((16, y, W - 16, y + yuk), radius=20, fill=KREM)
+            c.text((32, y + 14), "Neden bu sonuç?", font=F["h2"], fill=METIN)
+            yy = y + 44
+            for s in satirlar:
+                c.ellipse((34, yy + 6, 40, yy + 12), fill=KARAMEL)
+                for satir in s:
+                    c.text((48, yy), satir, font=F["kucuk"], fill=YUMUSAK)
+                    yy += 17
+                yy += 8
+            y += yuk + 20
+
+        # 4) Kombin önerileri (gerçek fotoğraflar)
         kombinler = kisi["kombinler"]
-        if not kombinler:
-            self._renk_paleti_karti(c, y, r)
-            y += 230
-        for i, k in enumerate(kombinler[:4]):
-            self._kombin_karti(c, pil, y, i, k, kisi, v is not None)
-            y += 92
+        if kombinler:
+            c.text((20, y), "Kombin Önerileri", font=F["h1"], fill=METIN)
+            alt = "Vücut tipine ve renk paletine göre seçildi" if r else "Vücut tipine göre seçildi (renkler nötr)"
+            c.text((20, y + 30), alt, font=F["kucuk"], fill=YUMUSAK)
+            y += 58
+            for i, k in enumerate(kombinler[:4]):
+                y = self._kombin_karti(c, pil, y, i, k, v is not None) + 12
+        elif r:
+            y = self._renk_paleti_karti(c, y, r) + 12
         if v:
             yak = VERI["vucut_tipleri"][v["tip"]]["yakisanlar"]
-            kesim = ", ".join(yak.get("Üst", [])[:2] + yak.get("Alt", [])[:1])
-            c.rounded_rectangle((20, y, W - 20, y + 58), radius=10, fill=ZEMIN, outline=CIZGI)
-            c.text((32, y + 8), "Vücut Tipine Göre Önerilen Kesimler:", font=F["kalin13"], fill=METIN)
-            satirlar = sar(c, kesim, F["kucuk"], W - 64)
-            for j, s in enumerate(satirlar[:2]):
-                c.text((32, y + 28 + j * 15), s, font=F["kucuk"], fill=YUMUSAK)
-        self.buton(c, (20, H - 92, W / 2 - 6, H - 50), "Kombinleri Kaydet", ("kaydet",), tur="ikincil")
-        self.buton(c, (W / 2 + 6, H - 92, W - 20, H - 50), "Rapor Çıktısı Al", ("rapor",), tur="ikincil")
-        self.alt_bilgi(c, "Giymek istediğin kombinlerin kutusunu işaretle, sonra kaydet ya da rapor al.")
+            satirlar = []
+            for bolum, liste in yak.items():
+                satirlar.append((bolum, sar(c, ", ".join(liste), F["kucuk"], W - 140)))
+            yuk = 50 + sum(max(len(s), 1) * 17 + 6 for _, s in satirlar)
+            c.rounded_rectangle((16, y, W - 16, y + yuk), radius=20, fill=KREM)
+            c.text((32, y + 14), "Vücut tipine göre önerilen kesimler", font=F["h2"], fill=METIN)
+            yy = y + 44
+            for bolum, s in satirlar:
+                c.text((32, yy), bolum, font=F["etiket"], fill=KAHVE)
+                for satir in s:
+                    c.text((108, yy), satir, font=F["kucuk"], fill=YUMUSAK)
+                    yy += 17
+                yy += 6
+            y += yuk + 16
+        self.buton(c, (16, y, W / 2 - 6, y + 50), "Sonucu Kaydet", ("kaydet",), tur="ikincil")
+        self.buton(c, (W / 2 + 6, y, W - 16, y + 50), "PDF Rapor Al", ("rapor",))
+        y += 50 + 24
+        butonlar = self.butonlar
+        self.butonlar = dis
+        return pil.crop((0, 0, W, y)), butonlar, y
 
-    def _kombin_karti(self, c, pil, y, i, k, kisi, vucuda_uygun):
-        secili = i in kisi["secili"]
-        c.rounded_rectangle((20, y, W - 20, y + 84), radius=10, fill=KART, outline=BORDO_ACIK if secili else CIZGI,
-                            width=2 if secili else 1)
-        c.rounded_rectangle((32, y + 10, 48, y + 26), radius=3, fill=BORDO if secili else KART, outline=BORDO_ACIK)
-        if secili:
-            tik(c, 35, y + 13, 10, (255, 250, 245), 2)
-        self.butonlar.append(((20, y, W - 20, y + 84), ("isaret", i)))
-        c.text((56, y + 9), f"Kombin {i + 1}: {k['baslik']}", font=F["kalin13"], fill=METIN)
-        x = 34
-        foto_yolu = KLASOR / k["foto"].replace("kombin-foto", "kombin_fotolar") if k.get("foto") else None
-        if foto_yolu and foto_yolu.exists():
-            im = Image.open(foto_yolu).convert("RGB")
-            im.thumbnail((40, 52))
-            pil.paste(im, (x, y + 30))
-            x += 48
-        for p in k["parcalar"]:
-            kiyafet_ciz(c, (x, y + 30, x + 40, y + 80), p["sekil"], hex_rgb(p["hex"]))
-            x += 44
-        tx = x + 10
-        if vucuda_uygun:
-            tik(c, tx, y + 36, 9, YESIL, 2)
-            c.text((tx + 14, y + 32), "Vücuda uygun", font=F["kucuk"], fill=YESIL)
-        if k.get("renk_uyumu") is not None:
-            c.text((tx, y + 50), f"%{k['renk_uyumu']} renk uyumu", font=F["kucuk"], fill=METIN)
+    def _kombin_karti(self, c, pil, y, i, k, vucuda_uygun):
+        x1, x2 = 16, W - 16
+        tx = x1 + 166
+        tg = x2 - 16 - tx
+        baslik = sar(c, k["baslik"], F["h2"], tg)[:2]
+        parcalar = [sar(c, p["metin"], F["kucuk"], tg - 18)[:2] for p in k["parcalar"]]
+        icerik = 32 + len(baslik) * 21 + 8 + sum(len(s) * 16 + 6 for s in parcalar) + 34
+        yuk = max(228, icerik + 16)
+        c.rounded_rectangle((x1, y, x2, y + yuk), radius=22, fill=KREM)
+        fk = (x1 + 10, y + 10, x1 + 154, y + yuk - 10)
+        foto = kombin_foto_oku(k)
+        if foto is not None:
+            foto_yerlestir(pil, foto, fk, kapla=True, yaricap=16, ust_pay=0.1)
         else:
-            c.text((tx, y + 50), "Renk analizi yok", font=F["kucuk"], fill=YUMUSAK)
-        aciklama = " · ".join(p["renk_adi"] for p in k["parcalar"])
-        c.text((tx, y + 66), aciklama[:34], font=F["mini"], fill=YUMUSAK)
+            c.rounded_rectangle(fk, radius=16, fill=BEJ)
+            simge_aski(c, (fk[0] + fk[2]) / 2, (fk[1] + fk[3]) / 2, 22, VIZON, 2)
+        c.text((tx, y + 14), f"KOMBİN {i + 1}", font=F["etiket"], fill=KARAMEL)
+        yy = y + 32
+        for s in baslik:
+            c.text((tx, yy), s, font=F["h2"], fill=METIN)
+            yy += 21
+        yy += 8
+        for p, satirlar in zip(k["parcalar"], parcalar):
+            c.ellipse((tx, yy + 3, tx + 11, yy + 14), fill=hex_rgb(p["hex"]), outline=VIZON)
+            for s in satirlar:
+                c.text((tx + 18, yy), s, font=F["kucuk"], fill=YUMUSAK)
+                yy += 16
+            yy += 6
+        by = y + yuk - 42
+        bx = tx
+        rozetler = []
+        if vucuda_uygun:
+            rozetler.append(("Vücuduna uygun", YESIL_ACIK, YESIL, True))
+        if k.get("renk_uyumu") is not None:
+            rozetler.append((f"%{k['renk_uyumu']} renk uyumu", KARAMEL_ACIK, KAHVE, False))
+        else:
+            rozetler.append(("Nötr renkler", CIZGI, YUMUSAK, False))
+        for metin, zemin, renk, tikli in rozetler:
+            rw = c.textlength(metin, font=F["etiket"]) + (36 if tikli else 22)
+            if bx + rw > x2 - 12:
+                bx, by = tx, by - 30
+            c.rounded_rectangle((bx, by, bx + rw, by + 26), radius=13, fill=zemin)
+            if tikli:
+                tik(c, bx + 10, by + 8, 9, renk, 2)
+            c.text((bx + (24 if tikli else 11), by + 5), metin, font=F["etiket"], fill=renk)
+            bx += rw + 6
+        return y + yuk
 
     def _renk_paleti_karti(self, c, y, r):
-        c.rounded_rectangle((20, y, W - 20, y + 220), radius=10, fill=KART, outline=CIZGI)
-        if not r:
-            c.text((34, y + 14), "Sonuç bulunamadı.", font=F["kalin13"], fill=METIN)
-            return
         m = VERI["mevsimler"][r["mevsim"]]
-        c.text((34, y + 12), f"Renk paletin · {r['mevsim']}", font=F["kart"], fill=METIN)
-        for j, s in enumerate(sar(c, m["tanim"], F["kucuk"], W - 80)[:2]):
-            c.text((34, y + 38 + j * 16), s, font=F["kucuk"], fill=YUMUSAK)
+        c.rounded_rectangle((16, y, W - 16, y + 250), radius=22, fill=KREM)
+        c.text((32, y + 14), f"Renk paletin · {r['mevsim']}", font=F["h2"], fill=METIN)
+        for j, s in enumerate(sar(c, m["tanim"], F["kucuk"], W - 70)[:2]):
+            c.text((32, y + 42 + j * 17), s, font=F["kucuk"], fill=YUMUSAK)
         for j, rr in enumerate(m["palet"][:8]):
-            cx = 34 + j * 58
-            c.ellipse((cx, y + 80, cx + 40, y + 120), fill=hex_rgb(rr["hex"]), outline=CIZGI)
-            c.text((cx, y + 124), rr["ad"][:9], font=F["mini"], fill=YUMUSAK)
-        c.text((34, y + 150), "Metal: " + m["metal"], font=F["kucuk"], fill=METIN)
-        c.text((34, y + 170), "Kaçın: " + ", ".join(x["ad"] for x in m["kacin"][:3]), font=F["kucuk"], fill=METIN)
-        c.text((34, y + 192), "Kombinler için Tam Analiz yap.", font=F["kucuk"], fill=BORDO)
+            cx = 32 + j * 60
+            c.ellipse((cx, y + 84, cx + 42, y + 126), fill=hex_rgb(rr["hex"]), outline=CIZGI)
+            c.text((cx, y + 130), rr["ad"][:9], font=F["mini"], fill=YUMUSAK)
+        c.text((32, y + 156), "Metal: " + m["metal"], font=F["kucuk"], fill=METIN)
+        c.text((32, y + 176), "Kaçın: " + ", ".join(x["ad"] for x in m["kacin"][:3]), font=F["kucuk"], fill=METIN)
+        self.buton(c, (32, y + 202, 260, y + 238), "Kombinler için Tam Analiz", ("mod", "tam"), tur="acik",
+                   font=F["baslik"])
+        return y + 250
+
+    # ---------- analiz sürerken ----------
+    def ciz_bekleme(self, pil):
+        katman = Image.new("RGBA", (W, H), (46, 26, 18, 120))
+        pil = Image.alpha_composite(pil.convert("RGBA"), katman).convert("RGB")
+        c = ImageDraw.Draw(pil)
+        c.rounded_rectangle((70, 300, W - 70, 470), radius=24, fill=KREM)
+        a = (time.time() * 300) % 360
+        c.arc((W / 2 - 26, 324, W / 2 + 26, 376), 0, 360, fill=CIZGI, width=6)
+        c.arc((W / 2 - 26, 324, W / 2 + 26, 376), a, a + 100, fill=KAHVE, width=6)
+        t = "Analiz ediliyor…"
+        c.text(((W - c.textlength(t, font=F["h2"])) / 2, 394), t, font=F["h2"], fill=METIN)
+        m = self.ilerleme.get("adim", "")
+        c.text(((W - c.textlength(m, font=F["kucuk"])) / 2, 424), m, font=F["kucuk"], fill=YUMUSAK)
+        return pil
 
     # ---------- tüm ekran ----------
     def ciz(self, onizleme=None):
         self.butonlar = []
-        pil = Image.new("RGB", (W, H), ZEMIN)
+        pil = Image.new("RGB", (W, H), BEJ)
         c = ImageDraw.Draw(pil)
-        {"giris": self.ciz_giris, "secim": self.ciz_secim, "sonuc": self.ciz_sonuc}.get(
-            self.ekran, lambda c_, p_: self.ciz_kamera(c_, p_, onizleme))(c, pil)
+        if self.ekran == "giris":
+            self.ciz_giris(c, pil)
+        elif self.ekran == "secim":
+            self.ciz_secim(c, pil)
+        elif self.ekran == "kamera":
+            self.ciz_kamera(c, pil, onizleme)
+        else:
+            self.ciz_sonuc(c, pil)
+        self.alt_gezinme(c)
+        if self.calisiyor():
+            pil = self.ciz_bekleme(pil)
+            self.butonlar = []
+            c = ImageDraw.Draw(pil)
         if time.time() < self.bildirim_bitis:
-            tw = c.textlength(self.bildirim, font=F["kalin13"])
-            c.rounded_rectangle(((W - tw) / 2 - 18, H - 140, (W + tw) / 2 + 18, H - 106), radius=17, fill=METIN)
-            c.text(((W - tw) / 2, H - 132), self.bildirim, font=F["kalin13"], fill=(255, 250, 245))
+            tw = c.textlength(self.bildirim, font=F["baslik"])
+            c.rounded_rectangle(((W - tw) / 2 - 20, H - NAV - 112, (W + tw) / 2 + 20, H - NAV - 74), radius=19, fill=METIN)
+            c.text(((W - tw) / 2, H - NAV - 103), self.bildirim, font=F["baslik"], fill=BEYAZ)
         return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
     def bildir(self, metin, sure=4.0):
@@ -765,36 +1014,99 @@ class Uygulama:
 
 
 # =====================================================================
+# Pencereye yerleştirme: pencere büyütülünce gri boşluk kalmaz
+# =====================================================================
+_ARKA_ONBELLEK = {}
+
+
+def pencereye_yerlestir(ekran, ww, wh):
+    """Uygulama ekranını pencere boyutuna yerleştirir.
+    Pencere uygulamayla aynı orandaysa ekran pencereyi tamamen doldurur;
+    pencere büyütülürse (tam ekran) uygulama ortada telefon gibi durur,
+    çevresi gri değil marka renginde bir arka planla doldurulur.
+    Döndürür: (görüntü, x kayması, y kayması, ölçek) -> fare koordinatlarını çevirmek için."""
+    s_tam = min(ww / W, wh / H)
+    if abs(ww - W * s_tam) < 12 and abs(wh - H * s_tam) < 12:          # pencere = uygulama
+        return cv2.resize(ekran, (ww, wh), interpolation=cv2.INTER_AREA if s_tam < 1 else cv2.INTER_LINEAR), 0, 0, (ww / W, wh / H)
+    s = min((wh - 48) / H, (ww - 48) / W, 1.0)
+    aw, ah = int(W * s), int(H * s)
+    ox, oy = (ww - aw) // 2, (wh - ah) // 2
+    if wh > 900 and ww > 1500:
+        ox = int(ww * 0.58 - aw / 2)
+    anahtar = (ww, wh)
+    if anahtar not in _ARKA_ONBELLEK:
+        arka = np.zeros((wh, ww, 3), np.uint8)
+        ust_r, alt_r = np.array((44, 34, 74), float), np.array((22, 20, 40), float)     # BGR: koyu kahve
+        t = np.linspace(0, 1, wh)[:, None]
+        arka[:] = (ust_r * (1 - t) + alt_r * t)[:, None, :].astype(np.uint8)
+        golge = np.zeros((wh // 4 + 1, ww // 4 + 1), np.uint8)        # telefonun gölgesi (çeyrek boyutta)
+        cv2.rectangle(golge, (ox // 4, (oy + 14) // 4), ((ox + aw) // 4, (oy + ah + 14) // 4), 255, -1)
+        golge = cv2.GaussianBlur(golge, (0, 0), 6)
+        golge = cv2.resize(golge, (ww, wh))[..., None].astype(np.float32) / 255 * 0.55
+        arka = (arka * (1 - golge)).astype(np.uint8)
+        sol_bosluk = ox - 40
+        if sol_bosluk > 380:                                           # sol tarafta marka yazısı
+            pil = Image.fromarray(cv2.cvtColor(arka, cv2.COLOR_BGR2RGB))
+            c = ImageDraw.Draw(pil)
+            x = max(40, ox - 40 - 430)
+            yb = wh // 2 - 120
+            c.text((x, yb), "Stil Analiz", font=F["marka"], fill=(241, 220, 201))
+            c.text((x, yb + 66), "Görüntü İşleme ile kişisel stil", font=F["marka_alt"], fill=(214, 190, 170))
+            for j, m in enumerate(("OpenCV + MediaPipe ile vücut ve renk ölçümü",
+                                   "Android uygulamasıyla aynı Python analizi",
+                                   "Fotoğraflar yalnızca bu bilgisayarda kalır")):
+                c.ellipse((x, yb + 120 + j * 30, x + 8, yb + 128 + j * 30), fill=(203, 138, 88))
+                c.text((x + 20, yb + 112 + j * 30), m, font=F["govde"], fill=(220, 205, 192))
+            arka = cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
+        maske_pil = Image.new("L", (aw, ah), 0)                        # telefonun yuvarlak köşeleri
+        ImageDraw.Draw(maske_pil).rounded_rectangle((0, 0, aw - 1, ah - 1), radius=int(26 * s), fill=255)
+        maske = np.array(maske_pil)
+        _ARKA_ONBELLEK.clear()
+        _ARKA_ONBELLEK[anahtar] = (arka, (maske.astype(np.float32) / 255)[..., None])
+    arka, maske = _ARKA_ONBELLEK[anahtar]
+    tuval = arka.copy()
+    k = cv2.resize(ekran, (aw, ah), interpolation=cv2.INTER_AREA) if s < 1 else ekran
+    bolge = tuval[oy:oy + ah, ox:ox + aw]
+    tuval[oy:oy + ah, ox:ox + aw] = (k * maske + bolge * (1 - maske)).astype(np.uint8)
+    return tuval, ox, oy, (s, s)
+
+
+# =====================================================================
 # Önizleme çizimi, kaydetme ve rapor
 # =====================================================================
 def onizleme_hazirla(kare, kisiler, secim, geri_sayim=None):
-    """Kareyi önizleme kutusuna sığdırır, kişi kutularını ve geri sayımı çizer."""
+    """Kareyi önizleme alanını dolduracak şekilde yerleştirir, kişi kutularını ve geri sayımı çizer."""
     h, w = kare.shape[:2]
-    olcek = min(ONIZLEME[0] / w, ONIZLEME[1] / h)
-    k = cv2.resize(kare, (int(w * olcek), int(h * olcek)), interpolation=cv2.INTER_AREA)
-    tuval = np.full((ONIZLEME[1], ONIZLEME[0], 3), (46, 50, 60), np.uint8)
+    olcek = max(ONIZLEME[0] / w, ONIZLEME[1] / h)
+    k = cv2.resize(kare, (int(round(w * olcek)), int(round(h * olcek))), interpolation=cv2.INTER_AREA)
     ox, oy = (ONIZLEME[0] - k.shape[1]) // 2, (ONIZLEME[1] - k.shape[0]) // 2
-    tuval[oy:oy + k.shape[0], ox:ox + k.shape[1]] = k
+    tuval = np.zeros((ONIZLEME[1], ONIZLEME[0], 3), np.uint8)
+    sx, sy = max(-ox, 0), max(-oy, 0)
+    tx, ty = max(ox, 0), max(oy, 0)
+    gw, gh = min(k.shape[1] - sx, ONIZLEME[0] - tx), min(k.shape[0] - sy, ONIZLEME[1] - ty)
+    tuval[ty:ty + gh, tx:tx + gw] = k[sy:sy + gh, sx:sx + gw]
     pil = Image.fromarray(cv2.cvtColor(tuval, cv2.COLOR_BGR2RGB))
     c = ImageDraw.Draw(pil)
     for i, kisi in enumerate(kisiler):
-        x1, y1, x2, y2 = [int(v * olcek) for v in kisi["kutu"]]
-        x1, x2, y1, y2 = x1 + ox, x2 + ox, y1 + oy, y2 + oy
+        x1, y1, x2, y2 = [v * olcek for v in kisi["kutu"]]
+        x1, x2, y1, y2 = x1 + ox, x2 + ox, max(y1 + oy, 2), min(y2 + oy, ONIZLEME[1] - 2)
         vurgulu = secim == "hepsi" or secim == i
         renk = (255, 250, 245) if vurgulu else (190, 180, 170)
-        c.rectangle((x1, y1, x2, y2), outline=renk, width=3 if vurgulu else 1)
-        tw = c.textlength(kisi["ad"], font=F["etiket"]) + 12
-        c.rectangle((x1, y1, x1 + tw, y1 + 18), fill=BORDO if vurgulu else (90, 80, 76))
-        c.text((x1 + 6, y1 + 2), kisi["ad"], font=F["etiket"], fill=(255, 250, 245))
+        c.rounded_rectangle((x1, y1, x2, y2), radius=10, outline=renk, width=3 if vurgulu else 1)
+        tw = c.textlength(kisi["ad"], font=F["etiket"]) + 16
+        ly = max(y1 + 6, 44)                      # üstteki ipucu yazısının altında kalsın
+        c.rounded_rectangle((x1 + 6, ly, x1 + 6 + tw, ly + 20), radius=10, fill=KAHVE if vurgulu else (90, 80, 76))
+        c.text((x1 + 14, ly + 3), kisi["ad"], font=F["etiket"], fill=(255, 250, 245))
     if geri_sayim is not None:
         cx, cy, r = ONIZLEME[0] // 2, ONIZLEME[1] // 2, 54
-        c.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 250, 245), outline=BORDO, width=4)
+        c.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 250, 245), outline=KAHVE, width=4)
         t = str(geri_sayim)
-        c.text((cx - c.textlength(t, font=F["sayi"]) / 2, cy - 58), t, font=F["sayi"], fill=BORDO)
+        c.text((cx - c.textlength(t, font=F["sayi"]) / 2, cy - 58), t, font=F["sayi"], fill=KAHVE)
     return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
 
 def kombinleri_kaydet(uyg):
+    """Her kişinin sonucunu ve kombin önerilerini canli_kayitlar/kombinlerim.json'a ekler."""
     KAYIT.mkdir(exist_ok=True)
     yol = KAYIT / "kombinlerim.json"
     try:
@@ -803,23 +1115,22 @@ def kombinleri_kaydet(uyg):
         kayitlar = []
     adet = 0
     for kisi in uyg.sonuclar:
-        secilenler = [kisi["kombinler"][i] for i in sorted(kisi["secili"]) if i < len(kisi["kombinler"])]
-        if not secilenler:
+        if not (kisi["vucut"] or kisi["renk"]):
             continue
         kayitlar.append({
             "zaman": datetime.now().strftime("%Y-%m-%d %H:%M"), "kisi": kisi["ad"],
             "vucut_tipi": kisi["vucut"]["tip"] if kisi["vucut"] else None,
             "mevsim": kisi["renk"]["mevsim"] if kisi["renk"] else None,
             "kombinler": [{"baslik": k["baslik"], "parcalar": [p["metin"] for p in k["parcalar"]],
-                           "renk_uyumu": k.get("renk_uyumu")} for k in secilenler],
+                           "foto": k.get("foto"), "renk_uyumu": k.get("renk_uyumu")} for k in kisi["kombinler"]],
         })
-        adet += len(secilenler)
+        adet += 1
     yol.write_text(json.dumps(kayitlar, ensure_ascii=False, indent=2), encoding="utf-8")
     return adet
 
 
 def rapor_olustur(uyg, ac=True):
-    """Her kişi için bir sayfa: fotoğraf, ölçümler, palet, gerekçeli kurallar, seçilen kombinler. PDF."""
+    """Her kişi için bir sayfa: ölçüm çizimi, sonuçlar, palet, gerekçeler, gerçek fotoğraflı kombinler. PDF."""
     KAYIT.mkdir(exist_ok=True)
     sayfalar = []
     RW, RH = 1240, 1754
@@ -827,16 +1138,13 @@ def rapor_olustur(uyg, ac=True):
     for kisi in uyg.sonuclar:
         s = Image.new("RGB", (RW, RH), (255, 253, 249))
         c = ImageDraw.Draw(s)
-        c.rectangle((0, 0, RW, 150), fill=BORDO)
+        c.rectangle((0, 0, RW, 150), fill=KAHVE)
         c.text((70, 40), "Stil Analiz Raporu", font=fb["b"], fill=(255, 250, 245))
         c.text((RW - 520, 64), f"{kisi['ad']} · {datetime.now():%d.%m.%Y %H:%M}", font=fb["g"], fill=(240, 225, 215))
         y = 200
-        if kisi.get("foto") is not None:
-            f = kisi["foto"]
-            fh = 460
-            fw = min(int(f.shape[1] * fh / f.shape[0]), 380)
-            im = Image.fromarray(cv2.cvtColor(cv2.resize(f, (fw, fh), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB))
-            s.paste(im, (70, y))
+        gorsel = kisi.get("vucut_cizim") if kisi.get("vucut_cizim") is not None else kisi.get("foto")
+        if gorsel is not None:
+            foto_yerlestir(s, gorsel, (70, y, 450, y + 460), kapla=False, yaricap=16)
         x = 500
         v, r = kisi["vucut"], kisi["renk"]
         if v:
@@ -854,31 +1162,35 @@ def rapor_olustur(uyg, ac=True):
             for j, rr in enumerate(VERI["mevsimler"][r["mevsim"]]["palet"][:8]):
                 c.ellipse((x + j * 80, y + 84, x + j * 80 + 60, y + 144), fill=hex_rgb(rr["hex"]), outline=CIZGI)
             y += 170
+            if kisi.get("renk_cizim") is not None:
+                foto_yerlestir(s, kisi["renk_cizim"], (x, y, x + 300, y + 220), kapla=False, yaricap=12)
+                y += 230
         y = max(y, 700)
-        c.text((70, y), "Neden bu öneriler?", font=fb["h"], fill=BORDO)
+        c.text((70, y), "Neden bu öneriler?", font=fb["h"], fill=KAHVE)
         y += 46
         for kural in kisi["gerekceler"]:
             for satir in sar(c, "•  " + kural, fb["k"], RW - 140):
                 c.text((70, y), satir, font=fb["k"], fill=METIN)
                 y += 28
             y += 6
-        secilen = [kisi["kombinler"][i] for i in sorted(kisi["secili"])] or kisi["kombinler"][:2]
         y += 20
-        c.text((70, y), "Seçtiğim kombinler" if kisi["secili"] else "Önerilen kombinler", font=fb["h"], fill=BORDO)
+        c.text((70, y), "Kombin önerileri", font=fb["h"], fill=KAHVE)
         y += 50
-        for k in secilen:
-            if y > RH - 220:
+        for k in kisi["kombinler"]:
+            if y > RH - 260:
                 break
-            c.rounded_rectangle((70, y, RW - 70, y + 170), radius=16, outline=CIZGI, width=2)
-            c.text((100, y + 18), k["baslik"], font=fb["e"], fill=METIN)
-            kx = 100
-            for p in k["parcalar"]:
-                kiyafet_ciz(c, (kx, y + 56, kx + 80, y + 156), p["sekil"], hex_rgb(p["hex"]))
-                kx += 96
+            c.rounded_rectangle((70, y, RW - 70, y + 200), radius=16, outline=CIZGI, width=2)
+            foto = kombin_foto_oku(k)
+            if foto is not None:
+                foto_yerlestir(s, foto, (84, y + 14, 214, y + 186), kapla=True, yaricap=12, ust_pay=0.1)
+            c.text((240, y + 20), k["baslik"], font=fb["e"], fill=METIN)
             for j, p in enumerate(k["parcalar"]):
-                c.text((kx + 30, y + 58 + j * 30), p["metin"], font=fb["k"], fill=METIN)
-            y += 190
-        c.text((70, RH - 80), "Stil Analiz · Görüntü işleme: OpenCV + MediaPipe · Fotoğraflar yalnızca bu bilgisayarda saklanır.",
+                c.ellipse((240, y + 66 + j * 34, 262, y + 88 + j * 34), fill=hex_rgb(p["hex"]), outline=CIZGI)
+                c.text((276, y + 62 + j * 34), p["metin"], font=fb["k"], fill=METIN)
+            if k.get("renk_uyumu") is not None:
+                c.text((240, y + 166), f"Renk uyumu %{k['renk_uyumu']}", font=fb["k"], fill=YUMUSAK)
+            y += 216
+        c.text((70, RH - 80), "Stil Analiz · Görüntü işleme: OpenCV + MediaPipe · Kombin fotoğrafları: Unsplash",
                font=fb["k"], fill=YUMUSAK)
         sayfalar.append(s)
     if not sayfalar:
@@ -893,6 +1205,10 @@ def rapor_olustur(uyg, ac=True):
     return yol
 
 
+
+# =====================================================================
+# Yardımcılar: dosyadan seçme, en net kare, ekran ölçeği
+# =====================================================================
 def dosyadan_sec():
     try:
         import tkinter as tk
@@ -939,32 +1255,57 @@ def main():
             k.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
             k.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
             kamera["nesne"] = k
+            uyg.kamera_var = True
             uyg.kamera_durumu = "Kamera bağlantısı hazır"
         else:
-            uyg.kamera_durumu = "Kamera bulunamadı (dosyadan yükleyebilirsin)"
+            uyg.kamera_durumu = "Kamera bulunamadı (galeriden fotoğraf seçebilirsin)"
 
     threading.Thread(target=kamera_ac, daemon=True).start()
     canli = None                       # canlı önizleme için VIDEO modunda bulucu
     olcek = ekran_olcegi()
-    cv2.namedWindow(PENCERE, cv2.WINDOW_AUTOSIZE)
-    tiklama = {"xy": None}
-    cv2.setMouseCallback(PENCERE, lambda o, x, y, f, p: tiklama.update(xy=(x / olcek, y / olcek))
-                         if o == cv2.EVENT_LBUTTONDOWN else None)
+    # WINDOW_NORMAL: pencere büyütülünce görüntüyü biz pencere boyutunda çiziyoruz (gri boşluk kalmaz)
+    cv2.namedWindow(PENCERE, cv2.WINDOW_NORMAL | cv2.WINDOW_FREERATIO)
+    cv2.resizeWindow(PENCERE, int(W * olcek), int(H * olcek))
+    yerlesim = {"ox": 0, "oy": 0, "s": (olcek, olcek)}
+    fare = {"bas": None, "son": None, "surukle": False, "tik": None, "kaydir": 0.0}
+
+    def uygulama_xy(x, y):
+        return (x - yerlesim["ox"]) / yerlesim["s"][0], (y - yerlesim["oy"]) / yerlesim["s"][1]
+
+    def fare_olayi(olay, x, y, bayrak, _):
+        # Telefon gibi: dokun = tıkla, basılı tutup sürükle = kaydır; fare tekerleği de kaydırır
+        if olay == cv2.EVENT_LBUTTONDOWN:
+            fare.update(bas=(x, y), son=(x, y), surukle=False)
+        elif olay == cv2.EVENT_MOUSEMOVE and fare["bas"] and (bayrak & cv2.EVENT_FLAG_LBUTTON):
+            if abs(y - fare["bas"][1]) > 10:
+                fare["surukle"] = True
+            if fare["surukle"]:
+                fare["kaydir"] -= (y - fare["son"][1]) / yerlesim["s"][1]
+            fare["son"] = (x, y)
+        elif olay == cv2.EVENT_LBUTTONUP:
+            if fare["bas"] and not fare["surukle"]:
+                fare["tik"] = uygulama_xy(x, y)
+            fare["bas"] = None
+        elif olay == cv2.EVENT_MOUSEWHEEL:
+            fare["kaydir"] += -90 if cv2.getMouseWheelDelta(bayrak) > 0 else 90
+
+    cv2.setMouseCallback(PENCERE, fare_olayi)
     son_zaman = 0
     sonuc_kutusu = {}
 
     while True:
-        ham, onizleme = None, None
+        onizleme = None
         if kamera["nesne"] is not None and uyg.ekran == "kamera":
             ok, ham = kamera["nesne"].read()
             if ok:
-                ham = cv2.flip(ham, 1)
+                ham = cv2.flip(ham, 1)                     # ayna görüntüsü (telefon ön kamerası gibi)
                 kucuk = cv2.resize(ham, (480, int(ham.shape[0] * 480 / ham.shape[1])))
                 try:
                     if canli is None:
                         canli = Bulucu("video")
                     son_zaman = max(son_zaman + 1, int(time.monotonic() * 1000))
-                    kisiler = canli.yuzler(kucuk, son_zaman) if uyg.mod == "renk" else canli.kisiler(kucuk, son_zaman)
+                    kisiler = (canli.yuzler(kucuk, son_zaman) if uyg.aktif_alan == "yuz"
+                               else canli.kisiler(kucuk, son_zaman))
                     oran = ham.shape[1] / 480
                     uyg.kisiler = [{"ad": k["ad"], "kutu": tuple(v * oran for v in k["kutu"])} for k in kisiler]
                 except Exception as hata:
@@ -980,46 +1321,75 @@ def main():
                     else:
                         uyg.toplanan.append(ham.copy())
                         if len(uyg.toplanan) >= 5:
-                            uyg.fotolar[uyg.cekim[0]] = en_net(uyg.toplanan)
-                            uyg.bildir("Fotoğraf çekildi (en net kare seçildi)")
+                            alan = uyg.cekim[0]
+                            uyg.fotolar[alan] = en_net(uyg.toplanan)
                             uyg.cekim, uyg.toplanan = None, []
+                            eksik = [a for a in uyg.gerekli_alanlar() if a not in uyg.fotolar]
+                            if eksik:
+                                uyg.aktif_alan = eksik[0]
+                                uyg.bildir(f"Çekildi! Sırada: {ALANLAR[eksik[0]][0].lower()} fotoğrafı")
+                            else:
+                                uyg.bildir("Fotoğraflar hazır — Analizi Başlat'a dokun")
                 onizleme = onizleme_hazirla(ham, uyg.kisiler, uyg.secim, sayac)
 
         if uyg.is_parcacigi is not None and not uyg.is_parcacigi.is_alive():
             if "sonuc" in sonuc_kutusu:
-                uyg.sonuclar, uyg.aktif = sonuc_kutusu.pop("sonuc"), 0
+                uyg.sonuclar, uyg.aktif, uyg.kaydir = sonuc_kutusu.pop("sonuc"), 0, 0
                 uyg.ekran = "sonuc"
             else:
                 uyg.bildir("Analiz hatası: " + str(sonuc_kutusu.pop("hata", ""))[:50], 6)
             uyg.is_parcacigi = None
 
+        if fare["kaydir"] and uyg.ekran == "sonuc":
+            uyg.kaydir += fare["kaydir"]
+        fare["kaydir"] = 0.0
+
         ekran = uyg.ciz(onizleme)
-        if olcek < 1:
-            ekran = cv2.resize(ekran, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA)
-        cv2.imshow(PENCERE, ekran)
+        try:
+            _, _, ww, wh = cv2.getWindowImageRect(PENCERE)
+        except cv2.error:
+            ww, wh = -1, -1
+        if ww < 50 or wh < 50:
+            ww, wh = int(W * olcek), int(H * olcek)
+        goruntu, yerlesim["ox"], yerlesim["oy"], yerlesim["s"] = pencereye_yerlestir(ekran, ww, wh)
+        cv2.imshow(PENCERE, goruntu)
         tus = cv2.waitKey(15) & 0xFF
         if tus in (ord("q"), 27) or cv2.getWindowProperty(PENCERE, cv2.WND_PROP_VISIBLE) < 1:
             break
-        if tiklama["xy"] is None:
-            continue
-        eylem = uyg.tikla(*tiklama["xy"])
-        tiklama["xy"] = None
+        eylem = None
+        if tus == 32 and uyg.ekran == "kamera":           # Boşluk tuşu = deklanşör
+            eylem = ("cek",)
+        elif fare["tik"] is not None:
+            eylem = uyg.tikla(*fare["tik"])
+            fare["tik"] = None
         if not eylem:
             continue
         tur = eylem[0]
         if tur == "git":
-            uyg.ekran = eylem[1]
+            if eylem[1] == "sonuc" and not uyg.sonuclar:
+                uyg.bildir("Önce fotoğraf çekip analiz yap")
+            else:
+                uyg.ekran = eylem[1]
         elif tur == "mod":
             uyg.mod, uyg.fotolar, uyg.ekran = eylem[1], {}, "kamera"
+            uyg.aktif_alan = uyg.gerekli_alanlar()[0]
         elif tur == "kisi":
             uyg.secim = eylem[1]
-        elif tur == "cek" and kamera["nesne"] is not None and uyg.cekim is None:
-            uyg.cekim, uyg.toplanan = (eylem[1], time.time() + 3), []
+        elif tur == "alan":
+            uyg.aktif_alan = eylem[1]
+        elif tur == "cek":
+            if kamera["nesne"] is None:
+                uyg.bildir("Kamera yok — galeri düğmesiyle fotoğraf seç")
+            elif uyg.cekim is None and not uyg.calisiyor():
+                uyg.cekim, uyg.toplanan = (uyg.aktif_alan, time.time() + 3), []
         elif tur == "dosya":
             foto = dosyadan_sec()
             if foto is not None:
-                uyg.fotolar[eylem[1]] = foto
-        elif tur == "analiz" and all(a in uyg.fotolar for a in uyg.gerekli_alanlar()) and uyg.is_parcacigi is None:
+                uyg.fotolar[uyg.aktif_alan] = foto
+                eksik = [a for a in uyg.gerekli_alanlar() if a not in uyg.fotolar]
+                if eksik:
+                    uyg.aktif_alan = eksik[0]
+        elif tur == "analiz" and all(a in uyg.fotolar for a in uyg.gerekli_alanlar()) and not uyg.calisiyor():
             fotolar = {a: uyg.fotolar[a] for a in uyg.gerekli_alanlar()}
 
             def calis(fotolar=fotolar, mod=uyg.mod, secim=uyg.secim):
@@ -1033,13 +1403,10 @@ def main():
             uyg.is_parcacigi = threading.Thread(target=calis, daemon=True)
             uyg.is_parcacigi.start()
         elif tur == "aktif":
-            uyg.aktif = eylem[1]
-        elif tur == "isaret":
-            s = uyg.sonuclar[uyg.aktif]["secili"]
-            s.symmetric_difference_update({eylem[1]})
+            uyg.aktif, uyg.kaydir = eylem[1], 0
         elif tur == "kaydet":
             adet = kombinleri_kaydet(uyg)
-            uyg.bildir(f"{adet} kombin kaydedildi (canli_kayitlar/kombinlerim.json)" if adet else "Önce kombin işaretle")
+            uyg.bildir("Sonuç kaydedildi (canli_kayitlar klasörü)" if adet else "Kaydedilecek sonuç yok")
         elif tur == "rapor":
             yol = rapor_olustur(uyg)
             uyg.bildir(f"Rapor hazır: {yol.name}" if yol else "Rapor için sonuç yok")
@@ -1060,30 +1427,50 @@ def test_modu():
     def oku(ad):
         return cv2.imdecode(np.fromfile(str(KLASOR / "ornek_fotolar" / ad), np.uint8), cv2.IMREAD_COLOR)
 
+    def kaydet(ad, goruntu):
+        cv2.imwrite(str(cikti / f"{ad}.png"), goruntu)
+
     uyg = Uygulama()
-    uyg.kamera_durumu = "Kamera bağlantısı hazır"
+    uyg.kamera_var, uyg.kamera_durumu = True, "Kamera bağlantısı hazır"
     for ekran in ("giris", "secim"):
         uyg.ekran = ekran
-        cv2.imwrite(str(cikti / f"{ekran}.png"), uyg.ciz())
+        kaydet(ekran, uyg.ciz())
 
     # 1) Tek kişi, tam analiz
     uyg.ekran, uyg.mod = "kamera", "tam"
-    uyg.fotolar = {"vucut": oku("vucut_3.jpg"), "yuz": oku("yuz_2.jpg")}
     bulucu = Bulucu("image")
-    uyg.kisiler = bulucu.kisiler(uyg.fotolar["vucut"])
-    cv2.imwrite(str(cikti / "kamera_tek.png"), uyg.ciz(onizleme_hazirla(uyg.fotolar["vucut"], uyg.kisiler, 0)))
+    vucut = oku("vucut_3.jpg")
+    uyg.kisiler = bulucu.kisiler(vucut)
+    kaydet("kamera_bos", uyg.ciz(onizleme_hazirla(vucut, uyg.kisiler, 0)))
+    uyg.fotolar = {"vucut": vucut}
+    uyg.aktif_alan = "yuz"
+    yuz = oku("yuz_2.jpg")
+    kaydet("kamera_bir_foto", uyg.ciz(onizleme_hazirla(yuz, bulucu.yuzler(yuz), 0, geri_sayim=2)))
+    uyg.fotolar["yuz"] = yuz
     t = time.time()
     uyg.sonuclar = analiz_et(uyg.fotolar, "tam", 0, uyg.ilerleme)
     rapor.append(f"Tek kişi tam analiz: {time.time() - t:.1f} sn")
     for k in uyg.sonuclar:
         rapor.append(f"  {k['ad']}: vücut={k['vucut']['tip'] if k['vucut'] else k['hata']} "
-                     f"renk={k['renk']['mevsim'] if k['renk'] else '-'} kombin={len(k['kombinler'])}")
-    uyg.sonuclar[0]["secili"] = {0, 2}
+                     f"renk={k['renk']['mevsim'] if k['renk'] else '-'} kombin={len(k['kombinler'])} "
+                     f"kombin_fotolari={sum(kombin_foto_oku(x) is not None for x in k['kombinler'])} "
+                     f"vucut_cizim={k.get('vucut_cizim') is not None} renk_cizim={k.get('renk_cizim') is not None}")
     uyg.ekran = "sonuc"
-    cv2.imwrite(str(cikti / "sonuc_tek.png"), uyg.ciz())
-    rapor.append(f"  Kaydedilen kombin: {kombinleri_kaydet(uyg)}")
+    for i, kay in enumerate((0, 700, 1400, 99999)):
+        uyg.kaydir = kay
+        kaydet(f"sonuc_tek_{i}", uyg.ciz())
+    rapor.append(f"  Öneriler sayfası boyu: {uyg.icerik_boyu} px (kaydırılabilir)")
+    rapor.append(f"  Kaydedilen sonuç: {kombinleri_kaydet(uyg)}")
     yol = rapor_olustur(uyg, ac=False)
     rapor.append(f"  PDF: {yol.name if yol else 'YOK'}")
+
+    # Pencere büyütülünce (tam ekran) gri boşluk yerine telefon görünümü
+    uyg.kaydir = 0
+    for ww, wh in ((540, 800), (1832, 906), (1280, 700)):
+        g, ox, oy, s = pencereye_yerlestir(uyg.ciz(), ww, wh)
+        gri = int(np.sum(np.all(np.abs(g.astype(int) - 64) < 3, axis=2)))
+        rapor.append(f"Pencere {ww}x{wh}: görüntü {g.shape[1]}x{g.shape[0]}, ölçek {s[0]:.2f}, gri piksel {gri}")
+        kaydet(f"pencere_{ww}x{wh}", g)
 
     # 2) İki kişi: iki farklı fotoğrafı yan yana koyup "iki kişilik" fotoğraf yap
     a, b = oku("vucut_3.jpg"), oku("vucut_4.jpg")
@@ -1096,25 +1483,36 @@ def test_modu():
     yb = cv2.resize(yb, (int(yb.shape[1] * ya.shape[0] * 0.8 / yb.shape[0]), int(ya.shape[0] * 0.8)))
     yb = cv2.copyMakeBorder(yb, ya.shape[0] - yb.shape[0], 0, 0, 0, cv2.BORDER_REPLICATE)
     iki_yuz = np.hstack([ya, yb])
-    uyg.ekran, uyg.fotolar = "kamera", {"vucut": iki, "yuz": iki_yuz}
+    uyg.ekran, uyg.fotolar, uyg.aktif_alan = "kamera", {"vucut": iki, "yuz": iki_yuz}, "vucut"
     uyg.kisiler = bulucu.kisiler(iki)
     rapor.append(f"İki kişilik fotoğrafta bulunan: {[k['ad'] for k in uyg.kisiler]}")
     rapor.append(f"İki kişilik yüz fotoğrafında bulunan: {[k['ad'] for k in bulucu.yuzler(iki_yuz)]}")
     uyg.secim = "hepsi"
-    cv2.imwrite(str(cikti / "kamera_iki.png"), uyg.ciz(onizleme_hazirla(iki, uyg.kisiler, "hepsi")))
+    kaydet("kamera_iki", uyg.ciz(onizleme_hazirla(iki, uyg.kisiler, "hepsi")))
     uyg.sonuclar = analiz_et(uyg.fotolar, "tam", "hepsi", uyg.ilerleme)
     for k in uyg.sonuclar:
         rapor.append(f"  {k['ad']}: vücut={k['vucut']['tip'] if k['vucut'] else k['hata']} "
                      f"renk={k['renk']['mevsim'] if k['renk'] else k['hata']} kombin={len(k['kombinler'])}")
-    uyg.ekran, uyg.aktif = "sonuc", 1 if len(uyg.sonuclar) > 1 else 0
-    cv2.imwrite(str(cikti / "sonuc_iki.png"), uyg.ciz())
+    uyg.ekran, uyg.aktif, uyg.kaydir = "sonuc", 1 if len(uyg.sonuclar) > 1 else 0, 0
+    kaydet("sonuc_iki", uyg.ciz())
 
-    # 3) Yalnızca renk ve yalnızca vücut modları
+    # 3) Analiz sürerken bekleme ekranı
+    uyg.ekran = "kamera"
+    uyg.is_parcacigi = threading.Thread(target=time.sleep, args=(1,))
+    uyg.is_parcacigi.start()
+    uyg.ilerleme["adim"] = "Kişi 1: vücut ölçülüyor"
+    kaydet("bekleme", uyg.ciz(onizleme_hazirla(iki, uyg.kisiler, "hepsi")))
+    uyg.is_parcacigi.join()
+    uyg.is_parcacigi = None
+
+    # 4) Yalnızca renk ve yalnızca vücut modları
     for mod, fotolar in (("renk", {"yuz": oku("yuz_5.jpg")}), ("vucut", {"vucut": oku("vucut_1.jpg")})):
         uyg.mod, uyg.fotolar = mod, fotolar
-        uyg.sonuclar, uyg.aktif = analiz_et(fotolar, mod, 0, uyg.ilerleme), 0
+        uyg.sonuclar, uyg.aktif, uyg.kaydir = analiz_et(fotolar, mod, 0, uyg.ilerleme), 0, 0
         uyg.ekran = "sonuc"
-        cv2.imwrite(str(cikti / f"sonuc_{mod}.png"), uyg.ciz())
+        kaydet(f"sonuc_{mod}", uyg.ciz())
+        uyg.kaydir = 99999
+        kaydet(f"sonuc_{mod}_alt", uyg.ciz())
         k = uyg.sonuclar[0]
         rapor.append(f"Mod {mod}: vücut={k['vucut']['tip'] if k['vucut'] else '-'} "
                      f"renk={k['renk']['mevsim'] if k['renk'] else '-'} kombin={len(k['kombinler'])} hata={k['hata']}")
