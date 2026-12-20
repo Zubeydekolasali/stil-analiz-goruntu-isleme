@@ -1,7 +1,7 @@
 # main.py - Stil Analiz sunucusu
 import traceback
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -121,6 +121,9 @@ class RaporIstegi(BaseModel):
     tip: Optional[str] = None
     mevsim: Optional[str] = None
     premium: bool = False
+    # Kullanıcı tercihleri (isteğe bağlı)
+    etek_istemiyor: bool = False
+    kacinilan_renkler: List[str] = []
 
 
 class OlcuIstegi(BaseModel):
@@ -132,7 +135,8 @@ class OlcuIstegi(BaseModel):
 @app.post("/rapor")
 def rapor_uc(istek: RaporIstegi):
     """Vücut tipi ve renk mevsimine göre kişisel stil raporu ve kombinler."""
-    return stil_raporu(istek.tip, istek.mevsim, istek.premium)
+    return stil_raporu(istek.tip, istek.mevsim, istek.premium,
+                       istek.etek_istemiyor, istek.kacinilan_renkler)
 
 
 @app.post("/olcu")

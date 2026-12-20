@@ -54,14 +54,21 @@ def kombin_fotosu(tip, sira):
     return f"kombin-foto/{ad}" if (FOTO_KLASORU / ad).exists() else None
 
 
-def kombin_uret(tip, mevsim):
-    """Vücut tipine uygun kombin şablonlarını kişinin renk paletiyle doldurur."""
+def kombin_uret(tip, mevsim, kacinilan_renkler=()):
+    """Vücut tipine uygun kombin şablonlarını kişinin renk paletiyle doldurur.
+    kacinilan_renkler: kullanıcının istemediği renk adları; bir rolde (açık, koyu, vurgu, nötr)
+    hiç renk kalmazsa o rol paletteki istenen diğer renklerle doldurulur."""
     tip_bilgi = VERI["vucut_tipleri"].get(tip)
     mevsim_bilgi = VERI["mevsimler"].get(mevsim)
     if tip_bilgi is None or mevsim_bilgi is None:
         return []
 
     rol_renkleri = _renkleri_rollere_ayir(mevsim_bilgi["palet"])
+    if kacinilan_renkler:
+        kalan = [r for r in mevsim_bilgi["palet"] if r["ad"] not in set(kacinilan_renkler)]
+        if kalan:   # hepsi istenmiyorsa tercih uygulanamaz, palet aynen kullanılır
+            istenen = _renkleri_rollere_ayir(kalan)
+            rol_renkleri = {rol: istenen[rol] or kalan for rol in ROLLER}
     kombinler = []
     for sira, sablon in enumerate(tip_bilgi["kombinler"]):
         parcalar = []
@@ -82,9 +89,11 @@ def kombin_uret(tip, mevsim):
     return kombinler
 
 
-def stil_raporu(tip=None, mevsim=None, premium=False):
-    """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya ilk 2 kombin gösterilir."""
-    rapor = {"vucut": None, "renk": None, "kombinler": [], "kilitli_kombin_sayisi": 0}
+def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kacinilan_renkler=()):
+    """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya ilk 2 kombin gösterilir.
+    Kullanıcı tercihleri: etek_istemiyor (etekli kombinler çıkarılır),
+    kacinilan_renkler (bu renkler kombinlerde kullanılmaz)."""
+    rapor = {"vucut": None, "renk": None, "kombinler": [], "kilitli_kombin_sayisi": 0, "tercih_notu": None}
 
     if tip in VERI["vucut_tipleri"]:
         rapor["vucut"] = {"ad": tip, **VERI["vucut_tipleri"][tip]}
@@ -94,12 +103,22 @@ def stil_raporu(tip=None, mevsim=None, premium=False):
         rapor["renk"] = {"ad": mevsim, **VERI["mevsimler"][mevsim]}
 
     if rapor["vucut"] and rapor["renk"]:
-        tum_kombinler = kombin_uret(tip, mevsim)
+        tum_kombinler = kombin_uret(tip, mevsim, kacinilan_renkler)
+        notlar = []
+        if etek_istemiyor:
+            once = len(tum_kombinler)
+            tum_kombinler = [k for k in tum_kombinler
+                             if not any(p["tur"] == "alt" and "etek" in p["metin"].lower() for p in k["parcalar"])]
+            notlar.append(f"tercihin üzerine {once - len(tum_kombinler)} etekli kombin çıkarıldı")
+        if kacinilan_renkler:
+            notlar.append("istemediğin renkler kullanılmadı: " + ", ".join(kacinilan_renkler))
+        if notlar:
+            rapor["tercih_notu"] = "Kişisel tercihlerin uygulandı: " + "; ".join(notlar) + "."
         if premium:
             rapor["kombinler"] = tum_kombinler
         else:
             rapor["kombinler"] = tum_kombinler[:UCRETSIZ_KOMBIN_SAYISI]
-            rapor["kilitli_kombin_sayisi"] = len(tum_kombinler) - UCRETSIZ_KOMBIN_SAYISI
+            rapor["kilitli_kombin_sayisi"] = max(len(tum_kombinler) - UCRETSIZ_KOMBIN_SAYISI, 0)
 
     return rapor
 

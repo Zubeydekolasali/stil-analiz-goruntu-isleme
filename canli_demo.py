@@ -82,8 +82,8 @@ F_LOGO = _font(SERIF, 25)
 F_ALT = _font(DUZ, 13)
 F_ETIKET = _font(KALIN, 11)
 F_ADIM = _font(KALIN, 15)
-F_ADIM_ACIK = _font(DUZ, 11)
-F_KART_ETIKET = _font(DUZ, 12)
+F_ADIM_ACIK = _font(DUZ, 12)
+F_KART_ETIKET = _font(DUZ, 13)
 F_KART_DEGER = _font(KALIN, 16)
 F_BUTON = _font(KALIN, 13)
 F_BUYUK = _font(SERIF, 96)
@@ -588,6 +588,17 @@ def kayitlari_ac():
         print(f"Kayıtlar: {KAYIT_KLASORU}")
 
 
+def ekran_olcegi(genislik, yukseklik):
+    """Pencere ekrana sığsın diye küçültme oranı (1 = küçültme yok)."""
+    try:
+        import ctypes
+        ekran_w = ctypes.windll.user32.GetSystemMetrics(0)
+        ekran_h = ctypes.windll.user32.GetSystemMetrics(1)
+    except (AttributeError, OSError):
+        return 1.0
+    return min(1.0, (ekran_w * 0.97) / genislik, (ekran_h * 0.88) / yukseklik)
+
+
 def main():
     kamera = cv2.VideoCapture(KAMERA_NO, cv2.CAP_DSHOW)
     if not kamera.isOpened():
@@ -599,12 +610,15 @@ def main():
     kamera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
     pencere = "Stil Analiz - Canli Goruntu Isleme"
-    cv2.namedWindow(pencere, cv2.WINDOW_NORMAL)
+    # Pencere ekrana sığmazsa Windows onu kaba biçimde küçültür ve ince harfler (l, i) kaybolur.
+    # Bu yüzden kareyi önceden ekran boyutuna INTER_AREA ile biz küçültüp ölçeklemesiz gösteriyoruz.
+    cv2.namedWindow(pencere, cv2.WINDOW_AUTOSIZE)
+    olcek = ekran_olcegi(GORUNTU_GENISLIGI + PANEL_GENISLIGI, int(GORUNTU_GENISLIGI * 9 / 16))
     arayuz = Arayuz()
 
     def fare(olay, x, y, bayrak, param):
-        if olay == cv2.EVENT_LBUTTONDOWN and x >= GORUNTU_GENISLIGI:
-            arayuz.tikla(x - GORUNTU_GENISLIGI, y)
+        if olay == cv2.EVENT_LBUTTONDOWN and x / olcek >= GORUNTU_GENISLIGI:
+            arayuz.tikla(x / olcek - GORUNTU_GENISLIGI, y / olcek)
 
     cv2.setMouseCallback(pencere, fare)
 
@@ -699,7 +713,10 @@ def main():
 
         gosterge = gosterge_durumlari(Canli.kalite, analiz_calisiyor, kisi_var)
         panel = panel_ciz(arayuz, gorsel.shape[0], sol, sag, palet, ipucu, gosterge, fps, analiz_calisiyor)
-        cv2.imshow(pencere, np.hstack([gorsel, panel]))
+        tam = np.hstack([gorsel, panel])
+        if olcek < 1:
+            tam = cv2.resize(tam, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA)
+        cv2.imshow(pencere, tam)
 
         # --- Klavye ve fare ---
         tus = cv2.waitKey(1) & 0xFF

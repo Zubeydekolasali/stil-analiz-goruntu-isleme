@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 import analiz_hatti as AH
-from oneri_motoru import gerekceli_kurallar, olcuden_vucut_tipi, stil_raporu
+from oneri_motoru import VERI, gerekceli_kurallar, olcuden_vucut_tipi, stil_raporu
 from preprocess import clahe_uygula, dusuk_kontrast_mi, gri_dunya_beyaz_dengesi
 from ysa_vucut import kural_siniflandir, ysa_tahmin
 
@@ -154,6 +154,29 @@ def ucretsiz_kullanici_2_kombin_gorur():
 def gerekce_uretilir():
     k = gerekceli_kurallar("Armut (Üçgen)", "Sonbahar", 0.88, 0.74, "Sıcak", 0.9)
     assert any("Kalçan omuzlarından %12 geniş" in s for s in k)
+
+
+# ---------------- Kullanıcı tercihleri ----------------
+@test
+def tercih_etek_istemeyene_etek_onerilmez():
+    r = stil_raporu("Armut (Üçgen)", "Yaz", premium=True, etek_istemiyor=True)
+    altlar = [p["metin"] for k in r["kombinler"] for p in k["parcalar"] if p["tur"] == "alt"]
+    assert altlar and not any("etek" in a.lower() for a in altlar)
+    assert r["tercih_notu"] and "etekli" in r["tercih_notu"]
+
+
+@test
+def tercih_kacinilan_renk_kullanilmaz():
+    palet = [r["ad"] for r in VERI["mevsimler"]["Kış"]["palet"]]
+    istenmeyen = palet[:2]
+    r = stil_raporu("Kum Saati", "Kış", premium=True, kacinilan_renkler=istenmeyen)
+    kullanilan = {p["renk_adi"] for k in r["kombinler"] for p in k["parcalar"]}
+    assert r["kombinler"] and not (kullanilan & set(istenmeyen))
+
+
+@test
+def tercih_yoksa_rapor_degismez():
+    assert stil_raporu("Kum Saati", "Kış", True) == stil_raporu("Kum Saati", "Kış", True, False, ())
 
 
 # ---------------- YSA ----------------
