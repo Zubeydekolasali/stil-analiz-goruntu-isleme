@@ -1,0 +1,183 @@
+# test_birim.py - Görüntü işleme fonksiyonlarının birim testleri
+"""
+Kamera, model veya sunucu gerektirmeyen testler. Hem doğru girişleri hem de hatalı
+girişleri ve sınır değerlerini dener. Çalıştırma: python test_birim.py
+"""
+import traceback
+
+import cv2
+import numpy as np
+
+import analiz_hatti as AH
+from oneri_motoru import gerekceli_kurallar, olcuden_vucut_tipi, stil_raporu
+from preprocess import clahe_uygula, dusuk_kontrast_mi, gri_dunya_beyaz_dengesi
+from ysa_vucut import kural_siniflandir, ysa_tahmin
+
+TESTLER = []
+
+
+def test(fonk):
+    TESTLER.append(fonk)
+    return fonk
+
+
+# ---------------- Ölçüden vücut tipi ----------------
+@test
+def olcu_kum_saati():
+    assert olcuden_vucut_tipi(90, 65, 92)["tip"] == "Kum Saati"
+
+
+@test
+def olcu_armut():
+    assert olcuden_vucut_tipi(85, 70, 100)["tip"] == "Armut (Üçgen)"
+
+
+@test
+def olcu_ters_ucgen():
+    assert olcuden_vucut_tipi(105, 80, 92)["tip"] == "Ters Üçgen"
+
+
+@test
+def olcu_elma():
+    assert olcuden_vucut_tipi(95, 92, 98)["tip"] == "Elma (Oval)"
+
+
+@test
+def olcu_dikdortgen():
+    assert olcuden_vucut_tipi(90, 78, 92)["tip"] == "Dikdörtgen"
+
+
+@test
+def olcu_sifir_reddedilir():
+    try:
+        olcuden_vucut_tipi(90, 0, 95)
+    except ValueError:
+        return
+    raise AssertionError("Sıfır ölçü kabul edildi")
+
+
+@test
+def olcu_negatif_reddedilir():
+    try:
+        olcuden_vucut_tipi(-90, 70, 95)
+    except ValueError:
+        return
+    raise AssertionError("Negatif ölçü kabul edildi")
+
+
+# ---------------- Oranlardan vücut tipi (sınır değerleri) ----------------
+@test
+def oran_sinir_omuz_kalca_tolerans():
+    # tolerans 0,08: %7 fark dengeli, %9 fark ters üçgen
+    assert AH.siniflandir(1.07, 0.70, 0.70 / 1.07) == "Kum Saati"
+    assert AH.siniflandir(1.09, 0.70, 0.70 / 1.09) == "Ters Üçgen"
+
+
+@test
+def oran_sinir_bel():
+    assert AH.siniflandir(1.0, 0.78, 0.78) == "Kum Saati"
+    assert AH.siniflandir(1.0, 0.79, 0.79) == "Dikdörtgen"
+
+
+@test
+def iki_siniflandirici_ayni():
+    # analiz_hatti ve ysa_vucut aynı kuralı kullanmalı
+    rng = np.random.default_rng(0)
+    for _ in range(500):
+        ok, bk = rng.uniform(0.75, 1.25), rng.uniform(0.6, 1.1)
+        assert AH.siniflandir(ok, bk, bk / ok) == kural_siniflandir(ok, bk, bk / ok)
+
+
+# ---------------- Ön işleme ----------------
+@test
+def gray_world_sapmayi_azaltir():
+    g = np.full((100, 100, 3), (90, 120, 170), np.uint8)   # sarı-turuncu ışık (BGR)
+    cikti = gri_dunya_beyaz_dengesi(g)
+    assert np.ptp(cikti.reshape(-1, 3).mean(0)) < np.ptp(g.reshape(-1, 3).mean(0))
+
+
+@test
+def clahe_kontrasti_artirir():
+    rng = np.random.default_rng(1)
+    karanlik = (rng.integers(20, 50, (120, 120, 3))).astype(np.uint8)
+    assert dusuk_kontrast_mi(karanlik)
+    assert clahe_uygula(karanlik)[:, :, 0].std() > karanlik[:, :, 0].std()
+
+
+@test
+def clahe_boyutu_korur():
+    g = np.zeros((77, 133, 3), np.uint8)
+    assert clahe_uygula(g).shape == g.shape
+
+
+# ---------------- Kalite kontrolü ----------------
+@test
+def kalite_karanligi_yakalar():
+    assert "Ortam karanlık" in AH.kalite_raporu(np.full((240, 320, 3), 20, np.uint8))["uyarilar"]
+
+
+@test
+def kalite_bulanikligi_yakalar():
+    rng = np.random.default_rng(2)
+    net = rng.integers(0, 255, (240, 320, 3)).astype(np.uint8)
+    bulanik = cv2.GaussianBlur(net, (0, 0), 8)
+    assert AH.kalite_raporu(net)["netlik"] > AH.kalite_raporu(bulanik)["netlik"]
+
+
+# ---------------- Yüz cilt maskesi ----------------
+@test
+def maske_gozleri_ve_dudagi_disarida_birakir():
+    aci = np.linspace(0, 2 * np.pi, 478, endpoint=False)
+    nk = np.stack([200 + 120 * np.cos(aci), 200 + 140 * np.sin(aci)], 1).astype(np.float32)
+    for grup, merkez in ((AH.SOL_GOZ, (160, 170)), (AH.SAG_GOZ, (240, 170)), (AH.DUDAK, (200, 270))):
+        nk[grup] = np.array(merkez) + 12 * np.stack([np.cos(aci[:len(grup)] * 20), np.sin(aci[:len(grup)] * 20)], 1)
+    maske = AH.yuz_cilt_maskesi((400, 400, 3), nk)
+    assert maske[170, 160] == 0 and maske[170, 240] == 0 and maske[270, 200] == 0   # göz ve dudak yok
+    assert maske[220, 200] == 255                                                    # yanak/burun var
+    assert maske[70, 200] == 0                                                       # saç çizgisi yok
+
+
+# ---------------- Öneriler ----------------
+@test
+def rapor_bilinmeyen_tipte_bos():
+    r = stil_raporu("Uzaylı", "Kış")
+    assert r["vucut"] is None and r["kombinler"] == []
+
+
+@test
+def ucretsiz_kullanici_2_kombin_gorur():
+    r = stil_raporu("Kum Saati", "Kış", premium=False)
+    assert len(r["kombinler"]) == 2 and r["kilitli_kombin_sayisi"] == 2
+
+
+@test
+def gerekce_uretilir():
+    k = gerekceli_kurallar("Armut (Üçgen)", "Sonbahar", 0.88, 0.74, "Sıcak", 0.9)
+    assert any("Kalçan omuzlarından %12 geniş" in s for s in k)
+
+
+# ---------------- YSA ----------------
+@test
+def ysa_net_ornekte_kuralla_ayni():
+    sonuc = ysa_tahmin(1.20, 0.75)   # omuzlar çok geniş
+    assert sonuc is not None, "ysa_agirliklar.npz yok: önce python ysa_vucut.py çalıştır"
+    assert sonuc["tip"] == "Ters Üçgen" and sonuc["olasilik"] > 0.9
+
+
+@test
+def ysa_olasiliklar_toplami_bir():
+    p = ysa_tahmin(1.0, 0.8)["olasiliklar"]
+    assert abs(sum(p.values()) - 1) < 0.01
+
+
+if __name__ == "__main__":
+    gecen = 0
+    for t in TESTLER:
+        try:
+            t()
+            gecen += 1
+            print(f"GEÇTİ  {t.__name__}")
+        except Exception:
+            print(f"KALDI  {t.__name__}")
+            traceback.print_exc()
+    print(f"\n{gecen}/{len(TESTLER)} test geçti")

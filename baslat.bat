@@ -26,5 +26,5 @@ call "%USERPROFILE%\anaconda3\Scripts\activate.bat" stilanaliz
 echo.
 echo Sunucu calisirken bu pencereyi KAPATMA.
 echo.
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 pause

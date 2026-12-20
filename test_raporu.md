@@ -6,7 +6,7 @@ Her fotoğraf 9 koşulda analiz edildi: temel, karanlık, parlak, sarı ışık,
 
 | Ölçüm | Etiket tutarlılığı | Ölçüm sapması |
 |---|---|---|
-| Vücut tipi | %96 | omuz/kalça σ = 0.019 |
+| Vücut tipi | %96 | omuz/kalça σ = 0.020 |
 | Alt ton – eski yöntem (maskesiz) | %81 | renk açısı σ = 6.6° |
 | Alt ton – yeni yöntem (maskeli + beyaz dengesi) | %88 | renk açısı σ = 2.4° |
 
@@ -16,8 +16,8 @@ Her fotoğraf 9 koşulda analiz edildi: temel, karanlık, parlak, sarı ışık,
 |---|---|---|---|
 | vucut_1.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %100 | 0.012 |
 | vucut_2.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %100 | 0.014 |
-| vucut_3.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %100 | 0.020 |
-| vucut_4.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %100 | 0.010 |
+| vucut_3.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %100 | 0.023 |
+| vucut_4.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %100 | 0.009 |
 | vucut_5.jpg | Vücut tipi (9/9 koşulda ölçüldü) | %78 | 0.040 |
 | vucut_5.jpg | Alt ton eski → yeni | %80 → %80 | 4.6° → 5.4° |
 | yuz_1.jpg | Alt ton eski → yeni | %78 → %56 | 3.2° → 1.2° |

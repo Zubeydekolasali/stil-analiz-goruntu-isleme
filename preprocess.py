@@ -32,6 +32,21 @@ def gurultu_azalt(goruntu):
     return cv2.GaussianBlur(goruntu, (3, 3), 0)
 
 
+def dusuk_kontrast_mi(goruntu, esik=40):
+    """Parlaklık kanalının standart sapması düşükse ya da görüntü karanlıksa True."""
+    gri = cv2.cvtColor(goruntu, cv2.COLOR_BGR2GRAY)
+    return float(gri.std()) < esik or float(gri.mean()) < 70
+
+
+def clahe_uygula(goruntu, clip_limit=2.0, izgara=(8, 8)):
+    """CLAHE (Hafta 10): görüntüyü 8x8 ızgaraya bölüp her parçada ayrı kontrast ayarı yapar.
+    Renkler bozulmasın diye yalnızca Lab uzayının L (parlaklık) kanalına uygulanır."""
+    lab = cv2.cvtColor(goruntu, cv2.COLOR_BGR2LAB)
+    L, a, b = cv2.split(lab)
+    L = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=izgara).apply(L)
+    return cv2.cvtColor(cv2.merge([L, a, b]), cv2.COLOR_LAB2BGR)
+
+
 def on_isle(goruntu):
     """Tüm ön işleme adımlarını sırayla uygular."""
     goruntu = boyutlandir(goruntu)

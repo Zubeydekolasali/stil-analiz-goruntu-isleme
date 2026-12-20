@@ -5,6 +5,8 @@ import numpy as np
 import mediapipe as mp
 
 from skin import cilt_analizi
+from preprocess import clahe_uygula, dusuk_kontrast_mi
+from ysa_vucut import ysa_tahmin
 
 MODEL_YOLU = str(Path(__file__).parent / "models" / "pose_landmarker_full.task")
 
@@ -38,9 +40,19 @@ def _hata(mesaj):
     return {"basarili": False, "hata": mesaj}
 
 
-def _siluet_maskesi(maske_float):
-    """Segmentasyon maskesini temizler ve en büyük silüeti bırakır."""
-    maske = (np.squeeze(maske_float) > 0.5).astype(np.uint8) * 255
+ESIK_YONTEMI = "otsu"   # "sabit" (0,5) ya da "otsu" (Hafta 10: eşik otomatik bulunur)
+
+
+def _siluet_maskesi(maske_float, yontem=None):
+    """Segmentasyon maskesini eşikler, temizler ve en büyük silüeti bırakır.
+    Olasılık maskesi 0-255 gri görüntüye çevrilir; Otsu yöntemi histogramdaki iki tepe
+    (kişi / arka plan) arasındaki en iyi eşiği kendisi seçer."""
+    yontem = yontem or ESIK_YONTEMI
+    gri = (np.clip(np.squeeze(maske_float), 0, 1) * 255).astype(np.uint8)
+    if yontem == "otsu":
+        _, maske = cv2.threshold(gri, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+    else:
+        _, maske = cv2.threshold(gri, 127, 255, cv2.THRESH_BINARY)
     cekirdek = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     maske = cv2.morphologyEx(maske, cv2.MORPH_OPEN, cekirdek)   # küçük gürültüleri sil
     maske = cv2.morphologyEx(maske, cv2.MORPH_CLOSE, cekirdek)  # küçük delikleri kapat
@@ -103,7 +115,10 @@ def vucut_analizi(goruntu, cizim):
     h, w = goruntu.shape[:2]
 
     # 1) MediaPipe ile vücut noktaları ve segmentasyon maskesi
-    rgb = cv2.cvtColor(goruntu, cv2.COLOR_BGR2RGB)
+    # Karanlık / düşük kontrastlı fotoğrafta poz bulmayı kolaylaştırmak için CLAHE (Hafta 10).
+    # Yalnızca nokta ve maske bulmada kullanılır; ölçümler aynı geometriden yapılır.
+    tespit_goruntusu = clahe_uygula(goruntu) if dusuk_kontrast_mi(goruntu) else goruntu
+    rgb = cv2.cvtColor(tespit_goruntusu, cv2.COLOR_BGR2RGB)
     mp_goruntu = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
     sonuc = _poz_bulucu.detect(mp_goruntu)
 
@@ -173,6 +188,9 @@ def vucut_analizi(goruntu, cizim):
         "kalca_px": int(kalca[0]),
         "omuz_kalca": round(float(omuz_kalca), 2),
         "bel_kalca": round(float(bel_kalca), 2),
+        # Hafta 11: aynı oranlarla eğitilmiş YSA'nın ikinci görüşü (model dosyası yoksa None)
+        "ysa": ysa_tahmin(float(omuz_kalca), float(bel_kalca), float(bel[0] / omuz[0])),
+        "clahe_kullanildi": tespit_goruntusu is not goruntu,
     }
 
 def bas_bolgesi(goruntu):

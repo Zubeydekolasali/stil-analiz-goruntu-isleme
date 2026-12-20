@@ -23,6 +23,9 @@ Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI, Streamlit, Jupyter
 | Kalite | Laplacian varyansı ile netlik kontrolü |
 | Renk denemesi | Eliptik alfa maskesi ile yüz kesiti, alfa karıştırma |
 | Uzak fotoğrafta ten | Poz noktalarıyla baş bölgesini bulma, kırpma ve INTER_CUBIC ile büyütme |
+| Eşikleme (Hafta 10) | Silüet için Otsu; defterde sabit, Triangle, adaptif ortalama ve adaptif Gauss karşılaştırması |
+| Kontrast (Hafta 10) | Karanlık / düşük kontrastlı fotoğrafta poz bulmadan önce Lab L kanalına CLAHE |
+| YSA (Hafta 11) | NumPy ile sıfırdan yapay sinir ağı: vücut tipi için ikinci görüş, doğruluk / F1 / karmaşıklık matrisi |
 
 ## 📂 Dosyalar
 | Dosya | Görevi |
@@ -37,6 +40,9 @@ Python 3.11 (Anaconda), OpenCV, MediaPipe, NumPy, FastAPI, Streamlit, Jupyter
 | `kombin_fotolar/` | Her kombin için gerçek insanların giydiği örnek fotoğraflar (Unsplash) |
 | `jupyter_ac.bat`, `canli_demo_ac.bat` | Komut yazmadan çift tıkla açma |
 | `NASIL_CALISTIRILIR.md` | Ayrıntılı çalıştırma rehberi |
+| `ysa_vucut.py`, `ysa_raporu.md` | Yapay sinir ağı ve değerlendirme raporu |
+| `test_birim.py`, `api_testleri.py` | Birim testleri (21) ve API testleri (20, hatalı girişler dahil) |
+| `tekrarlanabilirlik_testi.py`, `esik_karsilastirma.py` | 9 farklı ışık/açı koşulunda tutarlılık ve eşikleme karşılaştırması |
 
 ## ▶️ Çalıştırma
 `conda activate stilanaliz`

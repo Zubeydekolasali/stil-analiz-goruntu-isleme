@@ -26,8 +26,15 @@ app.mount("/kombin-foto", StaticFiles(directory=str(Path(__file__).parent / "kom
 GECERLI_MODLAR = ("hepsi", "vucut", "cilt")
 
 
+EN_BUYUK_DOSYA = 10 * 1024 * 1024   # 10 MB üstü fotoğraf kabul edilmez (güvenlik)
+
+
 async def _fotograf_oku(file: UploadFile):
     veri = await file.read()
+    if len(veri) == 0:
+        raise HTTPException(status_code=400, detail="Gönderilen dosya boş.")
+    if len(veri) > EN_BUYUK_DOSYA:
+        raise HTTPException(status_code=413, detail="Fotoğraf 10 MB'den büyük olamaz.")
     goruntu = cv2.imdecode(np.frombuffer(veri, np.uint8), cv2.IMREAD_COLOR)
     if goruntu is None:
         raise HTTPException(status_code=400, detail="Gönderilen dosya bir fotoğraf değil.")
