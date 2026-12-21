@@ -1213,7 +1213,7 @@ class Uygulama:
         c.text((W - 20 - c.textlength(t, font=F["mini"]), y + 8), t, font=F["mini"], fill=YUMUSAK)
         y += 46
         if self.kesfet_sekme == "rehber":
-            y = self._rehber_bolumu(c, y, cinsiyet)
+            y = self._rehber_bolumu(c, y, cinsiyet, pil)
             butonlar, self.butonlar = self.butonlar, dis
             return pil.crop((0, 0, W, y)), butonlar, y
         # Kişisel uyarlama bilgisi
@@ -1268,7 +1268,7 @@ class Uygulama:
         butonlar, self.butonlar = self.butonlar, dis
         return pil.crop((0, 0, W, y)), butonlar, y
 
-    def _rehber_bolumu(self, c, y, cinsiyet):
+    def _rehber_bolumu(self, c, y, cinsiyet, pil=None):
         """Rehber sekmesi: kişinin makyaj/takı önerileri (analiz varsa) ve cinsiyete göre modüller."""
         kisi = self.sonuclar[self.aktif] if self.sonuclar else None
         if kisi and kisi.get("makyaj_taki") and (cinsiyet in (None, kisi.get("cinsiyet"))
@@ -1288,7 +1288,7 @@ class Uygulama:
         y += 56
         rehber = kesfet.rehber_modulleri(cinsiyet)
         for m in rehber["moduller"]:
-            y = self._modul_karti(c, y, m) + 10
+            y = self._modul_karti(c, y, m, pil) + 10
         for s_ in sar(c, rehber["not"], F["mini"], W - 40):
             c.text((20, y), s_, font=F["mini"], fill=YUMUSAK)
             y += 15
@@ -1388,16 +1388,18 @@ class Uygulama:
                 foto_yerlestir(pil, cizim, (x1 + 16, yy + 18, x2 - 16, yy + 238), kapla=False, yaricap=12)
         return y + yuk
 
-    def _modul_karti(self, c, y, m):
+    def _modul_karti(self, c, y, m, pil=None):
         acik = m["kimlik"] in self.acik_modul
         ozet = sar(c, m["ozet"], F["kucuk"], W - 100)[:2]
         bolumler = []
+        FOTO = 84                                   # her bölümün yanında örnek fotoğraf (kare)
         if acik:
             for b in m["bolumler"]:
-                bolumler.append((b["baslik"], [sar(c, x, F["kucuk"], W - 100) for x in b["maddeler"]]))
+                bolumler.append((b["baslik"], [sar(c, x, F["kucuk"], W - 100 - FOTO - 10) for x in b["maddeler"]],
+                                 b.get("foto")))
         yuk = 52 + len(ozet) * 16
         if acik:
-            yuk += sum(26 + sum(len(x) * 16 + 4 for x in mad) for _, mad in bolumler) + 6
+            yuk += sum(max(26 + sum(len(x) * 16 + 4 for x in mad), FOTO + 10) for _, mad, _f in bolumler) + 6
         c.rounded_rectangle((16, y, W - 16, y + yuk), radius=18, fill=KREM)
         etiket = {"kadin": "KADIN", "erkek": "ERKEK", "hepsi": "HERKES"}[m["cinsiyet"]]
         c.text((32, y + 12), etiket, font=F["etiket"], fill=KARAMEL)
@@ -1409,7 +1411,8 @@ class Uygulama:
             yy += 16
         if acik:
             yy += 8
-            for bas, maddeler in bolumler:
+            for bas, maddeler, foto_yolu in bolumler:
+                bas_y = yy
                 c.text((32, yy), bas, font=F["etiket"], fill=KAHVE)
                 yy += 20
                 for x in maddeler:
@@ -1418,7 +1421,10 @@ class Uygulama:
                         c.text((46, yy), s_, font=F["kucuk"], fill=METIN)
                         yy += 16
                     yy += 4
-                yy += 6
+                foto = kombin_foto_oku({"foto": foto_yolu.replace("rehber-foto", "rehber_fotolar")}) if foto_yolu else None
+                if foto is not None and pil is not None:
+                    foto_yerlestir(pil, foto, (W - 32 - FOTO, bas_y, W - 32, bas_y + FOTO), kapla=True, yaricap=12)
+                yy = max(yy, bas_y + FOTO + 4) + 6
         self.butonlar.append(((16, y, W - 16, y + yuk), ("modul", m["kimlik"])))
         return y + yuk
 
@@ -2081,6 +2087,9 @@ def test_modu():
     uyg.kesfet_filtre = "kadin"
     onerileri_hazirla(uyg.sonuclar[0], "kadin", 165)
     kaydet("kesfet_5_rehber_kadin", uyg.ciz())
+    uyg.acik_modul.add("makyaj-ailesi")        # açık modülde her kuralın yanında örnek fotoğraf
+    uyg._onbellek, uyg.kaydir = None, 700
+    kaydet("kesfet_6_rehber_fotolu", uyg.ciz())
     m = uyg.sonuclar[0]["makyaj_taki"]
     rapor.append(f"Makyaj/takı (kadın, {m['mevsim']}): bölümler={[b['bolum'] for b in m['makyaj']]} metal={m['metal']} not={len(m['notlar'])}")
     uyg.kesfet_sekme = "trendler"

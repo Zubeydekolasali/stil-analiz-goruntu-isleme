@@ -12,7 +12,7 @@ MAKYAJ_TAKI = json.loads((Path(__file__).parent / "makyaj_taki.json").read_text(
 GORUNUMLER = json.loads((Path(__file__).parent / "gorunumler.json").read_text(encoding="utf-8"))
 MEVSIM_DOSYA_ADI = {"Kış": "kis", "Yaz": "yaz", "İlkbahar": "ilkbahar", "Sonbahar": "sonbahar"}
 ROLLER = ("acik", "koyu", "vurgu", "notr")
-UCRETSIZ_KOMBIN_SAYISI = 2
+UCRETSIZ_KOMBIN_SAYISI = 1   # ücretsiz: 1 örnek kombin; gerisi Pro
 
 
 def olcuden_vucut_tipi(gogus, bel, kalca, cinsiyet=None, boy=None):
@@ -230,7 +230,7 @@ def gorunumler(mevsim, cinsiyet=None, kontrast=None):
 
 def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kacinilan_renkler=(),
                 cinsiyet=None, boy=None, kontrast=None):
-    """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya ilk 2 kombin gösterilir.
+    """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya 1 örnek kombin gösterilir (gerisi Pro).
     Kullanıcı tercihleri: etek_istemiyor (etekli kombinler çıkarılır),
     kacinilan_renkler (bu renkler kombinlerde kullanılmaz)."""
     rapor = {"vucut": None, "renk": None, "kombinler": [], "kilitli_kombin_sayisi": 0, "tercih_notu": None}

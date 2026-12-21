@@ -1,4 +1,4 @@
-# Stil Analiz – Görüntü İşleme Modülü
+# Vibe (Stil Analiz) – Görüntü İşleme Modülü
 
 Fotoğraftan vücut tipini ve renk mevsimini bulan, sonuca göre kesim, renk ve kombin öneren Python + OpenCV projesi. Görüntü İşleme dersi için hazırlanmıştır.
 
@@ -40,6 +40,7 @@ stil-analiz-goruntu-isleme/
 ├── kesfet_fotolar/               Trend fotoğrafları: defile ve manken (Unsplash)
 ├── gorunum_fotolar/              Öneriler ekranındaki hazır görünüm fotoğrafları (Unsplash)
 ├── rehber_fotolar/               Keşfet rehber kartlarının kapak fotoğrafları (Unsplash)
+│   └── ornek/                    Rehberdeki her kural bölümünün örnek fotoğrafı (Unsplash)
 ├── testler/                      Birim, API, eşikleme ve tekrarlanabilirlik testleri
 └── raporlar/                     Test, eşikleme ve YSA sonuç raporları
 ```
@@ -97,13 +98,17 @@ pip install -r requirements.txt
 
 ## Test sonuçları
 
-- Birim testleri: 45/45, API testleri: 41/41
+- Birim testleri: 46/46, API testleri: 41/41
 - Tekrarlanabilirlik (9 farklı ışık ve açı): vücut tipi %96, alt ton %88
 - Ayrıntılar: `raporlar/test_raporu.md`, `raporlar/esik_karsilastirma.md`, `raporlar/ysa_raporu.md`
 
 ## Uyum puanı nasıl hesaplanır
 
 Görünümdeki her rengin kişinin paletindeki en yakın renge Lab uzayındaki uzaklığı (ΔE, CIE76) bulunur. Bu uzaklıkların ortalaması alınır: puan = 100 − 0,6 × ortalama ΔE (50 ile 99 arasında tutulur). Renkler palete ne kadar yakınsa puan o kadar yüksektir.
+
+## Ücretsiz ve Pro (sunucu tarafı)
+
+`POST /rapor` isteğinde `premium: false` ise 1 örnek kombin döner, geri kalanların sayısı `kilitli_kombin_sayisi` alanında bildirilir. Ofis/Gece senaryoları ve rehberlerin tamamı mobil uygulamada Pro ya da deneme hakkıyla açılır.
 
 ## Görünüm fotoğrafları
 

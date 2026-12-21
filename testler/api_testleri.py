@@ -67,7 +67,7 @@ TESTLER = [
     ("Eksik alan reddedilir", lambda: istek("/olcu", json_govde={"gogus": 90}), 422, None),
     ("Sayı yerine metin reddedilir", lambda: istek("/olcu", json_govde={"gogus": "doksan", "bel": 65, "kalca": 92}), 422, None),
     ("Rapor: bilinen tip ve mevsim", lambda: istek("/rapor", json_govde={"tip": "Kum Saati", "mevsim": "Kış"}), 200,
-     lambda c: len(c["kombinler"]) == 2 and c["kilitli_kombin_sayisi"] == 2),
+     lambda c: len(c["kombinler"]) == 1 and c["kilitli_kombin_sayisi"] == 3),
     ("Rapor: etek istemeyene etek önerilmez",
      lambda: istek("/rapor", json_govde={"tip": "Armut (Üçgen)", "mevsim": "Yaz", "premium": True, "etek_istemiyor": True}), 200,
      lambda c: c["kombinler"] and not any("etek" in p["metin"].lower() for k in c["kombinler"] for p in k["parcalar"] if p["tur"] == "alt")),

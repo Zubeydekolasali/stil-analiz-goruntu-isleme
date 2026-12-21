@@ -151,9 +151,9 @@ def rapor_bilinmeyen_tipte_bos():
 
 
 @test
-def ucretsiz_kullanici_2_kombin_gorur():
+def ucretsiz_kullanici_1_ornek_kombin_gorur():
     r = stil_raporu("Kum Saati", "Kış", premium=False)
-    assert len(r["kombinler"]) == 2 and r["kilitli_kombin_sayisi"] == 2
+    assert len(r["kombinler"]) == 1 and r["kilitli_kombin_sayisi"] == 3
 
 
 @test
@@ -364,6 +364,14 @@ def rehber_modullerinde_foto_ve_kategori():
     import kesfet
     for m in kesfet.rehber_modulleri()["moduller"]:
         assert m["kategori"] and m["kisa"] and (PROJE / m["foto"].replace("rehber-foto", "rehber_fotolar")).exists()
+
+
+@test
+def rehberin_her_kuralinda_ornek_foto_var():
+    import kesfet
+    for m in kesfet.rehber_modulleri()["moduller"]:
+        for b in m["bolumler"]:
+            assert (PROJE / b["foto"].replace("rehber-foto", "rehber_fotolar")).exists(), b["foto"]
 
 
 if __name__ == "__main__":
