@@ -23,11 +23,14 @@ stil-analiz-goruntu-isleme/
 ├── oneriler_erkek.json           Erkek vücut tipi adları, önerileri, kombinleri; boy grupları
 ├── kesfet.py                     Keşfet: trend fotoğrafı analizi, mevsimine uyarla, haber başlıkları
 ├── trendler.json                 Sezon sezon trend arşivi (yeni trend buraya eklenir)
-├── rehber_modulleri.json         Seçilebilir rehber modülleri (makyaj, sakal-yüz, çerçeve, yaka...)
+├── rehber_modulleri.json         Keşfet rehberleri: kategori, kısa özet ve kapak fotoğrafı
+├── gorunumler.json               Mevsim + cinsiyet + durum (Günlük / Ofis / Gece) görünümleri ve detay notları
+├── makyaj_taki.json              Mevsime ve kontrasta göre makyaj, takı ve erkek aksesuar önerileri
 ├── stil_laboratuvari.py          Masaüstü uygulaması (kamera, çoklu kişi, öneriler, PDF rapor)
 ├── canli_demo.py                 Kamerada görüntü işleme adımlarını canlı gösterir
 ├── goruntu_isleme_adimlari.ipynb Adım adım anlatım defteri (Hafta 3–11)
-├── baslat.bat                    Sunucuyu başlatır
+├── baslat.bat                    Sunucuyu başlatır (yanında baglanti_izle.bat'ı da açar)
+├── baglanti_izle.bat             Emülatör/telefon bağlantısını (adb reverse) sürekli tazeler
 ├── laboratuvar_ac.bat            Stil Laboratuvarı'nı açar
 ├── canli_demo_ac.bat             Canlı kamera gösterimini açar
 ├── jupyter_ac.bat                Anlatım defterini açar
@@ -35,6 +38,8 @@ stil-analiz-goruntu-isleme/
 ├── ornek_fotolar/                Deneme fotoğrafları (Unsplash)
 ├── kombin_fotolar/               Kombin önerilerindeki gerçek fotoğraflar, kadın ve erkek (Unsplash)
 ├── kesfet_fotolar/               Trend fotoğrafları: defile ve manken (Unsplash)
+├── gorunum_fotolar/              Öneriler ekranındaki hazır görünüm fotoğrafları (Unsplash)
+├── rehber_fotolar/               Keşfet rehber kartlarının kapak fotoğrafları (Unsplash)
 ├── testler/                      Birim, API, eşikleme ve tekrarlanabilirlik testleri
 └── raporlar/                     Test, eşikleme ve YSA sonuç raporları
 ```
@@ -82,18 +87,27 @@ pip install -r requirements.txt
 | `POST /analyze` | Fotoğraftan vücut ve/veya ten analizi |
 | `POST /renk-analizi` | Yakın yüz fotoğrafından renk mevsimi |
 | `POST /olcu` | Göğüs, bel, kalça; isteğe bağlı cinsiyet ve boydan vücut tipi ve boy önerileri |
-| `POST /rapor` | Tercihler, cinsiyet ve boyla stil raporu ve kombinler |
+| `POST /rapor` | Tercihler, cinsiyet, boy ve kontrastla stil raporu: kombinler, makyaj-takı, Günlük/Ofis/Gece görünümleri ve uyum puanı |
 | `GET /rehber` | Vücut tipleri ve renk mevsimleri rehberi |
 | `GET /kesfet` | Trend arşivi ve her trend fotoğrafının görüntü işleme analizi |
 | `GET /kesfet/uyarla/{trend}?mevsim=` | Trend renklerini kişinin paletine çevirir |
 | `GET /kesfet/haberler` | Moda sitelerinden güncel haber başlıkları (yalnızca başlık ve bağlantı) |
-| `GET /kesfet/rehber?cinsiyet=` | Rehber modülleri (seçilen cinsiyetinkiler önde) |
+| `GET /kesfet/rehber?cinsiyet=` | Rehber modülleri (seçilen cinsiyet + herkese uygun olanlar) |
+| `GET /gorunum-foto/...`, `/rehber-foto/...`, `/kombin-foto/...`, `/kesfet-foto/...` | Fotoğraf dosyaları |
 
 ## Test sonuçları
 
-- Birim testleri: 38/38, API testleri: 35/35
+- Birim testleri: 45/45, API testleri: 41/41
 - Tekrarlanabilirlik (9 farklı ışık ve açı): vücut tipi %96, alt ton %88
 - Ayrıntılar: `raporlar/test_raporu.md`, `raporlar/esik_karsilastirma.md`, `raporlar/ysa_raporu.md`
+
+## Uyum puanı nasıl hesaplanır
+
+Görünümdeki her rengin kişinin paletindeki en yakın renge Lab uzayındaki uzaklığı (ΔE, CIE76) bulunur. Bu uzaklıkların ortalaması alınır: puan = 100 − 0,6 × ortalama ΔE (50 ile 99 arasında tutulur). Renkler palete ne kadar yakınsa puan o kadar yüksektir.
+
+## Görünüm fotoğrafları
+
+Öneriler ekranında her kullanıcı için model üretilmez. Mevsim (4) × cinsiyet (2) × durum (Günlük / Ofis / Gece) için önceden seçilmiş gerçek fotoğraflar kullanılır; alt ton ve kontrast metinleri kişiye göre değişir.
 
 ## Yeni trend eklemek
 

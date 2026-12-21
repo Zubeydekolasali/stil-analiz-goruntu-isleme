@@ -296,10 +296,74 @@ def isik_sapmasi_sari_isigi_yakalar():
 
 
 @test
-def rehber_modulleri_cinsiyete_gore_siralanir():
+def rehber_modulleri_cinsiyete_gore_filtrelenir():
     import kesfet
-    m = kesfet.rehber_modulleri("erkek")["moduller"]
-    assert m[0]["cinsiyet"] in ("erkek", "hepsi") and any(x["cinsiyet"] == "kadin" for x in m)
+    e = kesfet.rehber_modulleri("erkek")["moduller"]
+    k = kesfet.rehber_modulleri("kadin")["moduller"]
+    assert e and all(x["cinsiyet"] in ("erkek", "hepsi") for x in e) and e[0]["cinsiyet"] == "erkek"
+    assert k and all(x["cinsiyet"] in ("kadin", "hepsi") for x in k) and k[0]["cinsiyet"] == "kadin"
+
+
+@test
+def kesfet_kadin_secilince_erkek_trendi_yok():
+    import kesfet
+    k = kesfet.trendler("kadin")["trendler"]
+    assert k and all(t["cinsiyet"] == "kadin" for t in k)
+
+
+# ---------------- Makyaj ve takı ----------------
+@test
+def makyaj_taki_kadin():
+    from oneri_motoru import makyaj_taki
+    m = makyaj_taki("Kış", "Yüksek", "Ters Üçgen", "kadin", 165)
+    bolumler = {x["bolum"] for x in m["makyaj"]}
+    assert {"Ruj", "Allık", "Far", "Göz kalemi"} <= bolumler and "gümüş" in m["metal"].lower()
+    assert any("Kontrastın yüksek" in n for n in m["notlar"]) and any("V çizen" in n for n in m["notlar"])
+    assert any(n.startswith("Takı ölçeği") for n in m["notlar"]) and m["taslar"]
+
+
+@test
+def makyaj_taki_erkekte_aksesuar():
+    from oneri_motoru import makyaj_taki
+    m = makyaj_taki("Sonbahar", None, None, "erkek")
+    assert m["makyaj"] is None and m["aksesuar"] and "altın" in m["metal"].lower()
+
+
+@test
+def raporda_makyaj_taki_var():
+    r = stil_raporu("Kum Saati", "İlkbahar", kontrast="Düşük")
+    assert r["makyaj_taki"]["makyaj"] and r["makyaj_taki"]["mevsim"] == "İlkbahar"
+
+
+
+# ---------------- Look-first sonuç: görünümler ve detay ----------------
+@test
+def gorunumler_her_mevsim_ve_cinsiyette_tam():
+    from oneri_motoru import gorunumler
+    for mevsim in ("İlkbahar", "Yaz", "Sonbahar", "Kış"):
+        for cinsiyet in ("kadin", "erkek", None):
+            g = gorunumler(mevsim, cinsiyet, "Orta")
+            assert [x["anahtar"] for x in g["sekmeler"]] == ["gunluk", "ofis", "gece"]
+            for x in g["sekmeler"]:
+                assert 50 <= x["uyum"] <= 99 and x["makyaj"] and x["kombin"] and x["aksesuar"]
+                assert (PROJE / x["foto"].replace("gorunum-foto", "gorunum_fotolar")).exists(), x["foto"]
+            assert len(g["detay"]["noktalar"]) == 4 and g["detay"]["uygun"] and g["detay"]["kacin"]
+            assert (PROJE / g["detay"]["foto"].replace("gorunum-foto", "gorunum_fotolar")).exists()
+
+
+@test
+def uyum_puani_palet_renginde_yuksek_ters_renkte_dusuk():
+    from oneri_motoru import uyum_puani
+    kis = [r["hex"] for r in VERI["mevsimler"]["Kış"]["palet"][:3]]
+    assert uyum_puani(kis, "Kış") >= 97
+    assert uyum_puani(["#F28C28", "#D4A94E", "#C9965E"], "Kış") < uyum_puani(kis, "Kış")
+
+
+@test
+def rehber_modullerinde_foto_ve_kategori():
+    import kesfet
+    for m in kesfet.rehber_modulleri()["moduller"]:
+        assert m["kategori"] and m["kisa"] and (PROJE / m["foto"].replace("rehber-foto", "rehber_fotolar")).exists()
 
 
 if __name__ == "__main__":

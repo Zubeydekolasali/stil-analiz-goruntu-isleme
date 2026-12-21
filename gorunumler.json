@@ -1,0 +1,80 @@
+{
+  "aciklama": "Sonuç ekranındaki 'Günün Kombin & Makyaj Uyumu' kartları. Her kullanıcı için yeni görsel üretilmez; mevsim + cinsiyet + durum (günlük / ofis / gece) matrisine göre seçilmiş hazır görseller kullanılır. Uyum puanı, görünümün renklerinin kişinin paletine CIELab uzayındaki uzaklığından (ΔE) hesaplanır.",
+  "sekmeler": [["gunluk", "Günlük"], ["ofis", "Ofis"], ["gece", "Gece"]],
+  "kadin": {
+    "Kış": {
+      "gunluk": {"makyaj": "Soğuk pembe ruj & gümüş ışıltılı far", "kombin": "Saf beyaz triko & beyaz pileli etek", "aksesuar": "Gümüş küpeler & gri bere", "gorunum": "Tek renk beyaz, net ve aydınlık", "renkler": ["#FFFFFF", "#F2D4E1", "#C0C4CC", "#3A3D45"]},
+      "ofis": {"makyaj": "Mürdüm ruj & kömür grisi göz kalemi", "kombin": "Siyah blazer & siyah kumaş pantolon", "aksesuar": "Platin kolye & siyah deri çanta", "gorunum": "Yüksek kontrast, keskin hatlar", "renkler": ["#111111", "#6E1F3A", "#C0C4CC", "#FFFFFF"]},
+      "gece": {"makyaj": "Klasik kırmızı ruj & siyah eyeliner", "kombin": "Siyah elbise", "aksesuar": "Gümüş küpeler & siyah stiletto", "gorunum": "Derin kontrast, dramatik", "renkler": ["#111111", "#B0182E", "#C0C4CC"]}
+    },
+    "Yaz": {
+      "gunluk": {"makyaj": "Gül pembesi ruj & pudra allık", "kombin": "Pudra pembe uzun elbise", "aksesuar": "İnce gümüş bilezik & güneş gözlüğü", "gorunum": "Yumuşak, uçuşan ve hafif", "renkler": ["#E8A3A8", "#C97A8A", "#C9CBD0"]},
+      "ofis": {"makyaj": "Gül kurusu ruj & taupe far", "kombin": "Gri ekose blazer & beyaz gömlek", "aksesuar": "Beyaz altın saat & gri çanta", "gorunum": "Düşük kontrast, sakin ve zarif", "renkler": ["#8E8E92", "#F5F5F5", "#8E8079", "#C98B92"]},
+      "gece": {"makyaj": "Ahududu ruj & lavanta far", "kombin": "Pembe çiçek desenli takım", "aksesuar": "İnci küpeler & gümüş clutch", "gorunum": "Romantik pastel", "renkler": ["#D9A0C2", "#B5485F", "#B9A6CC", "#F4F1EE"]}
+    },
+    "İlkbahar": {
+      "gunluk": {"makyaj": "Şeftali ruj & şampanya far", "kombin": "Mercan turuncu gömlek", "aksesuar": "Altın halka küpeler & güneş gözlüğü", "gorunum": "Sıcak, canlı ve enerjik", "renkler": ["#F2765E", "#F4A582", "#E9D3AE", "#D4A94E"]},
+      "ofis": {"makyaj": "Sıcak pembe ruj & altın ışıltı", "kombin": "Bej blazer takım & koyu bluz", "aksesuar": "Altın zincir kolye & taba çanta", "gorunum": "Açık ve sıcak nötrler", "renkler": ["#D9BFA0", "#E8737A", "#D4A94E", "#9C6B45"]},
+      "gece": {"makyaj": "Mercan ruj & bronz far", "kombin": "Mercan askılı elbise", "aksesuar": "Gül altın küpeler & ince sandalet", "gorunum": "Gün batımı sıcaklığı", "renkler": ["#E5786D", "#F2765E", "#D4A94E"]}
+    },
+    "Sonbahar": {
+      "gunluk": {"makyaj": "Karamel nude ruj & bakır far", "kombin": "Camel kaban & haki elbise", "aksesuar": "Altın küpeler & konyak bot", "gorunum": "Toprak tonlarında katmanlar", "renkler": ["#B98A5A", "#7A7A55", "#B06A3A", "#B97B5B"]},
+      "ofis": {"makyaj": "Terakota ruj & zeytin far", "kombin": "Kahverengi kaban & koyu pantolon", "aksesuar": "Bronz saat & deri çanta", "gorunum": "Sıcak ve güven veren", "renkler": ["#7A5235", "#3B2A20", "#B5573A", "#6F6B3A"]},
+      "gece": {"makyaj": "Tuğla ruj & koyu kahve göz kalemi", "kombin": "Zeytin yeşili elbise & camel palto", "aksesuar": "Antik altın kolye & kehribar küpe", "gorunum": "Derin, sıcak ve sofistike", "renkler": ["#556B4F", "#B98A5A", "#9C3F2E", "#D18A2C"]}
+    }
+  },
+  "erkek": {
+    "Kış": {
+      "gunluk": {"makyaj": "Nemlendirici & dudak bakımı", "kombin": "Gri palto, beyaz tişört & kot", "aksesuar": "Çelik saat & beyaz sneaker", "gorunum": "Net ve sade şehir stili", "renkler": ["#8A8D93", "#FFFFFF", "#3A4A6A"]},
+      "ofis": {"makyaj": "Düzenli kaş & mat bitişli nemlendirici", "kombin": "Siyah takım & beyaz gömlek", "aksesuar": "Gümüş kol düğmesi & siyah oxford", "gorunum": "Yüksek kontrast, keskin", "renkler": ["#111111", "#FFFFFF", "#C0C4CC"]},
+      "gece": {"makyaj": "Sakal hattı düzeltme", "kombin": "Dar kesim siyah takım", "aksesuar": "Siyah güneş gözlüğü & çelik saat", "gorunum": "Tek renk, dramatik", "renkler": ["#111111", "#2B2B2B", "#C0C4CC"]}
+    },
+    "Yaz": {
+      "gunluk": {"makyaj": "Güneş koruyucu & dudak balmı", "kombin": "Beyaz keten gömlek & mavi kot", "aksesuar": "Gri kordonlu saat & beyaz sneaker", "gorunum": "Ferah ve yumuşak", "renkler": ["#F5F5F5", "#6E8BB0", "#8E8E92"]},
+      "ofis": {"makyaj": "Mat bitişli nemlendirici", "kombin": "Mavi takım & beyaz gömlek", "aksesuar": "Gümüş saat & lacivert kemer", "gorunum": "Soğuk mavi, düzenli", "renkler": ["#2A4A8A", "#FFFFFF", "#8E8079"]},
+      "gece": {"makyaj": "Sakal ve kaş düzeni", "kombin": "Açık renk takım & ton ton üst", "aksesuar": "Gümüş yüzük & gri çerçeveli gözlük", "gorunum": "Açık tonlu zarafet", "renkler": ["#F2F0EC", "#C9CBD0", "#8E8E92"]}
+    },
+    "İlkbahar": {
+      "gunluk": {"makyaj": "Güneş koruyucu & dudak balmı", "kombin": "Desenli gömlek & açık renk pantolon", "aksesuar": "Taba deri kordonlu saat & sneaker", "gorunum": "Sıcak ve rahat", "renkler": ["#E9D3AE", "#F2765E", "#40C3B8"]},
+      "ofis": {"makyaj": "Nemlendirici & düzenli kaş", "kombin": "Taba süet ceket & koyu kot", "aksesuar": "Altın kasa saat & süet bot", "gorunum": "Sıcak nötrler", "renkler": ["#C9965E", "#3A4A6A", "#E9D3AE"]},
+      "gece": {"makyaj": "Sakal hattı düzeltme", "kombin": "Beyaz ceket & yeşil pantolon", "aksesuar": "İnce altın zincir & beyaz ayakkabı", "gorunum": "Canlı renk + nötr denge", "renkler": ["#F5F0E6", "#5E8C61", "#D4A94E"]}
+    },
+    "Sonbahar": {
+      "gunluk": {"makyaj": "Nemlendirici & dudak bakımı", "kombin": "Hardal ekose gömlek & kot", "aksesuar": "Kahverengi deri kemer & bot", "gorunum": "Toprak tonları", "renkler": ["#C7683C", "#3A4A6A", "#7A5235"]},
+      "ofis": {"makyaj": "Mat bitişli nemlendirici", "kombin": "Camel palto & yelekli takım", "aksesuar": "Bronz saat & konyak ayakkabı", "gorunum": "Klasik ve sıcak", "renkler": ["#C08A55", "#26324F", "#9C6B45"]},
+      "gece": {"makyaj": "Sakal ve kaş düzeni", "kombin": "Bordo gömlek & koyu pantolon", "aksesuar": "Antik altın saat & loafer", "gorunum": "Derin ve sıcak", "renkler": ["#6E2A2A", "#222222", "#B06A3A"]}
+    }
+  },
+  "detay": {
+    "Kış": {
+      "dudak": "Soğuk kırmızı / mürdüm (mat-saten bitiş)", "gozler": "Gümüş ışıltılı far & kömür grisi hatlar", "taki": "Gümüş halka küpeler (soğuk metal)", "ten": "Pembe-nötr alt tonlu mat bitiş & soğuk pembe allık",
+      "neden": "Kış mevsiminde alt ton soğuk, kontrast yüksektir. Sıcak ve altın tonlar teni solgun gösterir; soğuk kırmızı ve gümüş ışıltı doğal kontrastı canlandırır.",
+      "uygun": ["Gümüş", "Mürdüm", "Soğuk pembe"], "kacin": ["Altın", "Şeftali", "Sıcak kahve"],
+      "gunluk": "Hafif berry tint, gümüş ışıltı, saf beyaz triko.", "gece": "Belirgin mürdüm dudak, dumanlı göz, lacivert kaban."
+    },
+    "Yaz": {
+      "dudak": "Gül pembesi / ahududu (saten bitiş)", "gozler": "Lavanta ya da taupe far & gri-kahve kalem", "taki": "İnci ya da beyaz altın küpeler", "ten": "Pembe alt tonlu saten bitiş & gül allık",
+      "neden": "Yaz mevsiminde alt ton soğuk, kontrast düşük-orta düzeydedir. Griye çalan yumuşak tonlar yüzü dinlendirir; çok koyu ve sert renkler yüzün önüne geçer.",
+      "uygun": ["Gül pembesi", "Lavanta", "Gümüş"], "kacin": ["Turuncu", "Hardal", "Siyah eyeliner"],
+      "gunluk": "Pudra allık, gül pembesi dudak, açık gri üst.", "gece": "Ahududu dudak, lavanta far, inci küpe."
+    },
+    "İlkbahar": {
+      "dudak": "Mercan / şeftali (parlak-saten bitiş)", "gozler": "Şampanya & altın ışıltı, kahverengi kalem", "taki": "Altın ya da gül altın küpeler", "ten": "Sarı-altın alt tonlu ışıltılı bitiş & şeftali allık",
+      "neden": "İlkbahar mevsiminde alt ton sıcak, renkler açık ve berraktır. Mercan ve şeftali tenin sıcaklığını canlandırır; gri ve soğuk tonlar teni soluk gösterir.",
+      "uygun": ["Mercan", "Şeftali", "Altın"], "kacin": ["Gri", "Mürdüm", "Gümüş"],
+      "gunluk": "Şeftali dudak, şampanya far, mercan gömlek.", "gece": "Mercan dudak, bronz far, gül altın küpe."
+    },
+    "Sonbahar": {
+      "dudak": "Terakota / tuğla (mat bitiş)", "gozler": "Bakır & zeytin far, koyu kahve kalem", "taki": "Antik altın ya da bakır küpeler", "ten": "Sarı-altın alt tonlu saten bitiş & bronz allık",
+      "neden": "Sonbahar mevsiminde alt ton sıcak, renkler derin ve topraksıdır. Bakır ve terakota tenin sıcaklığını ortaya çıkarır; buz gibi pasteller ve neon tonlar teni yorgun gösterir.",
+      "uygun": ["Terakota", "Bakır", "Altın"], "kacin": ["Buz pembe", "Fuşya", "Gümüş"],
+      "gunluk": "Karamel nude dudak, bakır far, camel kaban.", "gece": "Tuğla dudak, koyu kahve kalem, zeytin elbise."
+    }
+  },
+  "erkek_detay": {
+    "baslik": "Bakım & Aksesuar Detayı",
+    "sakal": "Sakal hattını yüz şekline göre düzenle: yuvarlak yüzde çene ucu uzun, uzun yüzde yanaklar dolgun.",
+    "ten": "Nemlendirici ve güneş koruyucu; kaşlar düzenli, dudak balmı.",
+    "gozluk": {"Kış": "Siyah ya da koyu lacivert çerçeve", "Yaz": "Gri, şeffaf ya da metal çerçeve", "İlkbahar": "Bal rengi ya da açık kaplumbağa çerçeve", "Sonbahar": "Koyu kaplumbağa ya da zeytin çerçeve"}
+  }
+}

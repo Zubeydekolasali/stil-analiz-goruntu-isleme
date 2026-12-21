@@ -23,6 +23,9 @@ app.mount("/kombin-foto", StaticFiles(directory=str(Path(__file__).parent / "kom
 # Keşfet trend fotoğrafları (Unsplash lisanslı manken ve podyum fotoğrafları): /kesfet-foto/likit-saten.jpg
 # Kullanıcı fotoğrafları hiçbir zaman bu klasörlere yazılmaz; yalnızca bellekte işlenir.
 app.mount("/kesfet-foto", StaticFiles(directory=str(Path(__file__).parent / "kesfet_fotolar")), name="kesfet-foto")
+# Küratörlü görünüm (mevsim x durum) ve rehber kartı fotoğrafları
+app.mount("/gorunum-foto", StaticFiles(directory=str(Path(__file__).parent / "gorunum_fotolar")), name="gorunum-foto")
+app.mount("/rehber-foto", StaticFiles(directory=str(Path(__file__).parent / "rehber_fotolar")), name="rehber-foto")
 
 # Gizlilik: Fotoğraflar yalnızca bellekte işlenir, diske kaydedilmez ve
 # analiz bittikten sonra silinir.
@@ -130,6 +133,7 @@ class RaporIstegi(BaseModel):
     kacinilan_renkler: List[str] = []
     cinsiyet: Optional[str] = None      # "kadin", "erkek" ya da boş
     boy: Optional[float] = None         # santimetre
+    kontrast: Optional[str] = None      # renk analizindeki kontrast: Düşük / Orta / Yüksek
 
 
 class OlcuIstegi(BaseModel):
@@ -146,7 +150,8 @@ def rapor_uc(istek: RaporIstegi):
     if istek.cinsiyet not in (None, "kadin", "erkek"):
         raise HTTPException(status_code=400, detail="Cinsiyet 'kadin' ya da 'erkek' olmalı.")
     return stil_raporu(istek.tip, istek.mevsim, istek.premium,
-                       istek.etek_istemiyor, istek.kacinilan_renkler, istek.cinsiyet, istek.boy)
+                       istek.etek_istemiyor, istek.kacinilan_renkler, istek.cinsiyet, istek.boy,
+                       istek.kontrast)
 
 
 @app.post("/olcu")

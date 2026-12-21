@@ -1,0 +1,77 @@
+{
+  "aciklama": "Renk mevsimine göre makyaj ve takı önerileri; kontrast, vücut tipi ve boya göre kişiselleştirilir.",
+  "mevsimler": {
+    "İlkbahar": {
+      "makyaj": {
+        "Ruj": [{"ad": "Mercan", "hex": "#F2765E"}, {"ad": "Şeftali", "hex": "#F4A582"}, {"ad": "Sıcak pembe", "hex": "#E8737A"}],
+        "Allık": [{"ad": "Şeftali", "hex": "#F6B092"}, {"ad": "Açık mercan", "hex": "#F59A83"}],
+        "Far": [{"ad": "Şampanya", "hex": "#E9D3AE"}, {"ad": "Altın", "hex": "#D4A94E"}, {"ad": "Sıcak kahve", "hex": "#9C6B45"}],
+        "Göz kalemi": [{"ad": "Kahverengi", "hex": "#6B4A32"}]
+      },
+      "fondoten": "Sarı-altın alt tonlu, ışıltılı ve hafif kapatıcılıkta fondöten.",
+      "metal": "Altın ve gül altın",
+      "taslar": [{"ad": "Mercan", "hex": "#F27C5E"}, {"ad": "Turkuaz", "hex": "#40C3B8"}, {"ad": "Sitrin", "hex": "#E9B43C"}, {"ad": "Peridot", "hex": "#A8C256"}],
+      "inci": "Krem ve şampanya tonlu inci"
+    },
+    "Yaz": {
+      "makyaj": {
+        "Ruj": [{"ad": "Gül pembesi", "hex": "#C97A8A"}, {"ad": "Ahududu", "hex": "#B5485F"}, {"ad": "Mürdüm pembe", "hex": "#9E5A78"}],
+        "Allık": [{"ad": "Soğuk pembe", "hex": "#E3A1B0"}, {"ad": "Gül kurusu", "hex": "#C98B92"}],
+        "Far": [{"ad": "Lavanta", "hex": "#B9A6CC"}, {"ad": "Gri-kahve (taupe)", "hex": "#8E8079"}, {"ad": "Gümüş", "hex": "#C9CBD0"}],
+        "Göz kalemi": [{"ad": "Gri-kahve", "hex": "#5E5553"}]
+      },
+      "fondoten": "Pembe ya da nötr alt tonlu, mat ya da saten bitişli fondöten.",
+      "metal": "Gümüş, beyaz altın ve platin",
+      "taslar": [{"ad": "Ametist", "hex": "#9B7BB8"}, {"ad": "Akuamarin", "hex": "#8CC7D6"}, {"ad": "Ay taşı", "hex": "#DCE3EA"}, {"ad": "Gül kuvars", "hex": "#E8B9C1"}],
+      "inci": "Beyaz ve gri inci"
+    },
+    "Sonbahar": {
+      "makyaj": {
+        "Ruj": [{"ad": "Terakota", "hex": "#B5573A"}, {"ad": "Tuğla", "hex": "#9C3F2E"}, {"ad": "Karamel nude", "hex": "#B97B5B"}],
+        "Allık": [{"ad": "Bronz şeftali", "hex": "#D08A62"}, {"ad": "Terakota", "hex": "#B86A4E"}],
+        "Far": [{"ad": "Bakır", "hex": "#B06A3A"}, {"ad": "Zeytin", "hex": "#6F6B3A"}, {"ad": "Koyu kahve", "hex": "#5A3B28"}],
+        "Göz kalemi": [{"ad": "Koyu kahve", "hex": "#4A2F20"}]
+      },
+      "fondoten": "Sarı-altın alt tonlu, saten ya da mat bitişli fondöten.",
+      "metal": "Altın, bakır ve antik bronz",
+      "taslar": [{"ad": "Kehribar", "hex": "#D18A2C"}, {"ad": "Topaz", "hex": "#D8A048"}, {"ad": "Yeşim", "hex": "#5E8C61"}, {"ad": "Kaplan gözü", "hex": "#9A6A2F"}],
+      "inci": "Altın ve krem tonlu inci"
+    },
+    "Kış": {
+      "makyaj": {
+        "Ruj": [{"ad": "Klasik kırmızı", "hex": "#B0182E"}, {"ad": "Fuşya", "hex": "#C21E62"}, {"ad": "Mürdüm", "hex": "#6E1F3A"}],
+        "Allık": [{"ad": "Soğuk pembe", "hex": "#D9718D"}, {"ad": "Berry", "hex": "#A93D5C"}],
+        "Far": [{"ad": "Gümüş", "hex": "#C0C4CC"}, {"ad": "Kömür grisi", "hex": "#4A4D55"}, {"ad": "Lacivert", "hex": "#26324F"}],
+        "Göz kalemi": [{"ad": "Siyah", "hex": "#151515"}]
+      },
+      "fondoten": "Pembe ya da nötr alt tonlu, mat bitişli fondöten.",
+      "metal": "Gümüş, platin ve beyaz altın",
+      "taslar": [{"ad": "Safir", "hex": "#1F4AA8"}, {"ad": "Yakut", "hex": "#A3132E"}, {"ad": "Zümrüt", "hex": "#0E8A64"}, {"ad": "Oniks", "hex": "#1A1A1A"}],
+      "inci": "Saf beyaz ve siyah inci"
+    }
+  },
+  "kontrast": {
+    "Yüksek": "Kontrastın yüksek: ya dudağı ya gözü belirgin yap; doygun ruj ve net göz kalemi sana yakışır.",
+    "Orta": "Kontrastın orta: orta doygunlukta ruj ve yumuşak dağıtılmış far dengeli durur.",
+    "Düşük": "Kontrastın düşük: birbirine yakın, yumuşak tonlar seç; sert siyah göz kalemi yerine kahverengi kullan."
+  },
+  "vucut_takisi": {
+    "Kum Saati": "İnce bir kemer ve bele dikkat çeken orta boy kolye oranlarını vurgular.",
+    "Armut (Üçgen)": "Dikkati yukarı çek: belirgin küpe, gerdanlık ya da kısa kolye seç.",
+    "Ters Üçgen": "Uzun, V çizen kolyeler göğüs genişliğini böler; kısa ve kalın gerdanlıktan kaçın.",
+    "Dikdörtgen": "Katmanlı kolyeler ve belde kemer siluete hareket katar.",
+    "Elma (Oval)": "Uzun ve ince kolyeler dikey çizgi oluşturur; bel hizasında takı kullanma."
+  },
+  "boy_olcegi": {
+    "Kısa": "Küçük ve orta boy, ince takılar seç; çok iri parçalar seni bastırır.",
+    "Orta": "Orta boy takılar en dengeli seçimdir; tek bir iri parçayla vurgu yapabilirsin.",
+    "Uzun": "Büyük, kalın ve iri taşlı takılar oranına uygundur."
+  },
+  "erkek_aksesuar": {
+    "İlkbahar": ["Saat: altın ya da gül altın kasa, açık kahverengi deri kordon", "Kemer: taba ya da camel deri, altın tonlu toka", "Gözlük: bal rengi ya da açık kaplumbağa çerçeve", "Kravat ve mendil: mercan, turkuaz, sıcak yeşil"],
+    "Yaz": ["Saat: çelik ya da gümüş kasa, gri ya da lacivert kordon", "Kemer: gri-kahve deri, gümüş toka", "Gözlük: gri, şeffaf ya da metal çerçeve", "Kravat ve mendil: toz mavi, lavanta, gül kurusu"],
+    "Sonbahar": ["Saat: altın ya da bronz kasa, koyu kahve deri kordon", "Kemer: koyu kahve ya da konyak deri, bronz toka", "Gözlük: koyu kaplumbağa ya da zeytin çerçeve", "Kravat ve mendil: hardal, pas, zeytin yeşili"],
+    "Kış": ["Saat: çelik ya da siyah kasa, siyah kordon", "Kemer: siyah deri, gümüş toka", "Gözlük: siyah ya da koyu lacivert çerçeve", "Kravat ve mendil: bordo, kraliyet mavisi, zümrüt"]
+  },
+  "erkek_bakim": "Makyaj yerine: kaşları düzenli tut, dudak nemlendirici ve güneş koruyucu kullan. Sakal-yüz dengesi için Rehber'e bak."
+}

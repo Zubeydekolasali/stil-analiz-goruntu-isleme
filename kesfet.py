@@ -233,7 +233,8 @@ def _analizler():
 
 # ---------------------------------------------------------------- trend listesi ve uyarlama
 def _cinsiyete_uygun(t, cinsiyet):
-    return not cinsiyet or cinsiyet == "hepsi" or t["cinsiyet"] in ("hepsi", cinsiyet)
+    """Kadın seçilince yalnızca kadın, erkek seçilince yalnızca erkek trendleri gösterilir."""
+    return not cinsiyet or cinsiyet == "hepsi" or t["cinsiyet"] == cinsiyet
 
 
 def trendler(cinsiyet=None):
@@ -309,9 +310,10 @@ def haber_basliklari(en_fazla=12, sure=3600):
 
 # ---------------------------------------------------------------- rehber modülleri
 def rehber_modulleri(cinsiyet=None):
-    """Seçilebilir rehber modülleri. Cinsiyet katı bir duvar değildir: varsayılan olarak
-    seçilen cinsiyetin modülleri önce gelir, diğer modüller de listede kalır."""
+    """Rehber modülleri. Kadın seçilince kadın modülleri, erkek seçilince erkek modülleri ve
+    herkese uygun ortak modüller (gözlük, yaka, bakım...) gösterilir; karşı cinsinki gösterilmez."""
     moduller = REHBER_MODULLERI["moduller"]
     if cinsiyet in ("kadin", "erkek"):
-        moduller = sorted(moduller, key=lambda m: m["cinsiyet"] not in (cinsiyet, "hepsi"))
+        moduller = [m for m in moduller if m["cinsiyet"] == cinsiyet] + \
+                   [m for m in moduller if m["cinsiyet"] == "hepsi"]
     return {"moduller": moduller, "not": REHBER_MODULLERI["not"]}

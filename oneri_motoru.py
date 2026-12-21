@@ -8,6 +8,9 @@ VERI = json.loads((Path(__file__).parent / "oneriler.json").read_text(encoding="
 # Erkek kullanıcılar için ad, öneri ve kombin şablonları (anahtarlar VERI ile aynı)
 VERI_ERKEK = json.loads((Path(__file__).parent / "oneriler_erkek.json").read_text(encoding="utf-8"))
 CINSIYETLER = ("kadin", "erkek")
+MAKYAJ_TAKI = json.loads((Path(__file__).parent / "makyaj_taki.json").read_text(encoding="utf-8"))
+GORUNUMLER = json.loads((Path(__file__).parent / "gorunumler.json").read_text(encoding="utf-8"))
+MEVSIM_DOSYA_ADI = {"Kış": "kis", "Yaz": "yaz", "İlkbahar": "ilkbahar", "Sonbahar": "sonbahar"}
 ROLLER = ("acik", "koyu", "vurgu", "notr")
 UCRETSIZ_KOMBIN_SAYISI = 2
 
@@ -142,8 +145,91 @@ def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
     return kombinler
 
 
+def makyaj_taki(mevsim, kontrast=None, tip=None, cinsiyet=None, boy=None):
+    """Renk mevsimine göre makyaj ve takı önerileri; kontrast, vücut tipi ve boyla kişiselleştirilir.
+    Kadın ya da belirtilmemiş profilde makyaj + takı, erkekte aksesuar + bakım notu döner."""
+    m = MAKYAJ_TAKI["mevsimler"].get(mevsim)
+    if m is None:
+        return None
+    sonuc = {"mevsim": mevsim, "metal": m["metal"], "taslar": m["taslar"], "notlar": []}
+    if cinsiyet == "erkek":
+        sonuc["makyaj"] = None
+        sonuc["aksesuar"] = MAKYAJ_TAKI["erkek_aksesuar"][mevsim]
+        sonuc["notlar"].append(MAKYAJ_TAKI["erkek_bakim"])
+        return sonuc
+    sonuc["makyaj"] = [{"bolum": bolum, "renkler": renkler} for bolum, renkler in m["makyaj"].items()]
+    sonuc["fondoten"] = m["fondoten"]
+    sonuc["inci"] = m["inci"]
+    sonuc["aksesuar"] = None
+    if kontrast in MAKYAJ_TAKI["kontrast"]:
+        sonuc["notlar"].append(MAKYAJ_TAKI["kontrast"][kontrast])
+    if tip in MAKYAJ_TAKI["vucut_takisi"]:
+        sonuc["notlar"].append("Takı ve vücut tipi: " + MAKYAJ_TAKI["vucut_takisi"][tip])
+    if boy:
+        grup = boy_bilgisi(boy, cinsiyet)["boy_grubu"]
+        sonuc["notlar"].append("Takı ölçeği: " + MAKYAJ_TAKI["boy_olcegi"][grup])
+    return sonuc
+
+
+def _hex_lab(hx):
+    """#RRGGBB rengini CIELab'a çevirir (sRGB -> doğrusal RGB -> XYZ (D65) -> Lab)."""
+    rgb = [int(hx[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    rgb = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in rgb]
+    x = (0.4124 * rgb[0] + 0.3576 * rgb[1] + 0.1805 * rgb[2]) / 0.95047
+    y = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+    z = (0.0193 * rgb[0] + 0.1192 * rgb[1] + 0.9505 * rgb[2]) / 1.08883
+    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in (x, y, z)]
+    return (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))
+
+
+def uyum_puani(renkler, mevsim):
+    """Görünümün renklerinin kişinin paletine ne kadar yakın olduğu (%50-99).
+    Her renk için paletteki en yakın renge ΔE (CIE76) bulunur; ortalama uzaklık arttıkça puan düşer."""
+    palet = [_hex_lab(r["hex"]) for r in VERI["mevsimler"][mevsim]["palet"]]
+    uzakliklar = []
+    for hx in renkler:
+        lab = _hex_lab(hx)
+        uzakliklar.append(min(sum((a - b) ** 2 for a, b in zip(lab, p)) ** 0.5 for p in palet))
+    ortalama = sum(uzakliklar) / len(uzakliklar)
+    return int(max(50, min(99, round(100 - 0.6 * ortalama))))
+
+
+def gorunumler(mevsim, cinsiyet=None, kontrast=None):
+    """Sonuç ekranının 'look-first' kartları: Günlük / Ofis / Gece görünümleri (makyaj, kombin,
+    aksesuar, görsel, uyum puanı) ve 'Makyaj & Stil Detayı' ekranının içeriği."""
+    if mevsim not in GORUNUMLER["detay"]:
+        return None
+    kitle = "erkek" if cinsiyet == "erkek" else "kadin"
+    dosya = MEVSIM_DOSYA_ADI[mevsim]
+    sekmeler = []
+    for anahtar, ad in GORUNUMLER["sekmeler"]:
+        g = GORUNUMLER[kitle][mevsim][anahtar]
+        sekmeler.append({"anahtar": anahtar, "ad": ad, **{k: g[k] for k in ("makyaj", "kombin", "aksesuar", "gorunum")},
+                         "renkler": g["renkler"], "uyum": uyum_puani(g["renkler"], mevsim),
+                         "foto": f"gorunum-foto/{kitle}_{dosya}_{anahtar}.jpg"})
+    d = GORUNUMLER["detay"][mevsim]
+    m = VERI["mevsimler"][mevsim]
+    alt_ton = "Sıcak" if mevsim in ("İlkbahar", "Sonbahar") else "Soğuk"
+    if kitle == "erkek":
+        e = GORUNUMLER["erkek_detay"]
+        detay = {"baslik": e["baslik"], "foto": "gorunum-foto/detay_erkek.jpg",
+                 "noktalar": [{"ad": "Yüz & Sakal", "metin": e["sakal"]}, {"ad": "Gözlük", "metin": e["gozluk"][mevsim]},
+                              {"ad": "Saat & Metal", "metin": m["metal"]}, {"ad": "Ten", "metin": e["ten"]}]}
+    else:
+        detay = {"baslik": "Makyaj & Stil Detayı", "foto": f"gorunum-foto/detay_{dosya}.jpg",
+                 "noktalar": [{"ad": "Dudak", "metin": d["dudak"]}, {"ad": "Gözler", "metin": d["gozler"]},
+                              {"ad": "Takı", "metin": d["taki"]}, {"ad": "Ten", "metin": d["ten"]}]}
+    detay.update({"rozet": (f"Kontrast: {kontrast} · " if kontrast else "") + f"{alt_ton} Alt Ton", "neden": d["neden"],
+                  "uygun": d["uygun"], "kacin": d["kacin"],
+                  "secenekler": [{"ad": "Günlük / Doğal Işıltı", "metin": d["gunluk"], "foto": sekmeler[0]["foto"]},
+                                 {"ad": "Gece / Derin Kontrast", "metin": d["gece"], "foto": sekmeler[2]["foto"]}]})
+    return {"mevsim": mevsim, "baslik": f"STİL & RENK ANALİZİ · {mevsim.upper()} MEVSİMİ", "sekmeler": sekmeler,
+            "palet": m["palet"][:8], "metal": m["metal"], "kacin": [r["ad"] for r in m["kacin"][:3]],
+            "neden": d["neden"], "detay": detay}
+
+
 def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kacinilan_renkler=(),
-                cinsiyet=None, boy=None):
+                cinsiyet=None, boy=None, kontrast=None):
     """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya ilk 2 kombin gösterilir.
     Kullanıcı tercihleri: etek_istemiyor (etekli kombinler çıkarılır),
     kacinilan_renkler (bu renkler kombinlerde kullanılmaz)."""
@@ -158,6 +244,8 @@ def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kaci
 
     if mevsim in VERI["mevsimler"]:
         rapor["renk"] = {"ad": mevsim, **VERI["mevsimler"][mevsim]}
+        rapor["makyaj_taki"] = makyaj_taki(mevsim, kontrast, tip, cinsiyet, boy)
+        rapor["gorunum"] = gorunumler(mevsim, cinsiyet, kontrast)
 
     if rapor["vucut"] and rapor["renk"]:
         tum_kombinler = kombin_uret(tip, mevsim, kacinilan_renkler, cinsiyet)
@@ -176,6 +264,7 @@ def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kaci
         else:
             rapor["kombinler"] = tum_kombinler[:UCRETSIZ_KOMBIN_SAYISI]
             rapor["kilitli_kombin_sayisi"] = max(len(tum_kombinler) - UCRETSIZ_KOMBIN_SAYISI, 0)
+        rapor["toplam_kombin"] = len(tum_kombinler)
 
     return rapor
 

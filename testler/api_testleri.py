@@ -97,8 +97,20 @@ TESTLER = [
     ("Keşfet: geçersiz mevsim 400", lambda: istek("/kesfet/uyarla/likit-saten?mevsim=Bahar"), 400, None),
     ("Keşfet: trend fotoğrafı", lambda: _durum("/kesfet-foto/likit-saten.jpg"), 200, None),
     ("Keşfet: haber başlıkları cevap verir", lambda: istek("/kesfet/haberler"), 200, lambda c: "haberler" in c),
-    ("Keşfet: rehber modülleri", lambda: istek("/kesfet/rehber?cinsiyet=kadin"), 200,
-     lambda c: len(c["moduller"]) >= 8 and c["moduller"][0]["cinsiyet"] in ("kadin", "hepsi")),
+    ("Keşfet: kadın rehberinde erkek modülü yok", lambda: istek("/kesfet/rehber?cinsiyet=kadin"), 200,
+     lambda c: c["moduller"] and all(m["cinsiyet"] in ("kadin", "hepsi") for m in c["moduller"])),
+    ("Keşfet: kadın filtresinde yalnız kadın trendi", lambda: istek("/kesfet?cinsiyet=kadin"), 200,
+     lambda c: c["trendler"] and all(t["cinsiyet"] == "kadin" for t in c["trendler"])),
+    ("Rapor: makyaj ve takı önerileri", lambda: istek("/rapor", json_govde={"tip": "Kum Saati", "mevsim": "Yaz", "kontrast": "Orta"}), 200,
+     lambda c: c["makyaj_taki"]["makyaj"] and c["makyaj_taki"]["taslar"] and c["makyaj_taki"]["notlar"]),
+    ("Rapor: look-first görünümler (Günlük/Ofis/Gece)",
+     lambda: istek("/rapor", json_govde={"tip": "Kum Saati", "mevsim": "Kış", "kontrast": "Yüksek"}), 200,
+     lambda c: [s["ad"] for s in c["gorunum"]["sekmeler"]] == ["Günlük", "Ofis", "Gece"] and c["toplam_kombin"] == 4
+     and c["gorunum"]["detay"]["rozet"].startswith("Kontrast: Yüksek")),
+    ("Görünüm fotoğrafı", lambda: _durum("/gorunum-foto/kadin_kis_gunluk.jpg"), 200, None),
+    ("Rehber kartı fotoğrafı", lambda: _durum("/rehber-foto/cerceve-oranlari.jpg"), 200, None),
+    ("Rapor: erkekte makyaj yerine aksesuar", lambda: istek("/rapor", json_govde={"tip": "Dikdörtgen", "mevsim": "Yaz", "cinsiyet": "erkek"}), 200,
+     lambda c: c["makyaj_taki"]["makyaj"] is None and c["makyaj_taki"]["aksesuar"]),
 ]
 
 
