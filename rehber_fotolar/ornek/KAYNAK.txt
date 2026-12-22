@@ -20,3 +20,15 @@ kapsul-gardirop_1.jpg  https://images.unsplash.com/photo-1490481651871-ab68de25d
 kapsul-gardirop_2.jpg  https://images.unsplash.com/photo-1643015862949-5c8d15a4242e
 isik-cekim_1.jpg  https://images.unsplash.com/photo-1513673054901-2b5f51551112
 isik-cekim_2.jpg  https://images.unsplash.com/photo-1583431978096-e09dc7b7fcf4
+
+Öneri kartlarının örnek fotoğrafları:
+oneri_ruj.jpg  https://images.unsplash.com/photo-1487412947147-5cebf100ffc2
+oneri_allik.jpg  https://images.unsplash.com/photo-1759693164491-01acd5831b09
+oneri_far.jpg  https://images.unsplash.com/photo-1551392505-f4056032826e
+oneri_alt_ton.jpg  https://images.unsplash.com/photo-1605552987364-7fe8c2b19b8b
+oneri_taki_altin.jpg  https://images.unsplash.com/photo-1617038220319-276d3cfab638
+oneri_taki_gumus.jpg  https://images.unsplash.com/photo-1620968867360-5cda83d2bffd
+oneri_aksesuar.jpg  https://images.unsplash.com/photo-1596574556890-40f0563f2bbe
+oneri_goz_kalemi.jpg  makyaj-ailesi_2.jpg ile aynı
+oneri_kontrast.jpg  gorunum_fotolar/detay_kis.jpg ile aynı
+oneri_bakim.jpg  sakal-yuz-dengesi_1.jpg ile aynı

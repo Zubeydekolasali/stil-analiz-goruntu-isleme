@@ -30,7 +30,7 @@ stil-analiz-goruntu-isleme/
 ├── canli_demo.py                 Kamerada görüntü işleme adımlarını canlı gösterir
 ├── goruntu_isleme_adimlari.ipynb Adım adım anlatım defteri (Hafta 3–11)
 ├── baslat.bat                    Sunucuyu başlatır (yanında baglanti_izle.bat'ı da açar)
-├── baglanti_izle.bat             Emülatör/telefon bağlantısını (adb reverse) sürekli tazeler
+├── baglanti_izle.bat             Takılı her cihazı (emülatör, tablet, telefon) adb reverse ile sunucuya bağlar
 ├── laboratuvar_ac.bat            Stil Laboratuvarı'nı açar
 ├── canli_demo_ac.bat             Canlı kamera gösterimini açar
 ├── jupyter_ac.bat                Anlatım defterini açar
@@ -40,7 +40,7 @@ stil-analiz-goruntu-isleme/
 ├── kesfet_fotolar/               Trend fotoğrafları: defile ve manken (Unsplash)
 ├── gorunum_fotolar/              Öneriler ekranındaki hazır görünüm fotoğrafları (Unsplash)
 ├── rehber_fotolar/               Keşfet rehber kartlarının kapak fotoğrafları (Unsplash)
-│   └── ornek/                    Rehberdeki her kural bölümünün örnek fotoğrafı (Unsplash)
+│   └── ornek/                    Rehber kurallarının ve öneri kartlarının (oneri_*) örnek fotoğrafları (Unsplash)
 ├── testler/                      Birim, API, eşikleme ve tekrarlanabilirlik testleri
 └── raporlar/                     Test, eşikleme ve YSA sonuç raporları
 ```
@@ -98,7 +98,7 @@ pip install -r requirements.txt
 
 ## Test sonuçları
 
-- Birim testleri: 46/46, API testleri: 41/41
+- Birim testleri: 47/47, API testleri: 41/41
 - Tekrarlanabilirlik (9 farklı ışık ve açı): vücut tipi %96, alt ton %88
 - Ayrıntılar: `raporlar/test_raporu.md`, `raporlar/esik_karsilastirma.md`, `raporlar/ysa_raporu.md`
 

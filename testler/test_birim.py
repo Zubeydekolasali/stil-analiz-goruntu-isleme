@@ -367,6 +367,21 @@ def rehber_modullerinde_foto_ve_kategori():
 
 
 @test
+def her_oneride_ornek_foto_var():
+    from oneri_motoru import makyaj_taki, stil_raporu
+    yollar = []
+    for mevsim in ("Kış", "Yaz", "İlkbahar", "Sonbahar"):
+        k = makyaj_taki(mevsim, "Yüksek", "Kum Saati", "kadin", 165)
+        yollar += [b["foto"] for b in k["makyaj"]] + [k["taki_foto"], k["alt_ton"]["foto"], k["kontrast_notu"]["foto"]]
+        e = makyaj_taki(mevsim, None, None, "erkek")
+        yollar += [e["aksesuar_foto"], e["bakim_foto"], e["taki_foto"]]
+    yollar.append(stil_raporu("Kum Saati", "Kış")["vucut"]["foto"].replace("kombin-foto", "kombin_fotolar"))
+    for y in yollar:
+        assert (PROJE / y.replace("rehber-foto", "rehber_fotolar")).exists(), y
+    assert makyaj_taki("Kış")["alt_ton"]["ad"] == "Soğuk" and makyaj_taki("Sonbahar")["alt_ton"]["ad"] == "Sıcak"
+
+
+@test
 def rehberin_her_kuralinda_ornek_foto_var():
     import kesfet
     for m in kesfet.rehber_modulleri()["moduller"]:

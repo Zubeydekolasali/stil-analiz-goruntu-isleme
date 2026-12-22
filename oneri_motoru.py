@@ -145,19 +145,43 @@ def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
     return kombinler
 
 
+# Her önerinin yanında gösterilen örnek fotoğraflar (rehber_fotolar/ornek, Unsplash)
+ORNEK_FOTO = {b: f"rehber-foto/ornek/oneri_{d}.jpg" for b, d in (
+    ("Ruj", "ruj"), ("Allık", "allik"), ("Far", "far"), ("Göz kalemi", "goz_kalemi"),
+    ("altin", "taki_altin"), ("gumus", "taki_gumus"), ("Alt ton", "alt_ton"), ("Kontrast", "kontrast"),
+    ("Aksesuar", "aksesuar"), ("Bakım", "bakim"))}
+ALT_TON_NOTU = {
+    "Soğuk": "Soğuk alt ton: gül, pembe, mürdüm ve mavi alt tonlu renkler; turuncu ve sarı alt tonlardan kaçın.",
+    "Sıcak": "Sıcak alt ton: şeftali, mercan, terakota ve sarı alt tonlu renkler; buz pembe ve gri tonlardan kaçın.",
+}
+
+
+def _alt_ton(mevsim):
+    return "Soğuk" if mevsim in ("Kış", "Yaz") else "Sıcak"
+
+
 def makyaj_taki(mevsim, kontrast=None, tip=None, cinsiyet=None, boy=None):
     """Renk mevsimine göre makyaj ve takı önerileri; kontrast, vücut tipi ve boyla kişiselleştirilir.
     Kadın ya da belirtilmemiş profilde makyaj + takı, erkekte aksesuar + bakım notu döner."""
     m = MAKYAJ_TAKI["mevsimler"].get(mevsim)
     if m is None:
         return None
-    sonuc = {"mevsim": mevsim, "metal": m["metal"], "taslar": m["taslar"], "notlar": []}
+    sonuc = {"mevsim": mevsim, "metal": m["metal"], "taslar": m["taslar"], "notlar": [],
+             "taki_foto": ORNEK_FOTO["altin" if m["metal"].lower().startswith(("altın", "altin")) else "gumus"],
+             "alt_ton": {"ad": _alt_ton(mevsim), "metin": ALT_TON_NOTU[_alt_ton(mevsim)], "foto": ORNEK_FOTO["Alt ton"]},
+             "kontrast_notu": {"ad": kontrast or "Bilinmiyor",
+                               "metin": MAKYAJ_TAKI["kontrast"].get(kontrast,
+                                        "Kontrastını öğrenmek için yakın yüz fotoğrafıyla renk analizi yap."),
+                               "foto": ORNEK_FOTO["Kontrast"]}}
     if cinsiyet == "erkek":
+        sonuc["aksesuar_foto"] = ORNEK_FOTO["Aksesuar"]
+        sonuc["bakim_foto"] = ORNEK_FOTO["Bakım"]
         sonuc["makyaj"] = None
         sonuc["aksesuar"] = MAKYAJ_TAKI["erkek_aksesuar"][mevsim]
         sonuc["notlar"].append(MAKYAJ_TAKI["erkek_bakim"])
         return sonuc
-    sonuc["makyaj"] = [{"bolum": bolum, "renkler": renkler} for bolum, renkler in m["makyaj"].items()]
+    sonuc["makyaj"] = [{"bolum": bolum, "renkler": renkler, "foto": ORNEK_FOTO.get(bolum)}
+                       for bolum, renkler in m["makyaj"].items()]
     sonuc["fondoten"] = m["fondoten"]
     sonuc["inci"] = m["inci"]
     sonuc["aksesuar"] = None
@@ -239,6 +263,8 @@ def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kaci
         kaynak = VERI_ERKEK if cinsiyet == "erkek" else VERI
         rapor["vucut"] = {**kaynak["vucut_tipleri"][tip], "ad": tip, "gorunen_ad": gorunen_ad(tip, cinsiyet)}
         rapor["vucut"].pop("kombinler", None)
+        ornek = kombin_uret(tip, mevsim if mevsim in VERI["mevsimler"] else "Kış", (), cinsiyet)
+        rapor["vucut"]["foto"] = next((k.get("foto") for k in ornek if k.get("foto")), None)
     if boy:
         rapor["boy"] = boy_bilgisi(boy, cinsiyet)
 
