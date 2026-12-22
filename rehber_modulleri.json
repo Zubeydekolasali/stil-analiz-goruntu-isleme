@@ -88,7 +88,7 @@
       ],
       "kategori": "Stil",
       "kisa": "Vücuduna uygun pantolon kalıbı ve paça boyu.",
-      "foto": "rehber-foto/kalip-paca-kontrast.jpg"
+      "foto": "rehber-foto/madde/kalip-paca-kontrast_3_1.jpg"
     },
     {
       "kimlik": "sakal-yuz-dengesi",
@@ -644,6 +644,212 @@
       "kategori": "Bakım",
       "kisa": "Doğru renk ölçümü için ışık ve çekim.",
       "foto": "rehber-foto/isik-cekim.jpg"
+    },
+    {
+      "kimlik": "temel-parcalar",
+      "baslik": "Dolabın temel parçaları",
+      "cinsiyet": "hepsi",
+      "ozet": "Az parçayla çok kombin: her dolapta olması gereken temel parçalar.",
+      "bolumler": [
+        {
+          "baslik": "Üst",
+          "maddeler": [
+            "Beyaz gömlek: ofiste blazerla, hafta sonu jeanle; en çok kombin yapılan parça.",
+            "Düz tişört: beyaz, siyah ve gri birer tişört katmanlamanın temelidir.",
+            "İnce triko: paletindeki nötr bir renkte ince triko; gömleğin üstüne de giyilir."
+          ],
+          "foto": "rehber-foto/madde/temel-parcalar_1_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Beyaz gömlek",
+              "aciklama": "Ofiste blazerla, hafta sonu jeanle; en çok kombin yapılan parça.",
+              "foto": "rehber-foto/madde/temel-parcalar_1_1.jpg"
+            },
+            {
+              "baslik": "Düz tişört",
+              "aciklama": "Beyaz, siyah ve gri birer tişört katmanlamanın temelidir.",
+              "foto": "rehber-foto/madde/temel-parcalar_1_2.jpg"
+            },
+            {
+              "baslik": "İnce triko",
+              "aciklama": "Paletindeki nötr bir renkte ince triko; gömleğin üstüne de giyilir.",
+              "foto": "rehber-foto/madde/temel-parcalar_1_3.jpg"
+            }
+          ]
+        },
+        {
+          "baslik": "Alt",
+          "maddeler": [
+            "Koyu jean: koyu yıkama, düz ya da slim kalıp; hem günlük hem şık durur.",
+            "Kumaş pantolon: siyah ya da lacivert düz kumaş pantolon iş görünümünü tamamlar."
+          ],
+          "foto": "rehber-foto/madde/temel-parcalar_2_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Koyu jean",
+              "aciklama": "Koyu yıkama, düz ya da slim kalıp; hem günlük hem şık durur.",
+              "foto": "rehber-foto/madde/temel-parcalar_2_1.jpg"
+            },
+            {
+              "baslik": "Kumaş pantolon",
+              "aciklama": "Siyah ya da lacivert düz kumaş pantolon iş görünümünü tamamlar.",
+              "foto": "rehber-foto/madde/temel-parcalar_2_2.jpg"
+            }
+          ]
+        },
+        {
+          "baslik": "Dış giyim",
+          "maddeler": [
+            "Trençkot: bej ya da haki trençkot bahar ve sonbaharın her gününe uyar.",
+            "Blazer: i̇yi oturan tek bir blazer jeanle de kumaş pantolonla da şıklaştırır."
+          ],
+          "foto": "rehber-foto/madde/temel-parcalar_3_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Trençkot",
+              "aciklama": "Bej ya da haki trençkot bahar ve sonbaharın her gününe uyar.",
+              "foto": "rehber-foto/madde/temel-parcalar_3_1.jpg"
+            },
+            {
+              "baslik": "Blazer",
+              "aciklama": "İyi oturan tek bir blazer jeanle de kumaş pantolonla da şıklaştırır.",
+              "foto": "rehber-foto/madde/temel-parcalar_3_2.jpg"
+            }
+          ]
+        }
+      ],
+      "kategori": "Gardırop",
+      "kisa": "Her dolapta olması gereken 7 temel parça.",
+      "foto": "rehber-foto/temel-parcalar.jpg"
+    },
+    {
+      "kimlik": "katmanlama",
+      "baslik": "Katman katman giyinme",
+      "cinsiyet": "hepsi",
+      "ozet": "Soğuk havada şık kalmanın yolu: parçaları doğru sırayla üst üste giymek.",
+      "bolumler": [
+        {
+          "baslik": "Kurallar",
+          "maddeler": [
+            "İnceden kalına: en ince parça içte, en kalını dışta; hareket rahat kalır.",
+            "Boy farkı: alttaki parça üsttekinden biraz uzun görünürse katman bilinçli durur.",
+            "Doku karışımı: triko ile deri, keten ile denim gibi farklı dokular görünüme derinlik katar.",
+            "Ton ton katman: aynı rengin açık ve koyu tonları boyu uzun, görünümü düzenli gösterir."
+          ],
+          "foto": "rehber-foto/madde/katmanlama_1_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "İnceden kalına",
+              "aciklama": "En ince parça içte, en kalını dışta; hareket rahat kalır.",
+              "foto": "rehber-foto/madde/katmanlama_1_1.jpg"
+            },
+            {
+              "baslik": "Boy farkı",
+              "aciklama": "Alttaki parça üsttekinden biraz uzun görünürse katman bilinçli durur.",
+              "foto": "rehber-foto/madde/katmanlama_1_2.jpg"
+            },
+            {
+              "baslik": "Doku karışımı",
+              "aciklama": "Triko ile deri, keten ile denim gibi farklı dokular görünüme derinlik katar.",
+              "foto": "rehber-foto/madde/katmanlama_1_3.jpg"
+            },
+            {
+              "baslik": "Ton ton katman",
+              "aciklama": "Aynı rengin açık ve koyu tonları boyu uzun, görünümü düzenli gösterir.",
+              "foto": "rehber-foto/madde/katmanlama_1_4.jpg"
+            }
+          ]
+        }
+      ],
+      "kategori": "Gardırop",
+      "kisa": "İnceden kalına, doku ve renk dengesiyle katmanlama.",
+      "foto": "rehber-foto/katmanlama.jpg"
+    },
+    {
+      "kimlik": "ofis-gardirobu",
+      "baslik": "Kadın ofis gardırobu",
+      "cinsiyet": "kadin",
+      "ozet": "Toplantıdan akşam yemeğine: ofiste dönüşümlü giyilen az ama doğru parçalar.",
+      "bolumler": [
+        {
+          "baslik": "Parçalar",
+          "maddeler": [
+            "Tek renk takım: pantolon ve ceketten oluşan takım en hızlı şık görünümdür; parçaları ayrı da giyilir.",
+            "Renkli bluz: i̇pek ya da saten bluz takımın içine renk getirir; rengini paletinden seç.",
+            "Midi etek: diz altında biten midi etek her vücut tipinde dengeli durur.",
+            "Nötr takımlar: gri, lacivert ve kahve takımlar birbirine karışmadan dönüşümlü giyilir."
+          ],
+          "foto": "rehber-foto/madde/ofis-gardirobu_1_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Tek renk takım",
+              "aciklama": "Pantolon ve ceketten oluşan takım en hızlı şık görünümdür; parçaları ayrı da giyilir.",
+              "foto": "rehber-foto/madde/ofis-gardirobu_1_1.jpg"
+            },
+            {
+              "baslik": "Renkli bluz",
+              "aciklama": "İpek ya da saten bluz takımın içine renk getirir; rengini paletinden seç.",
+              "foto": "rehber-foto/madde/ofis-gardirobu_1_2.jpg"
+            },
+            {
+              "baslik": "Midi etek",
+              "aciklama": "Diz altında biten midi etek her vücut tipinde dengeli durur.",
+              "foto": "rehber-foto/madde/ofis-gardirobu_1_3.jpg"
+            },
+            {
+              "baslik": "Nötr takımlar",
+              "aciklama": "Gri, lacivert ve kahve takımlar birbirine karışmadan dönüşümlü giyilir.",
+              "foto": "rehber-foto/madde/ofis-gardirobu_1_4.jpg"
+            }
+          ]
+        }
+      ],
+      "kategori": "Gardırop",
+      "kisa": "Takım, bluz ve midi etekle dönüşümlü ofis kombinleri.",
+      "foto": "rehber-foto/ofis-gardirobu.jpg"
+    },
+    {
+      "kimlik": "erkek-temel-gardirop",
+      "baslik": "Erkek temel gardırop",
+      "cinsiyet": "erkek",
+      "ozet": "Dört parçayla haftanın her gününe uyan erkek gardırobu.",
+      "bolumler": [
+        {
+          "baslik": "Parçalar",
+          "maddeler": [
+            "Oxford gömlek: mavi ya da beyaz oxford gömlek hem kravatla hem tek başına giyilir.",
+            "Lacivert ceket: lacivert ceket jean, chino ve kumaş pantolonla eşleşir.",
+            "Beyaz tişört ve koyu jean: en sade günlük kombin; iyi oturan kalıp şart.",
+            "Beyaz sneaker: temiz beyaz sneaker takım dışındaki hemen her kombine uyar."
+          ],
+          "foto": "rehber-foto/madde/erkek-temel-gardirop_1_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Oxford gömlek",
+              "aciklama": "Mavi ya da beyaz oxford gömlek hem kravatla hem tek başına giyilir.",
+              "foto": "rehber-foto/madde/erkek-temel-gardirop_1_1.jpg"
+            },
+            {
+              "baslik": "Lacivert ceket",
+              "aciklama": "Lacivert ceket jean, chino ve kumaş pantolonla eşleşir.",
+              "foto": "rehber-foto/madde/erkek-temel-gardirop_1_2.jpg"
+            },
+            {
+              "baslik": "Beyaz tişört ve koyu jean",
+              "aciklama": "En sade günlük kombin; iyi oturan kalıp şart.",
+              "foto": "rehber-foto/madde/erkek-temel-gardirop_1_3.jpg"
+            },
+            {
+              "baslik": "Beyaz sneaker",
+              "aciklama": "Temiz beyaz sneaker takım dışındaki hemen her kombine uyar.",
+              "foto": "rehber-foto/madde/erkek-temel-gardirop_1_4.jpg"
+            }
+          ]
+        }
+      ],
+      "kategori": "Gardırop",
+      "kisa": "Oxford gömlek, lacivert ceket, jean ve beyaz sneaker.",
+      "foto": "rehber-foto/erkek-temel-gardirop.jpg"
     }
   ]
 }

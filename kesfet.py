@@ -309,6 +309,7 @@ def haber_basliklari(en_fazla=12, sure=3600):
 
 
 # ---------------------------------------------------------------- rehber modülleri
+# Not: rehber_modulleri.json değişince sunucu kendini yeniler (baslat.bat: JSON dosyaları --reload-include ile tek tek yazılı)
 def rehber_modulleri(cinsiyet=None):
     """Rehber modülleri. Kadın seçilince kadın modülleri, erkek seçilince erkek modülleri ve
     herkese uygun ortak modüller (gözlük, yaka, bakım...) gösterilir; karşı cinsinki gösterilmez."""

@@ -26,5 +26,7 @@ call "%USERPROFILE%\anaconda3\Scripts\activate.bat" stilanaliz
 echo.
 echo Sunucu calisirken bu pencereyi KAPATMA.
 echo.
-uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+REM Joker karakter (*.json) kullanilmaz: Windows'ta dosya adlarina acilip "unexpected extra arguments" hatasi veriyordu.
+REM JSON dosyalari tek tek yazilir; degistiklerinde sunucu kendini yeniler.
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload --reload-include gorunumler.json --reload-include makyaj_taki.json --reload-include oneriler.json --reload-include oneriler_erkek.json --reload-include rehber_modulleri.json --reload-include trendler.json
 pause

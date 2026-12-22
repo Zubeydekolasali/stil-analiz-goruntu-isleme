@@ -4,7 +4,7 @@ kalip-paca-kontrast_1_1.jpg  rehber_fotolar/ornek/kalip-paca-kontrast_1.jpg dosy
 kalip-paca-kontrast_1_2.jpg  https://images.unsplash.com/photo-1584865288642-42078afe6942
 kalip-paca-kontrast_1_3.jpg  https://images.unsplash.com/photo-1795438089213-d1fca99ae2d3
 kalip-paca-kontrast_2_1.jpg  https://images.unsplash.com/photo-1777915423816-0a7ca479342e
-kalip-paca-kontrast_2_2.jpg  rehber_fotolar/ornek/kalip-paca-kontrast_2.jpg dosyasının kopyası
+kalip-paca-kontrast_2_2.jpg  https://images.unsplash.com/photo-1790839930592-4721228b0cc8
 kalip-paca-kontrast_2_3.jpg  https://images.unsplash.com/photo-1761726065663-6e550c25a6ef
 kalip-paca-kontrast_3_1.jpg  https://images.unsplash.com/photo-1618001789159-ffffe6f96ef2
 kalip-paca-kontrast_3_2.jpg  https://images.unsplash.com/photo-1781613596943-2f1412f7d11f
@@ -61,3 +61,4 @@ isik-cekim_1_2.jpg  https://images.unsplash.com/photo-1552862750-746b8f6f7f25
 isik-cekim_1_3.jpg  https://images.unsplash.com/photo-1542009108361-66cf6edd4cde
 isik-cekim_2_1.jpg  rehber_fotolar/ornek/isik-cekim_2.jpg dosyasının kopyası
 isik-cekim_2_2.jpg  https://images.unsplash.com/photo-1544334845-576c8c7bb8ad
+
