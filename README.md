@@ -40,7 +40,8 @@ stil-analiz-goruntu-isleme/
 ├── kesfet_fotolar/               Trend fotoğrafları: defile ve manken (Unsplash)
 ├── gorunum_fotolar/              Öneriler ekranındaki hazır görünüm fotoğrafları (Unsplash)
 ├── rehber_fotolar/               Keşfet rehber kartlarının kapak fotoğrafları (Unsplash)
-│   └── ornek/                    Rehber kurallarının ve öneri kartlarının (oneri_*) örnek fotoğrafları (Unsplash)
+│   ├── ornek/                    Öneri kartlarının örnek fotoğrafları ve alt ton kartelleri (kartel_*)
+│   └── madde/                    Rehberdeki her maddenin kendi örnek görseli (61 adet)
 ├── testler/                      Birim, API, eşikleme ve tekrarlanabilirlik testleri
 └── raporlar/                     Test, eşikleme ve YSA sonuç raporları
 ```
@@ -98,7 +99,7 @@ pip install -r requirements.txt
 
 ## Test sonuçları
 
-- Birim testleri: 47/47, API testleri: 41/41
+- Birim testleri: 49/49, API testleri: 41/41
 - Tekrarlanabilirlik (9 farklı ışık ve açı): vücut tipi %96, alt ton %88
 - Ayrıntılar: `raporlar/test_raporu.md`, `raporlar/esik_karsilastirma.md`, `raporlar/ysa_raporu.md`
 

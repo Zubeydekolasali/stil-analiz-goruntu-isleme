@@ -382,6 +382,33 @@ def her_oneride_ornek_foto_var():
 
 
 @test
+def rehber_madde_bazli_her_maddenin_kendi_gorseli_var():
+    import kesfet
+    for m in kesfet.rehber_modulleri()["moduller"]:
+        for b in m["bolumler"]:
+            assert len(b["ogeler"]) == len(b["maddeler"]) > 0, b["baslik"]
+            fotolar = [o["foto"] for o in b["ogeler"]]
+            assert len(set(fotolar)) == len(fotolar), b["baslik"]          # bölümde ortak görsel yok
+            for o in b["ogeler"]:
+                assert o["baslik"] and o["aciklama"] and o["baslik"] != b["baslik"] or len(b["ogeler"]) == 1
+                assert (PROJE / o["foto"].replace("rehber-foto", "rehber_fotolar")).exists(), o["foto"]
+
+
+@test
+def json_dosyalarindaki_hicbir_gorsel_yolu_kirik_degil():
+    import json, re
+    klasor = {"rehber-foto": "rehber_fotolar", "gorunum-foto": "gorunum_fotolar",
+              "kombin-foto": "kombin_fotolar", "kesfet-foto": "kesfet_fotolar"}
+    yollar = []
+    for ad in ("rehber_modulleri.json", "gorunumler.json", "trendler.json", "oneriler.json", "oneriler_erkek.json"):
+        metin = (PROJE / ad).read_text(encoding="utf-8")
+        yollar += re.findall(r'"((?:rehber|gorunum|kombin|kesfet)-foto/[^"]+)"', metin)
+    assert len(yollar) > 80
+    eksik = [y for y in yollar if not (PROJE / (klasor[y.split("/")[0]] + y[y.index("/"):])).exists()]
+    assert not eksik, eksik[:5]
+
+
+@test
 def rehberin_her_kuralinda_ornek_foto_var():
     import kesfet
     for m in kesfet.rehber_modulleri()["moduller"]:

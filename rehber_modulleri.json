@@ -14,7 +14,24 @@
             "Straight (düz): her tipe uyan güvenli seçim; oval tipte en iyisi.",
             "Tapered: üstte rahat, bilekte dar; üçgen tipte kalçayı dengeler."
           ],
-          "foto": "rehber-foto/ornek/kalip-paca-kontrast_1.jpg"
+          "foto": "rehber-foto/ornek/kalip-paca-kontrast_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Slim",
+              "aciklama": "Dizden aşağı hafif daralır; dikdörtgen ve V tipe uyar.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_1_1.jpg"
+            },
+            {
+              "baslik": "Straight (düz)",
+              "aciklama": "Her tipe uyan güvenli seçim; oval tipte en iyisi.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_1_2.jpg"
+            },
+            {
+              "baslik": "Tapered",
+              "aciklama": "Üstte rahat, bilekte dar; üçgen tipte kalçayı dengeler.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_1_3.jpg"
+            }
+          ]
         },
         {
           "baslik": "Paça",
@@ -23,7 +40,24 @@
             "Slight break: tek hafif kırışık; klasik takım için en güvenli boy.",
             "Paça genişliği ayakkabının en az üçte ikisini örtmeli."
           ],
-          "foto": "rehber-foto/ornek/kalip-paca-kontrast_2.jpg"
+          "foto": "rehber-foto/ornek/kalip-paca-kontrast_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "No break",
+              "aciklama": "Paça ayakkabıya değmez; kısa boyda bacakları uzatır.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_2_1.jpg"
+            },
+            {
+              "baslik": "Slight break",
+              "aciklama": "Tek hafif kırışık; klasik takım için en güvenli boy.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_2_2.jpg"
+            },
+            {
+              "baslik": "Paça genişliği",
+              "aciklama": "Paça genişliği ayakkabının en az üçte ikisini örtmeli.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_2_3.jpg"
+            }
+          ]
         },
         {
           "baslik": "Kontrast",
@@ -32,7 +66,24 @@
             "Kontrastın düşükse ton ton (lacivert + gri gibi) kombinler daha uyumlu durur.",
             "Gömlek-ceket-kravat üçlüsünde en az bir parça orta tonda olsun."
           ],
-          "foto": "rehber-foto/ornek/kalip-paca-kontrast_3.jpg"
+          "foto": "rehber-foto/ornek/kalip-paca-kontrast_3.jpg",
+          "ogeler": [
+            {
+              "baslik": "Yüksek kontrast",
+              "aciklama": "Saç ve ten kontrastın yüksekse siyah-beyaz gibi net karşıtlıklar yakışır.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_3_1.jpg"
+            },
+            {
+              "baslik": "Düşük kontrast",
+              "aciklama": "Kontrastın düşükse ton ton (lacivert + gri gibi) kombinler daha uyumlu durur.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_3_2.jpg"
+            },
+            {
+              "baslik": "Gömlek, ceket, kravat",
+              "aciklama": "Gömlek-ceket-kravat üçlüsünde en az bir parça orta tonda olsun.",
+              "foto": "rehber-foto/madde/kalip-paca-kontrast_3_3.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Stil",
@@ -53,7 +104,29 @@
             "Kare yüz: çene köşelerini yumuşatan, alta doğru yuvarlatılmış sakal.",
             "Oval yüz: hemen her uzunluk uyar; kontrol sende."
           ],
-          "foto": "rehber-foto/ornek/sakal-yuz-dengesi_1.jpg"
+          "foto": "rehber-foto/ornek/sakal-yuz-dengesi_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Yuvarlak yüz",
+              "aciklama": "Yanaklar kısa, çene ucu uzun sakal yüzü uzatır.",
+              "foto": "rehber-foto/madde/sakal-yuz-dengesi_1_1.jpg"
+            },
+            {
+              "baslik": "Uzun yüz",
+              "aciklama": "Yanaklarda dolgun, çenede kısa sakal yüzü genişletir.",
+              "foto": "rehber-foto/madde/sakal-yuz-dengesi_1_2.jpg"
+            },
+            {
+              "baslik": "Kare yüz",
+              "aciklama": "Çene köşelerini yumuşatan, alta doğru yuvarlatılmış sakal.",
+              "foto": "rehber-foto/madde/sakal-yuz-dengesi_1_3.jpg"
+            },
+            {
+              "baslik": "Oval yüz",
+              "aciklama": "Hemen her uzunluk uyar; kontrol sende.",
+              "foto": "rehber-foto/madde/sakal-yuz-dengesi_1_4.jpg"
+            }
+          ]
         },
         {
           "baslik": "Renk",
@@ -61,7 +134,19 @@
             "Sakal rengi saçtan çok farklıysa kontrastın artar; kıyafette daha net zıtlıklar seçebilirsin.",
             "Kirli sakal düşük kontrastlı görünümü yumuşatır."
           ],
-          "foto": "rehber-foto/ornek/sakal-yuz-dengesi_2.jpg"
+          "foto": "rehber-foto/ornek/sakal-yuz-dengesi_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Saçtan farklı sakal rengi",
+              "aciklama": "Sakal rengi saçtan çok farklıysa kontrastın artar; kıyafette daha net zıtlıklar seçebilirsin.",
+              "foto": "rehber-foto/madde/sakal-yuz-dengesi_2_1.jpg"
+            },
+            {
+              "baslik": "Kirli sakal",
+              "aciklama": "Kirli sakal düşük kontrastlı görünümü yumuşatır.",
+              "foto": "rehber-foto/madde/sakal-yuz-dengesi_2_2.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Bakım",
@@ -83,7 +168,34 @@
             "Kalp yüz (alnı geniş): alt kısmı belirgin ya da çerçevesiz alt.",
             "Oval yüz: yüz genişliğinden biraz geniş, hemen her model."
           ],
-          "foto": "rehber-foto/ornek/cerceve-oranlari_1.jpg"
+          "foto": "rehber-foto/ornek/cerceve-oranlari_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Yuvarlak yüz",
+              "aciklama": "Dikdörtgen ve köşeli çerçeve yüzü uzatır.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_1_1.jpg"
+            },
+            {
+              "baslik": "Kare yüz",
+              "aciklama": "Yuvarlak ve oval çerçeve köşeleri yumuşatır.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_1_2.jpg"
+            },
+            {
+              "baslik": "Uzun yüz",
+              "aciklama": "Büyük, kalın üst çizgili çerçeve yüzü kısaltır.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_1_3.jpg"
+            },
+            {
+              "baslik": "Kalp yüz (alnı geniş)",
+              "aciklama": "Alt kısmı belirgin ya da çerçevesiz alt.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_1_4.jpg"
+            },
+            {
+              "baslik": "Oval yüz",
+              "aciklama": "Yüz genişliğinden biraz geniş, hemen her model.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_1_5.jpg"
+            }
+          ]
         },
         {
           "baslik": "Ölçü",
@@ -92,7 +204,24 @@
             "Göz bebeği camın ortasına yakın dursun.",
             "Çerçeve rengi: sıcak alt tona kaplumbağa ve altın, soğuk alt tona siyah, gri ve gümüş."
           ],
-          "foto": "rehber-foto/ornek/cerceve-oranlari_2.jpg"
+          "foto": "rehber-foto/ornek/cerceve-oranlari_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Çerçeve genişliği",
+              "aciklama": "Çerçeve genişliği yüzün en geniş yeriyle hemen hemen aynı olsun.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_2_1.jpg"
+            },
+            {
+              "baslik": "Göz bebeği konumu",
+              "aciklama": "Göz bebeği camın ortasına yakın dursun.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_2_2.jpg"
+            },
+            {
+              "baslik": "Çerçeve rengi",
+              "aciklama": "Sıcak alt tona kaplumbağa ve altın, soğuk alt tona siyah, gri ve gümüş.",
+              "foto": "rehber-foto/madde/cerceve-oranlari_2_3.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Aksesuar",
@@ -113,14 +242,43 @@
             "Kare yüz: yuvarlak ve kalp yaka köşeleri yumuşatır.",
             "Kalp yüz: kare ve U yaka alt yüze hacim katar."
           ],
-          "foto": "rehber-foto/ornek/yuz-yaka_1.jpg"
+          "foto": "rehber-foto/ornek/yuz-yaka_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Yuvarlak yüz",
+              "aciklama": "V yaka ve dar, sivri gömlek yakası yüzü uzatır.",
+              "foto": "rehber-foto/madde/yuz-yaka_1_1.jpg"
+            },
+            {
+              "baslik": "Uzun yüz",
+              "aciklama": "Kayık, bisiklet ve geniş (spread) gömlek yakası yüzü dengeler.",
+              "foto": "rehber-foto/madde/yuz-yaka_1_2.jpg"
+            },
+            {
+              "baslik": "Kare yüz",
+              "aciklama": "Yuvarlak ve kalp yaka köşeleri yumuşatır.",
+              "foto": "rehber-foto/madde/yuz-yaka_1_3.jpg"
+            },
+            {
+              "baslik": "Kalp yüz",
+              "aciklama": "Kare ve U yaka alt yüze hacim katar.",
+              "foto": "rehber-foto/madde/yuz-yaka_1_4.jpg"
+            }
+          ]
         },
         {
           "baslik": "Boyun",
           "maddeler": [
             "Kısa boyunda açık yaka, uzun boyunda balıkçı ve dik yaka iyi durur."
           ],
-          "foto": "rehber-foto/ornek/yuz-yaka_2.jpg"
+          "foto": "rehber-foto/ornek/yuz-yaka_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Boyun uzunluğu",
+              "aciklama": "Kısa boyunda açık yaka, uzun boyunda balıkçı ve dik yaka iyi durur.",
+              "foto": "rehber-foto/madde/yuz-yaka_2_1.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Stil",
@@ -140,7 +298,24 @@
             "Soğuk: gül, pembe ve mürdüm tonları; gri-kahve ve gümüş far.",
             "Nötr: gül kurusu ve nude tonların çoğu uyar."
           ],
-          "foto": "rehber-foto/ornek/makyaj-ailesi_1.jpg"
+          "foto": "rehber-foto/ornek/makyaj-ailesi_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Sıcak",
+              "aciklama": "Şeftali, mercan ve terakota tonlu allık ve ruj; bronz ve altın far.",
+              "foto": "rehber-foto/madde/makyaj-ailesi_1_1.jpg"
+            },
+            {
+              "baslik": "Soğuk",
+              "aciklama": "Gül, pembe ve mürdüm tonları; gri-kahve ve gümüş far.",
+              "foto": "rehber-foto/madde/makyaj-ailesi_1_2.jpg"
+            },
+            {
+              "baslik": "Nötr",
+              "aciklama": "Gül kurusu ve nude tonların çoğu uyar.",
+              "foto": "rehber-foto/madde/makyaj-ailesi_1_3.jpg"
+            }
+          ]
         },
         {
           "baslik": "Kontrast",
@@ -149,7 +324,24 @@
             "Orta kontrast: orta doygunlukta tonlar.",
             "Düşük kontrast: yumuşak, birbirine yakın tonlar; sert siyah eyeliner yerine kahverengi."
           ],
-          "foto": "rehber-foto/ornek/makyaj-ailesi_2.jpg"
+          "foto": "rehber-foto/ornek/makyaj-ailesi_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Yüksek kontrast",
+              "aciklama": "Belirgin dudak ya da göz, ikisinden birini öne çıkar.",
+              "foto": "rehber-foto/madde/makyaj-ailesi_2_1.jpg"
+            },
+            {
+              "baslik": "Orta kontrast",
+              "aciklama": "Orta doygunlukta tonlar.",
+              "foto": "rehber-foto/madde/makyaj-ailesi_2_2.jpg"
+            },
+            {
+              "baslik": "Düşük kontrast",
+              "aciklama": "Yumuşak, birbirine yakın tonlar; sert siyah eyeliner yerine kahverengi.",
+              "foto": "rehber-foto/madde/makyaj-ailesi_2_3.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Makyaj",
@@ -170,7 +362,29 @@
             "Kare: çene köşelerine kontür, allığı elmacık tepesine yuvarlak sür.",
             "Kalp: şakaklara kontür, çeneye hafif aydınlatıcı."
           ],
-          "foto": "rehber-foto/ornek/kontur-allik_1.jpg"
+          "foto": "rehber-foto/ornek/kontur-allik_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Yuvarlak",
+              "aciklama": "Elmacık kemiğinin altına çapraz kontür, allığı yukarı doğru uygula.",
+              "foto": "rehber-foto/madde/kontur-allik_1_1.jpg"
+            },
+            {
+              "baslik": "Uzun",
+              "aciklama": "Alın üstü ve çene ucuna hafif kontür, allığı yatay sür.",
+              "foto": "rehber-foto/madde/kontur-allik_1_2.jpg"
+            },
+            {
+              "baslik": "Kare",
+              "aciklama": "Çene köşelerine kontür, allığı elmacık tepesine yuvarlak sür.",
+              "foto": "rehber-foto/madde/kontur-allik_1_3.jpg"
+            },
+            {
+              "baslik": "Kalp",
+              "aciklama": "Şakaklara kontür, çeneye hafif aydınlatıcı.",
+              "foto": "rehber-foto/madde/kontur-allik_1_4.jpg"
+            }
+          ]
         },
         {
           "baslik": "Ton",
@@ -178,7 +392,19 @@
             "Kontür teninden 1-2 ton koyu ve gri-kahve (sıcak değil) olsun.",
             "Allığı alt tonuna göre seç (makyaj ailesi modülüne bak)."
           ],
-          "foto": "rehber-foto/ornek/kontur-allik_2.jpg"
+          "foto": "rehber-foto/ornek/kontur-allik_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Kontür tonu",
+              "aciklama": "Kontür teninden 1-2 ton koyu ve gri-kahve (sıcak değil) olsun.",
+              "foto": "rehber-foto/madde/kontur-allik_2_1.jpg"
+            },
+            {
+              "baslik": "Allık tonu",
+              "aciklama": "Allığı alt tonuna göre seç (makyaj ailesi modülüne bak).",
+              "foto": "rehber-foto/madde/kontur-allik_2_2.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Makyaj",
@@ -198,7 +424,24 @@
             "Kayık ve straplez: kısa, gerdanlık tipi kolye ya da sadece küpe.",
             "Balıkçı yaka: uzun zincir ya da kolye yerine büyük küpe."
           ],
-          "foto": "rehber-foto/ornek/yaka-aksesuar_1.jpg"
+          "foto": "rehber-foto/ornek/yaka-aksesuar_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "V yaka",
+              "aciklama": "V çizgisini tekrar eden uzun, sarkan kolye.",
+              "foto": "rehber-foto/madde/yaka-aksesuar_1_1.jpg"
+            },
+            {
+              "baslik": "Kayık ve straplez",
+              "aciklama": "Kısa, gerdanlık tipi kolye ya da sadece küpe.",
+              "foto": "rehber-foto/madde/yaka-aksesuar_1_2.jpg"
+            },
+            {
+              "baslik": "Balıkçı yaka",
+              "aciklama": "Uzun zincir ya da kolye yerine büyük küpe.",
+              "foto": "rehber-foto/madde/yaka-aksesuar_1_3.jpg"
+            }
+          ]
         },
         {
           "baslik": "Ölçek",
@@ -207,7 +450,24 @@
             "Uzun boy ve geniş omuz: büyük, kalın parçalar dengeli durur.",
             "Metal rengi: sıcak alt ton altın, soğuk alt ton gümüş."
           ],
-          "foto": "rehber-foto/ornek/yaka-aksesuar_2.jpg"
+          "foto": "rehber-foto/ornek/yaka-aksesuar_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Minyon yapı ve ince bilek",
+              "aciklama": "Ince, küçük parçalar.",
+              "foto": "rehber-foto/madde/yaka-aksesuar_2_1.jpg"
+            },
+            {
+              "baslik": "Uzun boy ve geniş omuz",
+              "aciklama": "Büyük, kalın parçalar dengeli durur.",
+              "foto": "rehber-foto/madde/yaka-aksesuar_2_2.jpg"
+            },
+            {
+              "baslik": "Metal rengi",
+              "aciklama": "Sıcak alt ton altın, soğuk alt ton gümüş.",
+              "foto": "rehber-foto/madde/yaka-aksesuar_2_3.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Aksesuar",
@@ -226,7 +486,19 @@
             "Nazik temizleyici, nemlendirici ve güneş koruyucu en temel üçlüdür.",
             "Cildi kurutan sert sabunlar ve sık peeling bariyeri zayıflatabilir."
           ],
-          "foto": "rehber-foto/ornek/cilt-bariyeri_1.jpg"
+          "foto": "rehber-foto/ornek/cilt-bariyeri_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Temel üçlü",
+              "aciklama": "Nazik temizleyici, nemlendirici ve güneş koruyucu en temel üçlüdür.",
+              "foto": "rehber-foto/madde/cilt-bariyeri_1_1.jpg"
+            },
+            {
+              "baslik": "Sert ürünlerden kaçın",
+              "aciklama": "Cildi kurutan sert sabunlar ve sık peeling bariyeri zayıflatabilir.",
+              "foto": "rehber-foto/madde/cilt-bariyeri_1_2.jpg"
+            }
+          ]
         },
         {
           "baslik": "UV hassasiyeti",
@@ -235,7 +507,24 @@
             "Koyu ten tonları da UV'den etkilenir; leke oluşumuna karşı koruyucu yine önerilir.",
             "Kış aylarında da UV vardır, özellikle karda ve yüksek yerlerde."
           ],
-          "foto": "rehber-foto/ornek/cilt-bariyeri_2.jpg"
+          "foto": "rehber-foto/ornek/cilt-bariyeri_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Açık ten ve UV",
+              "aciklama": "Açık ten tonlarında (ITA > 41°) güneş yanığı daha kolay olur; her gün geniş spektrumlu koruyucu kullan.",
+              "foto": "rehber-foto/madde/cilt-bariyeri_2_1.jpg"
+            },
+            {
+              "baslik": "Koyu ten ve UV",
+              "aciklama": "Koyu ten tonları da UV'den etkilenir; leke oluşumuna karşı koruyucu yine önerilir.",
+              "foto": "rehber-foto/madde/cilt-bariyeri_2_2.jpg"
+            },
+            {
+              "baslik": "Kışın da UV",
+              "aciklama": "Kış aylarında da UV vardır, özellikle karda ve yüksek yerlerde.",
+              "foto": "rehber-foto/madde/cilt-bariyeri_2_3.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Bakım",
@@ -255,7 +544,24 @@
             "Üst parçaların çoğu düz, desen en fazla iki parçada olsun.",
             "Yeni bir parça almadan önce dolabındaki 3 parçayla eşleşip eşleşmediğine bak."
           ],
-          "foto": "rehber-foto/ornek/kapsul-gardirop_1.jpg"
+          "foto": "rehber-foto/ornek/kapsul-gardirop_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Renk formülü",
+              "aciklama": "2 nötr (koyu + açık) + 1 ana renk + 1 vurgu rengi seç.",
+              "foto": "rehber-foto/madde/kapsul-gardirop_1_1.jpg"
+            },
+            {
+              "baslik": "Düz parçalar",
+              "aciklama": "Üst parçaların çoğu düz, desen en fazla iki parçada olsun.",
+              "foto": "rehber-foto/madde/kapsul-gardirop_1_2.jpg"
+            },
+            {
+              "baslik": "3 parça kuralı",
+              "aciklama": "Yeni bir parça almadan önce dolabındaki 3 parçayla eşleşip eşleşmediğine bak.",
+              "foto": "rehber-foto/madde/kapsul-gardirop_1_3.jpg"
+            }
+          ]
         },
         {
           "baslik": "Mevsim geçişi",
@@ -263,7 +569,19 @@
             "Kışın koyu nötrler, baharda aynı renklerin açık tonları.",
             "Analizi mevsim değişiminde tekrar yap; ten rengi yazın koyulaşabilir, Geçmiş sekmesinde farkı görürsün."
           ],
-          "foto": "rehber-foto/ornek/kapsul-gardirop_2.jpg"
+          "foto": "rehber-foto/ornek/kapsul-gardirop_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Kıştan bahara",
+              "aciklama": "Kışın koyu nötrler, baharda aynı renklerin açık tonları.",
+              "foto": "rehber-foto/madde/kapsul-gardirop_2_1.jpg"
+            },
+            {
+              "baslik": "Analizi tekrarla",
+              "aciklama": "Analizi mevsim değişiminde tekrar yap; ten rengi yazın koyulaşabilir, Geçmiş sekmesinde farkı görürsün.",
+              "foto": "rehber-foto/madde/kapsul-gardirop_2_2.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Gardırop",
@@ -283,7 +601,24 @@
             "Sarı ampul teni sıcak, beyaz LED ve gölge teni soğuk gösterir.",
             "Floresan lamba tene yeşil bir ton katabilir."
           ],
-          "foto": "rehber-foto/ornek/isik-cekim_1.jpg"
+          "foto": "rehber-foto/ornek/isik-cekim_1.jpg",
+          "ogeler": [
+            {
+              "baslik": "Gün ışığı",
+              "aciklama": "En iyisi gündüz, pencereye dönük ve doğrudan güneşsiz ışık.",
+              "foto": "rehber-foto/madde/isik-cekim_1_1.jpg"
+            },
+            {
+              "baslik": "Sarı ampul ve beyaz LED",
+              "aciklama": "Sarı ampul teni sıcak, beyaz LED ve gölge teni soğuk gösterir.",
+              "foto": "rehber-foto/madde/isik-cekim_1_2.jpg"
+            },
+            {
+              "baslik": "Floresan lamba",
+              "aciklama": "Floresan lamba tene yeşil bir ton katabilir.",
+              "foto": "rehber-foto/madde/isik-cekim_1_3.jpg"
+            }
+          ]
         },
         {
           "baslik": "Çekim",
@@ -291,7 +626,19 @@
             "Makyajsız ve renkli yansıma yapan kıyafet olmadan çek.",
             "Yüz kadrajın çoğunu kaplasın, saçlar alnı kapatmasın."
           ],
-          "foto": "rehber-foto/ornek/isik-cekim_2.jpg"
+          "foto": "rehber-foto/ornek/isik-cekim_2.jpg",
+          "ogeler": [
+            {
+              "baslik": "Makyajsız çekim",
+              "aciklama": "Makyajsız ve renkli yansıma yapan kıyafet olmadan çek.",
+              "foto": "rehber-foto/madde/isik-cekim_2_1.jpg"
+            },
+            {
+              "baslik": "Yüz kadrajı",
+              "aciklama": "Yüz kadrajın çoğunu kaplasın, saçlar alnı kapatmasın.",
+              "foto": "rehber-foto/madde/isik-cekim_2_2.jpg"
+            }
+          ]
         }
       ],
       "kategori": "Bakım",

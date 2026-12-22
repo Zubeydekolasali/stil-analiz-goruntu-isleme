@@ -1392,14 +1392,15 @@ class Uygulama:
         acik = m["kimlik"] in self.acik_modul
         ozet = sar(c, m["ozet"], F["kucuk"], W - 100)[:2]
         bolumler = []
-        FOTO = 84                                   # her bölümün yanında örnek fotoğraf (kare)
+        FOTO = 64                                   # her MADDENİN solunda kendi örnek fotoğrafı (kare)
         if acik:
             for b in m["bolumler"]:
-                bolumler.append((b["baslik"], [sar(c, x, F["kucuk"], W - 100 - FOTO - 10) for x in b["maddeler"]],
-                                 b.get("foto")))
+                ogeler = b.get("ogeler") or [{"baslik": b["baslik"], "aciklama": x, "foto": b.get("foto")} for x in b["maddeler"]]
+                bolumler.append((b["baslik"], [(o["baslik"], sar(c, o["aciklama"], F["kucuk"], W - 100 - FOTO - 10), o.get("foto"))
+                                               for o in ogeler]))
         yuk = 52 + len(ozet) * 16
         if acik:
-            yuk += sum(max(26 + sum(len(x) * 16 + 4 for x in mad), FOTO + 10) for _, mad, _f in bolumler) + 6
+            yuk += sum(24 + sum(max(20 + len(sat) * 16, FOTO) + 8 for _, sat, _f in og) for _, og in bolumler) + 6
         c.rounded_rectangle((16, y, W - 16, y + yuk), radius=18, fill=KREM)
         etiket = {"kadin": "KADIN", "erkek": "ERKEK", "hepsi": "HERKES"}[m["cinsiyet"]]
         c.text((32, y + 12), etiket, font=F["etiket"], fill=KARAMEL)
@@ -1411,20 +1412,22 @@ class Uygulama:
             yy += 16
         if acik:
             yy += 8
-            for bas, maddeler, foto_yolu in bolumler:
-                bas_y = yy
+            for bas, ogeler in bolumler:
                 c.text((32, yy), bas, font=F["etiket"], fill=KAHVE)
-                yy += 20
-                for x in maddeler:
-                    c.ellipse((34, yy + 6, 39, yy + 11), fill=KARAMEL)
-                    for s_ in x:
-                        c.text((46, yy), s_, font=F["kucuk"], fill=METIN)
-                        yy += 16
-                    yy += 4
-                foto = kombin_foto_oku({"foto": foto_yolu.replace("rehber-foto", "rehber_fotolar")}) if foto_yolu else None
-                if foto is not None and pil is not None:
-                    foto_yerlestir(pil, foto, (W - 32 - FOTO, bas_y, W - 32, bas_y + FOTO), kapla=True, yaricap=12)
-                yy = max(yy, bas_y + FOTO + 4) + 6
+                yy += 24
+                for o_bas, satirlar, foto_yolu in ogeler:
+                    oy = yy
+                    foto = kombin_foto_oku({"foto": foto_yolu.replace("rehber-foto", "rehber_fotolar")}) if foto_yolu else None
+                    if foto is not None and pil is not None:
+                        foto_yerlestir(pil, foto, (32, oy, 32 + FOTO, oy + FOTO), kapla=True, yaricap=10, ust_pay=0.0)
+                    tx = 32 + FOTO + 10
+                    c.text((tx, oy), o_bas, font=F["etiket"], fill=METIN)
+                    oy += 20
+                    for s_ in satirlar:
+                        c.text((tx, oy), s_, font=F["kucuk"], fill=YUMUSAK)
+                        oy += 16
+                    yy = max(oy, yy + FOTO) + 8
+                yy += 6
         self.butonlar.append(((16, y, W - 16, y + yuk), ("modul", m["kimlik"])))
         return y + yuk
 

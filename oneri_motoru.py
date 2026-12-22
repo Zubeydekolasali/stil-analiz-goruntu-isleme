@@ -148,8 +148,10 @@ def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
 # Her önerinin yanında gösterilen örnek fotoğraflar (rehber_fotolar/ornek, Unsplash)
 ORNEK_FOTO = {b: f"rehber-foto/ornek/oneri_{d}.jpg" for b, d in (
     ("Ruj", "ruj"), ("Allık", "allik"), ("Far", "far"), ("Göz kalemi", "goz_kalemi"),
-    ("altin", "taki_altin"), ("gumus", "taki_gumus"), ("Alt ton", "alt_ton"), ("Kontrast", "kontrast"),
+    ("altin", "taki_altin"), ("gumus", "taki_gumus"), ("Kontrast", "kontrast"),
     ("Aksesuar", "aksesuar"), ("Bakım", "bakim"))}
+# Alt ton kartı: deri fotoğrafı yerine alt tonun renk karteli (gül, pembe, mürdüm, mavi + gümüş / şeftali, mercan + altın)
+ALT_TON_KARTELI = {"Soğuk": "rehber-foto/ornek/kartel_soguk.jpg", "Sıcak": "rehber-foto/ornek/kartel_sicak.jpg"}
 ALT_TON_NOTU = {
     "Soğuk": "Soğuk alt ton: gül, pembe, mürdüm ve mavi alt tonlu renkler; turuncu ve sarı alt tonlardan kaçın.",
     "Sıcak": "Sıcak alt ton: şeftali, mercan, terakota ve sarı alt tonlu renkler; buz pembe ve gri tonlardan kaçın.",
@@ -168,7 +170,8 @@ def makyaj_taki(mevsim, kontrast=None, tip=None, cinsiyet=None, boy=None):
         return None
     sonuc = {"mevsim": mevsim, "metal": m["metal"], "taslar": m["taslar"], "notlar": [],
              "taki_foto": ORNEK_FOTO["altin" if m["metal"].lower().startswith(("altın", "altin")) else "gumus"],
-             "alt_ton": {"ad": _alt_ton(mevsim), "metin": ALT_TON_NOTU[_alt_ton(mevsim)], "foto": ORNEK_FOTO["Alt ton"]},
+             "alt_ton": {"ad": _alt_ton(mevsim), "metin": ALT_TON_NOTU[_alt_ton(mevsim)],
+                         "foto": ALT_TON_KARTELI[_alt_ton(mevsim)]},
              "kontrast_notu": {"ad": kontrast or "Bilinmiyor",
                                "metin": MAKYAJ_TAKI["kontrast"].get(kontrast,
                                         "Kontrastını öğrenmek için yakın yüz fotoğrafıyla renk analizi yap."),
