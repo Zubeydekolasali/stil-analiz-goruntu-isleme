@@ -1,20 +1,3 @@
-# kesfet.py - Keşfet bölümü: trend arşivi, trend fotoğraflarının görüntü işleme analizi,
-# "Bu görünümü kendi mevsimine uyarla", moda haber başlıkları ve rehber modülleri.
-"""
-Trend fotoğrafı analizi (her fotoğraf bir kez analiz edilir, sonuç önbelleğe yazılır):
-  1) MediaPipe poz + segmentasyon maskesi, Otsu eşikleme ve morfoloji ile kişinin silüeti (body.py)
-  2) Kıyafet pikselleri = silüet - baş bölgesi - kişinin kendi ten rengine yakın pikseller
-     (ten rengi yüzden YCrCb ile ölçülür, kıyafetten ΔE uzaklığıyla ayrılır; böylece
-     camel ya da somon gibi tene benzeyen kumaşlar yanlışlıkla silinmez)
-  3) K-means (k=4) ile CIELab uzayında baskın kıyafet renkleri ve oranları
-  4) Renk kontrastı: baskın renklerin L (açıklık) farkı -> Düşük / Orta / Yüksek
-  5) Kesim oranı: silüetin omuz ve kalça hizasındaki genişliği -> V, A ya da düz hat
-  6) Kumaş dokusu: kıyafet bölgesinde Laplacian varyansı (doku) ve top-hat dönüşümüyle
-     bulunan parlak yansıma noktalarının oranı (saten gibi parlak kumaşlar)
-
-"Mevsimine uyarla": trendin her baskın rengine, kişinin mevsim paletinde CIELab uzayında
-en yakın rengi (ΔE, CIE76) bulur.
-"""
 import json
 import time
 import urllib.request
@@ -28,11 +11,10 @@ KLASOR = Path(__file__).parent
 FOTO_KLASORU = KLASOR / "kesfet_fotolar"
 ONBELLEK = FOTO_KLASORU / "analiz_onbellek.json"
 ANALIZ_SURUMU = 3
-UYUMLU_DELTA_E = 12        # ΔE bu değerin altındaysa trend rengi paletteki renkle "aynı aile" sayılır          # analiz yöntemi değişince artırılır; önbellek kendiliğinden yenilenir
+UYUMLU_DELTA_E = 12
 TRENDLER = json.loads((KLASOR / "trendler.json").read_text(encoding="utf-8"))
 REHBER_MODULLERI = json.loads((KLASOR / "rehber_modulleri.json").read_text(encoding="utf-8"))
 
-# Moda haber başlıkları (yalnızca başlık ve bağlantı alınır; haber metni kopyalanmaz)
 HABER_KAYNAKLARI = [
     ("FashionUnited", "https://fashionunited.com/rss-news"),
     ("Who What Wear", "https://www.whowhatwear.com/rss"),
@@ -41,7 +23,6 @@ HABER_KAYNAKLARI = [
 _haber_onbellegi = {"zaman": 0.0, "haberler": [], "hata": None}
 
 
-# ---------------------------------------------------------------- renk yardımcıları
 def hex_bgr(h):
     return tuple(int(h[i:i + 2], 16) for i in (5, 3, 1))
 
@@ -52,17 +33,15 @@ def bgr_hex(bgr):
 
 
 def bgr_lab(bgr):
-    """Tek bir BGR rengini gerçek CIELab değerlerine çevirir (L 0-100, a/b -128..127)."""
     lab = cv2.cvtColor(np.uint8([[bgr]]), cv2.COLOR_BGR2LAB)[0, 0].astype(float)
     return np.array([lab[0] * 100 / 255, lab[1] - 128, lab[2] - 128])
 
 
 def delta_e(lab1, lab2):
-    """CIE76 renk farkı: Lab uzayındaki Öklid uzaklığı. ~2 fark edilmez, >25 belirgin farklı renk."""
     return float(np.linalg.norm(np.asarray(lab1) - np.asarray(lab2)))
 
 
-RENK_ADLARI = [  # (ad, BGR) - baskın renge okunabilir bir ad vermek için en yakın renk
+RENK_ADLARI = [
     ("siyah", (20, 20, 20)), ("beyaz", (245, 245, 245)), ("gri", (128, 128, 128)), ("krem", (208, 230, 240)),
     ("bej", (160, 190, 210)), ("kahverengi", (40, 70, 110)), ("camel", (80, 140, 190)), ("kırmızı", (40, 30, 190)),
     ("bordo", (40, 30, 110)), ("pembe", (180, 150, 235)), ("turuncu", (30, 120, 230)), ("hardal", (40, 170, 210)),
@@ -77,9 +56,7 @@ def renk_adi(bgr):
     return min(RENK_ADLARI, key=lambda x: delta_e(lab, bgr_lab(x[1])))[0]
 
 
-# ---------------------------------------------------------------- trend fotoğrafı analizi
 def trend_fotografi_analizi(goruntu, cizim_dondur=False):
-    """Trend fotoğrafındaki kıyafetin renklerini, kontrastını, kesim oranını ve dokusunu ölçer."""
     import body
     import mediapipe as mp
 
@@ -90,11 +67,10 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
     noktalar = sonuc.pose_landmarks[0] if sonuc.pose_landmarks else None
     if sonuc.segmentation_masks:
         siluet, _ = body._siluet_maskesi(sonuc.segmentation_masks[0].numpy_view())
-    if siluet is None:                     # kişi bulunamazsa fotoğrafın ortası kullanılır
+    if siluet is None:
         siluet = np.zeros((h, w), np.uint8)
         cv2.rectangle(siluet, (w // 4, h // 8), (3 * w // 4, h - 1), 255, -1)
 
-    # Baş bölgesini ayır: omuzların üstü (poz varsa), yoksa silüetin üst %15'i
     kiyafet = siluet.copy()
     bas = np.zeros_like(siluet)
     ys = np.where(siluet.any(axis=1))[0]
@@ -105,7 +81,6 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
     bas[:sinir] = siluet[:sinir]
     kiyafet[:sinir] = 0
 
-    # Kişinin ten rengi: baş bölgesindeki YCrCb ten pikselleri (Cr 135-180, Cb 85-135)
     ycrcb = cv2.cvtColor(goruntu, cv2.COLOR_BGR2YCrCb)
     ten_maskesi = cv2.inRange(ycrcb, (0, 135, 85), (255, 180, 135))
     yuz_teni = goruntu[(bas > 0) & (ten_maskesi > 0)]
@@ -113,13 +88,12 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
     if len(yuz_teni) > 50:
         ten_lab = cv2.cvtColor(yuz_teni.reshape(-1, 1, 3), cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32).mean(axis=0)
         fark = np.linalg.norm((lab_tam - ten_lab) * np.array([100 / 255, 1, 1], np.float32), axis=2)
-        kiyafet[(fark < 16) & (ten_maskesi > 0)] = 0      # yalnızca bu kişinin tenine yakın pikseller
+        kiyafet[(fark < 16) & (ten_maskesi > 0)] = 0
     kiyafet = cv2.morphologyEx(kiyafet, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     pikseller = goruntu[kiyafet > 0]
-    if len(pikseller) < 500:               # çok az piksel kaldıysa tüm silüeti kullan
+    if len(pikseller) < 500:
         pikseller = goruntu[siluet > 0]
 
-    # K-means (k=4) - CIELab uzayında kümeleme, insan gözüne daha yakın renk ayrımı
     lab = cv2.cvtColor(pikseller.reshape(-1, 1, 3), cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
     if len(lab) > 20000:
         lab = lab[np.random.default_rng(0).choice(len(lab), 20000, replace=False)]
@@ -134,18 +108,16 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
         bgr = cv2.cvtColor(np.uint8([[merkezler[i]]]), cv2.COLOR_LAB2BGR)[0, 0]
         ad = renk_adi(bgr)
         ayni = next((r for r in renkler if r["ad"] == ad), None)
-        if ayni:                            # aynı ada düşen kümeler (ör. iki ton siyah) birleştirilir
+        if ayni:
             ayni["oran"] = round(ayni["oran"] + float(oranlar[i]), 2)
             continue
         renkler.append({"hex": bgr_hex(bgr), "ad": ad, "oran": round(float(oranlar[i]), 2),
                         "L": round(float(merkezler[i][0]) * 100 / 255, 1)})
 
-    # Renk kontrastı: en açık ve en koyu baskın rengin açıklık farkı
     Ls = [r["L"] for r in renkler] or [50]
     fark = max(Ls) - min(Ls)
     kontrast = "Yüksek" if fark >= 45 else ("Orta" if fark >= 22 else "Düşük")
 
-    # Kesim oranı: silüetin omuz ve kalça hizalarındaki genişliği
     def genislik(y):
         y = int(np.clip(y, 0, h - 1))
         sutun = np.where(siluet[y] > 0)[0]
@@ -167,13 +139,10 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
     else:
         kesim = "Düz hat (omuz ve kalça dengeli)"
 
-    # Kumaş dokusu: gri tonda Laplacian varyansı ve parlak nokta oranı
     gri = cv2.cvtColor(goruntu, cv2.COLOR_BGR2GRAY)
     maske = kiyafet > 0 if kiyafet.any() else siluet > 0
     lap = cv2.Laplacian(cv2.GaussianBlur(gri, (3, 3), 0), cv2.CV_64F)
     doku = float(lap[maske].var()) if maske.any() else 0.0
-    # Parlak yansımalar: top-hat = görüntü - açma(görüntü); çevresinden belirgin parlak küçük
-    # bölgeleri bulur. Beyaz kumaşın kendisi değil, ışığın yansıdığı noktalar ölçülür.
     parlaklik = cv2.cvtColor(goruntu, cv2.COLOR_BGR2HSV)[..., 2]
     tophat = cv2.morphologyEx(parlaklik, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
     parlak = float(np.mean(tophat[maske] > 35)) if maske.any() else 0.0
@@ -195,13 +164,13 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
         "parlak_oran": round(parlak, 3),
         "kisi_bulundu": noktalar is not None,
     }
-    if cizim_dondur:                       # analiz çizimi: kıyafet bölgesi renkli, dışı soluk
+    if cizim_dondur:
         cizim = (goruntu * 0.35 + 165).astype(np.uint8)
         cizim[kiyafet > 0] = goruntu[kiyafet > 0]
         konturlar, _ = cv2.findContours(kiyafet, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         cv2.drawContours(cizim, konturlar, -1, (255, 255, 255), 2)
         x = 0
-        for r in renkler:                  # altta baskın renk şeridi (oranlarıyla)
+        for r in renkler:
             gw = int(w * r["oran"] / max(sum(q["oran"] for q in renkler), 1e-6))
             cv2.rectangle(cizim, (x, h - int(h * 0.05)), (x + gw, h), hex_bgr(r["hex"]), -1)
             x += gw
@@ -210,8 +179,6 @@ def trend_fotografi_analizi(goruntu, cizim_dondur=False):
 
 
 def _analizler():
-    """Tüm trend fotoğraflarının analizini döndürür. Analiz bir kez yapılır, kesfet_fotolar/
-    analiz_onbellek.json dosyasına yazılır; fotoğraf değişirse yeniden hesaplanır."""
     try:
         onbellek = json.loads(ONBELLEK.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -231,14 +198,11 @@ def _analizler():
     return onbellek
 
 
-# ---------------------------------------------------------------- trend listesi ve uyarlama
 def _cinsiyete_uygun(t, cinsiyet):
-    """Kadın seçilince yalnızca kadın, erkek seçilince yalnızca erkek trendleri gösterilir."""
     return not cinsiyet or cinsiyet == "hepsi" or t["cinsiyet"] == cinsiyet
 
 
 def trendler(cinsiyet=None):
-    """Keşfet ana sayfası: arşiv (sezonlar) ve her trendin analiz özeti."""
     analiz = _analizler()
     liste = []
     for t in TRENDLER["trendler"]:
@@ -253,7 +217,6 @@ def trendler(cinsiyet=None):
 
 
 def mevsime_uyarla(kimlik, mevsim, VERI):
-    """Trendin baskın renklerini kişinin mevsim paletindeki en yakın renklerle değiştirir."""
     t = next((x for x in TRENDLER["trendler"] if x["kimlik"] == kimlik), None)
     if t is None:
         raise KeyError("Böyle bir trend yok.")
@@ -281,10 +244,7 @@ def mevsime_uyarla(kimlik, mevsim, VERI):
     return {"trend": t["baslik"], "mevsim": mevsim, "uyum": uyum, "yorum": yorum, "eslesmeler": eslesmeler}
 
 
-# ---------------------------------------------------------------- haber başlıkları
 def haber_basliklari(en_fazla=12, sure=3600):
-    """Moda sitelerinin RSS akışından son başlıkları alır (1 saat önbellekte tutulur).
-    İnternet yoksa boş liste ve açıklama döner; uygulama çalışmaya devam eder."""
     if time.time() - _haber_onbellegi["zaman"] < sure and _haber_onbellegi["haberler"]:
         return {"haberler": _haber_onbellegi["haberler"][:en_fazla], "hata": None}
     haberler, hatalar = [], []
@@ -300,7 +260,7 @@ def haber_basliklari(en_fazla=12, sure=3600):
                                      "tarih": (item.findtext("pubDate") or "")[:16]})
                 if sum(h["kaynak"] == kaynak for h in haberler) >= 6:
                     break
-        except Exception as hata:          # bir kaynak çalışmazsa diğerleriyle devam
+        except Exception as hata:
             hatalar.append(f"{kaynak}: {type(hata).__name__}")
     if haberler:
         _haber_onbellegi.update(zaman=time.time(), haberler=haberler, hata=None)
@@ -308,11 +268,7 @@ def haber_basliklari(en_fazla=12, sure=3600):
     return {"haberler": [], "hata": "Haber başlıkları alınamadı (internet bağlantısını kontrol et)."}
 
 
-# ---------------------------------------------------------------- rehber modülleri
-# Not: rehber_modulleri.json değişince sunucu kendini yeniler (baslat.bat: JSON dosyaları --reload-include ile tek tek yazılı)
 def rehber_modulleri(cinsiyet=None):
-    """Rehber modülleri. Kadın seçilince kadın modülleri, erkek seçilince erkek modülleri ve
-    herkese uygun ortak modüller (gözlük, yaka, bakım...) gösterilir; karşı cinsinki gösterilmez."""
     moduller = REHBER_MODULLERI["moduller"]
     if cinsiyet in ("kadin", "erkek"):
         moduller = [m for m in moduller if m["cinsiyet"] == cinsiyet] + \

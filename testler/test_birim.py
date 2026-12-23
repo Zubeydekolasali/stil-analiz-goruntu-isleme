@@ -1,12 +1,7 @@
-# test_birim.py - Görüntü işleme fonksiyonlarının birim testleri
-"""
-Kamera, model veya sunucu gerektirmeyen testler. Hem doğru girişleri hem de hatalı
-girişleri ve sınır değerlerini dener. Çalıştırma: python test_birim.py
-"""
 import sys
 from pathlib import Path
 
-PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+PROJE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJE))
 
 import traceback
@@ -27,7 +22,6 @@ def test(fonk):
     return fonk
 
 
-# ---------------- Ölçüden vücut tipi ----------------
 @test
 def olcu_kum_saati():
     assert olcuden_vucut_tipi(90, 65, 92)["tip"] == "Kum Saati"
@@ -71,10 +65,8 @@ def olcu_negatif_reddedilir():
     raise AssertionError("Negatif ölçü kabul edildi")
 
 
-# ---------------- Oranlardan vücut tipi (sınır değerleri) ----------------
 @test
 def oran_sinir_omuz_kalca_tolerans():
-    # tolerans 0,08: %7 fark dengeli, %9 fark ters üçgen
     assert AH.siniflandir(1.07, 0.70, 0.70 / 1.07) == "Kum Saati"
     assert AH.siniflandir(1.09, 0.70, 0.70 / 1.09) == "Ters Üçgen"
 
@@ -87,17 +79,15 @@ def oran_sinir_bel():
 
 @test
 def iki_siniflandirici_ayni():
-    # analiz_hatti ve ysa_vucut aynı kuralı kullanmalı
     rng = np.random.default_rng(0)
     for _ in range(500):
         ok, bk = rng.uniform(0.75, 1.25), rng.uniform(0.6, 1.1)
         assert AH.siniflandir(ok, bk, bk / ok) == kural_siniflandir(ok, bk, bk / ok)
 
 
-# ---------------- Ön işleme ----------------
 @test
 def gray_world_sapmayi_azaltir():
-    g = np.full((100, 100, 3), (90, 120, 170), np.uint8)   # sarı-turuncu ışık (BGR)
+    g = np.full((100, 100, 3), (90, 120, 170), np.uint8)
     cikti = gri_dunya_beyaz_dengesi(g)
     assert np.ptp(cikti.reshape(-1, 3).mean(0)) < np.ptp(g.reshape(-1, 3).mean(0))
 
@@ -116,7 +106,6 @@ def clahe_boyutu_korur():
     assert clahe_uygula(g).shape == g.shape
 
 
-# ---------------- Kalite kontrolü ----------------
 @test
 def kalite_karanligi_yakalar():
     assert "Ortam karanlık" in AH.kalite_raporu(np.full((240, 320, 3), 20, np.uint8))["uyarilar"]
@@ -130,7 +119,6 @@ def kalite_bulanikligi_yakalar():
     assert AH.kalite_raporu(net)["netlik"] > AH.kalite_raporu(bulanik)["netlik"]
 
 
-# ---------------- Yüz cilt maskesi ----------------
 @test
 def maske_gozleri_ve_dudagi_disarida_birakir():
     aci = np.linspace(0, 2 * np.pi, 478, endpoint=False)
@@ -138,12 +126,11 @@ def maske_gozleri_ve_dudagi_disarida_birakir():
     for grup, merkez in ((AH.SOL_GOZ, (160, 170)), (AH.SAG_GOZ, (240, 170)), (AH.DUDAK, (200, 270))):
         nk[grup] = np.array(merkez) + 12 * np.stack([np.cos(aci[:len(grup)] * 20), np.sin(aci[:len(grup)] * 20)], 1)
     maske = AH.yuz_cilt_maskesi((400, 400, 3), nk)
-    assert maske[170, 160] == 0 and maske[170, 240] == 0 and maske[270, 200] == 0   # göz ve dudak yok
-    assert maske[220, 200] == 255                                                    # yanak/burun var
-    assert maske[70, 200] == 0                                                       # saç çizgisi yok
+    assert maske[170, 160] == 0 and maske[170, 240] == 0 and maske[270, 200] == 0
+    assert maske[220, 200] == 255
+    assert maske[70, 200] == 0
 
 
-# ---------------- Öneriler ----------------
 @test
 def rapor_bilinmeyen_tipte_bos():
     r = stil_raporu("Uzaylı", "Kış")
@@ -162,7 +149,6 @@ def gerekce_uretilir():
     assert any("Kalçan omuzlarından %12 geniş" in s for s in k)
 
 
-# ---------------- Kullanıcı tercihleri ----------------
 @test
 def tercih_etek_istemeyene_etek_onerilmez():
     r = stil_raporu("Armut (Üçgen)", "Yaz", premium=True, etek_istemiyor=True)
@@ -185,10 +171,9 @@ def tercih_yoksa_rapor_degismez():
     assert stil_raporu("Kum Saati", "Kış", True) == stil_raporu("Kum Saati", "Kış", True, False, ())
 
 
-# ---------------- YSA ----------------
 @test
 def ysa_net_ornekte_kuralla_ayni():
-    sonuc = ysa_tahmin(1.20, 0.75)   # omuzlar çok geniş
+    sonuc = ysa_tahmin(1.20, 0.75)
     assert sonuc is not None, "ysa_agirliklar.npz yok: önce python ysa_vucut.py çalıştır"
     assert sonuc["tip"] == "Ters Üçgen" and sonuc["olasilik"] > 0.9
 
@@ -199,8 +184,6 @@ def ysa_olasiliklar_toplami_bir():
     assert abs(sum(p.values()) - 1) < 0.01
 
 
-
-# ---------------- Cinsiyet ve boy ----------------
 @test
 def cinsiyet_verilmezse_eski_sonuc():
     assert olcuden_vucut_tipi(90, 65, 92)["tip"] == olcuden_vucut_tipi(90, 65, 92, None, None)["tip"]
@@ -247,7 +230,6 @@ def erkek_raporunda_erkek_kombin_ve_foto():
     assert not any("etek" in p["metin"].lower() for k in r["kombinler"] for p in k["parcalar"])
 
 
-# ---------------- Keşfet ----------------
 @test
 def kesfet_trend_analizi_renk_ve_kesim():
     import kesfet
@@ -290,7 +272,7 @@ def delta_e_ayni_renk_sifir():
 @test
 def isik_sapmasi_sari_isigi_yakalar():
     import renk
-    sari = np.full((200, 200, 3), (90, 170, 210), np.uint8)       # BGR: sarı-turuncu ışık
+    sari = np.full((200, 200, 3), (90, 170, 210), np.uint8)
     notr = np.full((200, 200, 3), (150, 150, 150), np.uint8)
     assert renk.isik_rengi_sapmasi(sari)["uyari"] and renk.isik_rengi_sapmasi(notr)["uyari"] is None
 
@@ -311,7 +293,6 @@ def kesfet_kadin_secilince_erkek_trendi_yok():
     assert k and all(t["cinsiyet"] == "kadin" for t in k)
 
 
-# ---------------- Makyaj ve takı ----------------
 @test
 def makyaj_taki_kadin():
     from oneri_motoru import makyaj_taki
@@ -335,8 +316,6 @@ def raporda_makyaj_taki_var():
     assert r["makyaj_taki"]["makyaj"] and r["makyaj_taki"]["mevsim"] == "İlkbahar"
 
 
-
-# ---------------- Look-first sonuç: görünümler ve detay ----------------
 @test
 def gorunumler_her_mevsim_ve_cinsiyette_tam():
     from oneri_motoru import gorunumler
@@ -388,7 +367,7 @@ def rehber_madde_bazli_her_maddenin_kendi_gorseli_var():
         for b in m["bolumler"]:
             assert len(b["ogeler"]) == len(b["maddeler"]) > 0, b["baslik"]
             fotolar = [o["foto"] for o in b["ogeler"]]
-            assert len(set(fotolar)) == len(fotolar), b["baslik"]          # bölümde ortak görsel yok
+            assert len(set(fotolar)) == len(fotolar), b["baslik"]
             for o in b["ogeler"]:
                 assert o["baslik"] and o["aciklama"] and o["baslik"] != b["baslik"] or len(b["ogeler"]) == 1
                 assert (PROJE / o["foto"].replace("rehber-foto", "rehber_fotolar")).exists(), o["foto"]

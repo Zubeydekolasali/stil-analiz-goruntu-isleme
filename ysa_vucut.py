@@ -1,21 +1,3 @@
-# ysa_vucut.py - Vücut tipi için NumPy ile sıfırdan Yapay Sinir Ağı (Hafta 11)
-"""
-Hafta 11'deki Calculator_with_ANN örneğindeki yapı kullanıldı:
-  ReLU aktivasyonu, Xavier/Glorot ağırlık başlatma, ileri yayılım (feed forward),
-  geri yayılım (back propagation) ve gradyan inişi.
-Fark: çıktı katmanı 5 sınıflı softmax (5 vücut tipi), hata fonksiyonu çapraz entropi.
-
-Girdi (3 özellik): omuz/kalça, bel/kalça, bel/omuz oranları (mesafeden bağımsız)
-Çıktı: 5 vücut tipinin olasılıkları -> en yüksek olan tahmin, olasılığı güven
-
-ÖNEMLİ SINIRLILIK: Gerçek insanlardan toplanmış etiketli bir veri setimiz yok.
-Eğitim verisi, oranların gerçekçi aralıklarından rastgele üretilip kural tabanlı
-sınıflandırıcıyla etiketlendi. Yani YSA kuralları ÖĞRENİYOR; kurallardan daha doğru
-olamaz. Kazancı: sınırdaki ölçümlerde olasılık (güven) vermesi ve ders içeriğinin
-(Hafta 11) projede kullanılması. Bu, sunumda açıkça söylenmeli.
-
-Çalıştırma: python ysa_vucut.py   (eğitir, ölçer, ysa_agirliklar.npz ve raporlar/ysa_raporu.md yazar)
-"""
 from pathlib import Path
 
 import numpy as np
@@ -24,12 +6,10 @@ KLASOR = Path(__file__).parent
 AGIRLIK_DOSYASI = KLASOR / "ysa_agirliklar.npz"
 SINIFLAR = ["Kum Saati", "Armut (Üçgen)", "Ters Üçgen", "Dikdörtgen", "Elma (Oval)"]
 
-# body.py ile aynı karar eşikleri
 OMUZ_KALCA_TOLERANS, KUM_SAATI_BEL_ORANI, ELMA_BEL_ORANI = 0.08, 0.78, 0.92
 
 
 def kural_siniflandir(omuz_kalca, bel_kalca, bel_omuz):
-    """body.py'deki kural tabanlı sınıflandırıcının aynısı (etiket üretmek için)."""
     if bel_kalca >= ELMA_BEL_ORANI and bel_omuz >= ELMA_BEL_ORANI:
         return "Elma (Oval)"
     if abs(omuz_kalca - 1) <= OMUZ_KALCA_TOLERANS:
@@ -38,7 +18,6 @@ def kural_siniflandir(omuz_kalca, bel_kalca, bel_omuz):
 
 
 def veri_uret(n, tohum):
-    """Gerçekçi aralıklarda oran örnekleri üretir ve kuralla etiketler."""
     rng = np.random.default_rng(tohum)
     omuz_kalca = rng.uniform(0.78, 1.25, n)
     bel_kalca = rng.uniform(0.62, 1.08, n)
@@ -48,7 +27,6 @@ def veri_uret(n, tohum):
     return X, y
 
 
-# ----------------- Hafta 11'deki yardımcı fonksiyonlar -----------------
 def relu(x):
     return np.maximum(0, x)
 
@@ -58,18 +36,16 @@ def relu_turevi(x):
 
 
 def softmax(z):
-    z = z - z.max(axis=1, keepdims=True)   # sayısal taşmayı önler
+    z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
 
 
 class VucutYSA:
-    """Girdi(3) -> gizli katman(lar) ReLU -> çıktı(5) softmax"""
 
     def __init__(self, gizli=(16, 8), ogrenme_orani=0.05, tohum=42):
         rng = np.random.default_rng(tohum)
         boyutlar = [3, *gizli, len(SINIFLAR)]
-        # Xavier/Glorot başlatma: varyans = 2 / (giriş + çıkış)
         self.W = [rng.normal(0, np.sqrt(2 / (a + b)), (a, b)) for a, b in zip(boyutlar[:-1], boyutlar[1:])]
         self.b = [np.zeros((1, b)) for b in boyutlar[1:]]
         self.lr = ogrenme_orani
@@ -80,7 +56,6 @@ class VucutYSA:
         return (X - self.ort) / self.std
 
     def ileri(self, X):
-        """Feed forward: her katmanın çıktısını saklar (geri yayılım için)."""
         self.a = [X]
         self.z = []
         for i, (W, b) in enumerate(zip(self.W, self.b)):
@@ -90,7 +65,6 @@ class VucutYSA:
         return self.a[-1]
 
     def geri(self, y_onehot):
-        """Back propagation: softmax + çapraz entropinin türevi = tahmin - gerçek."""
         n = y_onehot.shape[0]
         delta = (self.a[-1] - y_onehot) / n
         for i in reversed(range(len(self.W))):
@@ -143,7 +117,6 @@ _model = None
 
 
 def ysa_tahmin(omuz_kalca, bel_kalca, bel_omuz=None):
-    """API ve uygulamalar için: {'tip', 'olasilik', 'olasiliklar'} ya da model yoksa None."""
     global _model
     if _model is None:
         if not AGIRLIK_DOSYASI.exists():
@@ -157,7 +130,6 @@ def ysa_tahmin(omuz_kalca, bel_kalca, bel_omuz=None):
             "olasiliklar": {s: round(float(v), 3) for s, v in zip(SINIFLAR, p)}}
 
 
-# ----------------- Değerlendirme metrikleri -----------------
 def karmasiklik_matrisi(gercek, tahmin, k=len(SINIFLAR)):
     m = np.zeros((k, k), int)
     for g, t in zip(gercek, tahmin):
@@ -192,7 +164,6 @@ def main():
     en_iyi = sonuclar[en_iyi_ad][0]
     en_iyi.kaydet()
 
-    # Ölçüm gürültüsüne dayanıklılık: oranlara ±0,02 standart sapmalı gürültü
     rng = np.random.default_rng(3)
     X_gurultu = X_test.copy()
     X_gurultu[:, :2] += rng.normal(0, 0.02, (len(X_test), 2))

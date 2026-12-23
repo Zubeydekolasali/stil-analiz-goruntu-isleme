@@ -1,24 +1,18 @@
-# oneri_motoru.py - Kural tabanlı stil öneri motoru
-# Vücut tipi + renk mevsimi bilgisinden kişisel stil raporu ve kombinler üretir.
 import json
 import re
 from pathlib import Path
 
 VERI = json.loads((Path(__file__).parent / "oneriler.json").read_text(encoding="utf-8"))
-# Erkek kullanıcılar için ad, öneri ve kombin şablonları (anahtarlar VERI ile aynı)
 VERI_ERKEK = json.loads((Path(__file__).parent / "oneriler_erkek.json").read_text(encoding="utf-8"))
 CINSIYETLER = ("kadin", "erkek")
 MAKYAJ_TAKI = json.loads((Path(__file__).parent / "makyaj_taki.json").read_text(encoding="utf-8"))
 GORUNUMLER = json.loads((Path(__file__).parent / "gorunumler.json").read_text(encoding="utf-8"))
 MEVSIM_DOSYA_ADI = {"Kış": "kis", "Yaz": "yaz", "İlkbahar": "ilkbahar", "Sonbahar": "sonbahar"}
 ROLLER = ("acik", "koyu", "vurgu", "notr")
-UCRETSIZ_KOMBIN_SAYISI = 1   # ücretsiz: 1 örnek kombin; gerisi Pro
+UCRETSIZ_KOMBIN_SAYISI = 1
 
 
 def olcuden_vucut_tipi(gogus, bel, kalca, cinsiyet=None, boy=None):
-    """Kullanıcının girdiği santimetre ölçülerinden vücut tipini hesaplar.
-    cinsiyet ('kadin' / 'erkek', isteğe bağlı): erkeklerde bel doğal olarak daha geniş olduğu için
-    eşikler farklıdır. boy (cm, isteğe bağlı): boy grubu ve boya göre öneriler eklenir."""
     if min(gogus, bel, kalca) <= 0:
         raise ValueError("Ölçüler sıfırdan büyük olmalı.")
     if cinsiyet is not None and cinsiyet not in CINSIYETLER:
@@ -49,35 +43,31 @@ def olcuden_vucut_tipi(gogus, bel, kalca, cinsiyet=None, boy=None):
     }
     if boy is not None:
         sonuc.update(boy_bilgisi(boy, cinsiyet))
-        oran = bel / boy                    # ölçü tutarlılık kontrolü (yanlış girişleri yakalar)
+        oran = bel / boy
         if not 0.3 <= oran <= 0.75:
             sonuc["uyari"] = "Bel ölçün boyuna göre olağan dışı görünüyor; ölçüleri santimetre olarak kontrol et."
     return sonuc
 
 
 def _erkek_vucut_tipi(gogus, bel, kalca):
-    """Erkek vücut tipi: omuz/göğüs, bel ve kalça farklarına göre."""
     if bel >= gogus * 0.95 and bel >= kalca * 0.95:
-        return "Elma (Oval)"            # Oval: bel göğüs ve kalçaya yakın ya da geniş
+        return "Elma (Oval)"
     if gogus - bel >= 20 and gogus - kalca > 5:
-        return "Ters Üçgen"             # V: geniş göğüs, dar bel
+        return "Ters Üçgen"
     if kalca - gogus > 3:
-        return "Armut (Üçgen)"          # Üçgen: kalça göğüsten geniş
+        return "Armut (Üçgen)"
     if gogus - bel >= 12:
-        return "Kum Saati"              # Dengeli (Trapez): göğüs belden belirgin geniş
+        return "Kum Saati"
     return "Dikdörtgen"
 
 
 def gorunen_ad(tip, cinsiyet=None):
-    """Vücut tipinin ekranda gösterilecek adı (erkeklerde erkek sınıflandırma adları)."""
     if cinsiyet == "erkek" and tip in VERI_ERKEK["vucut_tipleri"]:
         return VERI_ERKEK["vucut_tipleri"][tip]["ad"]
     return tip
 
 
 def boy_bilgisi(boy, cinsiyet=None):
-    """Boy grubunu (kısa / orta / uzun) ve boya göre oran önerilerini döndürür.
-    Sınırlar cinsiyete göre değişir; cinsiyet seçilmediyse ikisinin ortalaması kullanılır."""
     s = VERI_ERKEK["boy"]
     if cinsiyet in s:
         kisa, uzun = s[cinsiyet]["kisa"], s[cinsiyet]["uzun"]
@@ -92,7 +82,6 @@ def _renkleri_rollere_ayir(palet):
     return {rol: [r for r in palet if r["rol"] == rol] for rol in ROLLER}
 
 
-# Her kombin için gerçek bir insanın giydiği örnek fotoğraf: kombin_fotolar/<tip>_<sira>.jpg
 FOTO_KLASORU = Path(__file__).parent / "kombin_fotolar"
 TIP_DOSYA_ADI = {
     "Kum Saati": "kum_saati",
@@ -104,16 +93,12 @@ TIP_DOSYA_ADI = {
 
 
 def kombin_fotosu(tip, sira, cinsiyet=None):
-    """Kombinin örnek fotoğrafının sunucudaki adresi (yoksa None)."""
     on_ek = "erkek_" if cinsiyet == "erkek" else ""
     ad = f"{on_ek}{TIP_DOSYA_ADI.get(tip, '')}_{sira + 1}.jpg"
     return f"kombin-foto/{ad}" if (FOTO_KLASORU / ad).exists() else None
 
 
 def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
-    """Vücut tipine uygun kombin şablonlarını kişinin renk paletiyle doldurur.
-    kacinilan_renkler: kullanıcının istemediği renk adları; bir rolde (açık, koyu, vurgu, nötr)
-    hiç renk kalmazsa o rol paletteki istenen diğer renklerle doldurulur."""
     tip_bilgi = (VERI_ERKEK if cinsiyet == "erkek" else VERI)["vucut_tipleri"].get(tip)
     mevsim_bilgi = VERI["mevsimler"].get(mevsim)
     if tip_bilgi is None or mevsim_bilgi is None:
@@ -122,7 +107,7 @@ def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
     rol_renkleri = _renkleri_rollere_ayir(mevsim_bilgi["palet"])
     if kacinilan_renkler:
         kalan = [r for r in mevsim_bilgi["palet"] if r["ad"] not in set(kacinilan_renkler)]
-        if kalan:   # hepsi istenmiyorsa tercih uygulanamaz, palet aynen kullanılır
+        if kalan:
             istenen = _renkleri_rollere_ayir(kalan)
             rol_renkleri = {rol: istenen[rol] or kalan for rol in ROLLER}
     kombinler = []
@@ -132,7 +117,7 @@ def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
             metin = sablon[parca]
             rol = re.search(r"\{(\w+)\}", metin).group(1)
             adaylar = rol_renkleri[rol]
-            renk = adaylar[sira % len(adaylar)]  # her kombinde farklı renk
+            renk = adaylar[sira % len(adaylar)]
             parcalar.append({
                 "tur": parca,
                 "metin": metin.replace("{" + rol + "}", renk["ad"]),
@@ -145,12 +130,10 @@ def kombin_uret(tip, mevsim, kacinilan_renkler=(), cinsiyet=None):
     return kombinler
 
 
-# Her önerinin yanında gösterilen örnek fotoğraflar (rehber_fotolar/ornek, Unsplash)
 ORNEK_FOTO = {b: f"rehber-foto/ornek/oneri_{d}.jpg" for b, d in (
     ("Ruj", "ruj"), ("Allık", "allik"), ("Far", "far"), ("Göz kalemi", "goz_kalemi"),
     ("altin", "taki_altin"), ("gumus", "taki_gumus"), ("Kontrast", "kontrast"),
     ("Aksesuar", "aksesuar"), ("Bakım", "bakim"))}
-# Alt ton kartı: deri fotoğrafı yerine alt tonun renk karteli (gül, pembe, mürdüm, mavi + gümüş / şeftali, mercan + altın)
 ALT_TON_KARTELI = {"Soğuk": "rehber-foto/ornek/kartel_soguk.jpg", "Sıcak": "rehber-foto/ornek/kartel_sicak.jpg"}
 ALT_TON_NOTU = {
     "Soğuk": "Soğuk alt ton: gül, pembe, mürdüm ve mavi alt tonlu renkler; turuncu ve sarı alt tonlardan kaçın.",
@@ -163,8 +146,6 @@ def _alt_ton(mevsim):
 
 
 def makyaj_taki(mevsim, kontrast=None, tip=None, cinsiyet=None, boy=None):
-    """Renk mevsimine göre makyaj ve takı önerileri; kontrast, vücut tipi ve boyla kişiselleştirilir.
-    Kadın ya da belirtilmemiş profilde makyaj + takı, erkekte aksesuar + bakım notu döner."""
     m = MAKYAJ_TAKI["mevsimler"].get(mevsim)
     if m is None:
         return None
@@ -199,7 +180,6 @@ def makyaj_taki(mevsim, kontrast=None, tip=None, cinsiyet=None, boy=None):
 
 
 def _hex_lab(hx):
-    """#RRGGBB rengini CIELab'a çevirir (sRGB -> doğrusal RGB -> XYZ (D65) -> Lab)."""
     rgb = [int(hx[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     rgb = [((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92 for c in rgb]
     x = (0.4124 * rgb[0] + 0.3576 * rgb[1] + 0.1805 * rgb[2]) / 0.95047
@@ -210,8 +190,6 @@ def _hex_lab(hx):
 
 
 def uyum_puani(renkler, mevsim):
-    """Görünümün renklerinin kişinin paletine ne kadar yakın olduğu (%50-99).
-    Her renk için paletteki en yakın renge ΔE (CIE76) bulunur; ortalama uzaklık arttıkça puan düşer."""
     palet = [_hex_lab(r["hex"]) for r in VERI["mevsimler"][mevsim]["palet"]]
     uzakliklar = []
     for hx in renkler:
@@ -222,8 +200,6 @@ def uyum_puani(renkler, mevsim):
 
 
 def gorunumler(mevsim, cinsiyet=None, kontrast=None):
-    """Sonuç ekranının 'look-first' kartları: Günlük / Ofis / Gece görünümleri (makyaj, kombin,
-    aksesuar, görsel, uyum puanı) ve 'Makyaj & Stil Detayı' ekranının içeriği."""
     if mevsim not in GORUNUMLER["detay"]:
         return None
     kitle = "erkek" if cinsiyet == "erkek" else "kadin"
@@ -257,9 +233,6 @@ def gorunumler(mevsim, cinsiyet=None, kontrast=None):
 
 def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kacinilan_renkler=(),
                 cinsiyet=None, boy=None, kontrast=None):
-    """Uygulamada gösterilecek tam rapor. Ücretsiz kullanıcıya 1 örnek kombin gösterilir (gerisi Pro).
-    Kullanıcı tercihleri: etek_istemiyor (etekli kombinler çıkarılır),
-    kacinilan_renkler (bu renkler kombinlerde kullanılmaz)."""
     rapor = {"vucut": None, "renk": None, "kombinler": [], "kilitli_kombin_sayisi": 0, "tercih_notu": None}
 
     if tip in VERI["vucut_tipleri"]:
@@ -299,7 +272,6 @@ def stil_raporu(tip=None, mevsim=None, premium=False, etek_istemiyor=False, kaci
 
 
 def gerekceli_kurallar(tip, mevsim, omuz_kalca=None, bel_kalca=None, alt_ton=None, guven=None, cinsiyet=None):
-    """Etiketin yanında NEDEN'ini de veren kesim ve renk kuralları."""
     kurallar = []
     if guven is not None and guven < 0.55:
         kurallar.append("Not: Ölçüm güveni düşük; sonucu daha iyi ışıkta tekrar çekerek doğrula.")
@@ -333,7 +305,6 @@ def gerekceli_kurallar(tip, mevsim, omuz_kalca=None, bel_kalca=None, alt_ton=Non
 
 
 def rehber():
-    """Rehber ekranı için tüm vücut tipleri ve renk mevsimleri."""
     return {
         "vucut_tipleri": [{"ad": ad, **{k: v for k, v in b.items() if k != "kombinler"}}
                           for ad, b in VERI["vucut_tipleri"].items()],
@@ -342,7 +313,6 @@ def rehber():
 
 
 if __name__ == "__main__":
-    # Hızlı deneme: python oneri_motoru.py
     print(olcuden_vucut_tipi(90, 65, 95))
     rapor = stil_raporu("Armut (Üçgen)", "Sonbahar")
     for k in rapor["kombinler"]:

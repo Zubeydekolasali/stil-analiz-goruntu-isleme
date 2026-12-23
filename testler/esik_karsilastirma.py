@@ -1,14 +1,7 @@
-# esik_karsilastirma.py - Sabit eşik (127) ile Otsu eşiklemenin karşılaştırılması
-"""
-Her tam boy örnek fotoğraf 9 koşulda (tekrarlanabilirlik_testi.py ile aynı) iki eşik
-yöntemiyle analiz edilir. Ölçülen: kaç koşulda ölçüm yapılabildi, vücut tipi temel
-koşuldakiyle ne sıklıkla aynı kaldı, omuz/kalça oranının sapması.
-Çalıştırma: python esik_karsilastirma.py   ->  esik_karsilastirma.md
-"""
 import sys
 from pathlib import Path
 
-PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+PROJE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJE))
 
 import glob

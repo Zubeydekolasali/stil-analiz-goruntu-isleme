@@ -1,12 +1,7 @@
-# api_testleri.py - Çalışan sunucuya karşı API testleri (başarılı + hatalı girişler)
-"""
-Önce sunucuyu başlat (baslat.bat), sonra: python api_testleri.py
-Her test beklenen HTTP kodunu ve cevabın içeriğini kontrol eder.
-"""
 import sys
 from pathlib import Path
 
-PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+PROJE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJE))
 
 import json
@@ -45,7 +40,6 @@ FOTO_VUCUT = (KLASOR / "ornek_fotolar" / "vucut_3.jpg").read_bytes()
 FOTO_YUZ = (KLASOR / "ornek_fotolar" / "yuz_2.jpg").read_bytes()
 
 TESTLER = [
-    # (ad, fonksiyon, beklenen kod, ek kontrol)
     ("Sağlık kontrolü", lambda: istek("/health"), 200, lambda c: c["durum"] == "calisiyor"),
     ("Tam boy fotoğraf analizi", lambda: istek("/analyze?mod=vucut", dosya=FOTO_VUCUT), 200,
      lambda c: c["vucut"]["basarili"] and c["vucut"]["tip"]),

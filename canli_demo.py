@@ -1,19 +1,3 @@
-# canli_demo.py - Kamera ile CANLI görüntü işleme laboratuvarı
-"""
-Stil Analiz projesinin görüntü işleme adımlarını bilgisayar kamerasıyla canlı gösterir.
-
-Çalıştırma: masaüstündeki "Canli Kamera Demo" dosyasına çift tıkla
-           (ya da Anaconda Prompt: conda activate stilanaliz  ->  python canli_demo.py)
-
-Kullanım: Sağdaki paneldeki adımlara ve butonlara FAREYLE tıkla.
-Klavye kısayolları (pencere seçiliyken): 1-6 adımlar · S fotoğraf çek · K kayıtlar · Q çıkış
-
-İki ayrı hat çalışır:
-  • Canlı önizleme : küçültülmüş karede hızlı takip (MediaPipe VIDEO modu), ekrana çizim
-  • Tam analiz     : "Fotoğraf çek" ile 3 sn geri sayım, 5 tam çözünürlüklü kare,
-                     arka planda (pencere donmadan) analiz, çoğunluk oyu + güven skoru,
-                     sonuçlar canli_kayitlar klasörüne ve gecmis.json dosyasına kaydedilir.
-"""
 import json
 import os
 import threading
@@ -36,12 +20,11 @@ from skin import _ten_tonu
 KLASOR = Path(__file__).parent
 KAYIT_KLASORU = KLASOR / "canli_kayitlar"
 KAMERA_NO = 0
-GORUNTU_GENISLIGI = 1120          # ekrandaki önizleme genişliği
-TAKIP_GENISLIGI = 640             # canlı takip bu genişlikte yapılır (hız için)
+GORUNTU_GENISLIGI = 1120
+TAKIP_GENISLIGI = 640
 PANEL_GENISLIGI = 440
 KENAR = 24
 
-# ---------------- Renkler (RGB) ----------------
 FILDISI = (250, 246, 239)
 KART = (243, 236, 226)
 CIZGI = (226, 214, 199)
@@ -62,9 +45,6 @@ ADIMLAR = [
 ]
 
 
-# =====================================================================
-# Yazı tipleri
-# =====================================================================
 def _font(adaylar, boyut):
     for ad in adaylar:
         for yol in (f"C:/Windows/Fonts/{ad}", f"/usr/share/fonts/truetype/dejavu/{ad}"):
@@ -101,11 +81,7 @@ def _kisalt(ciz, metin, font, genislik):
     return metin
 
 
-# =====================================================================
-# Önizleme üstü çizimler (PIL ile Türkçe karakterli)
-# =====================================================================
 def hap_yaz(bgr, isler):
-    """isler: [(x, y, metin), ...] yarı saydam koyu hap etiketler."""
     pil = Image.fromarray(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
     katman = Image.new("RGBA", pil.size, (0, 0, 0, 0))
     c = ImageDraw.Draw(katman)
@@ -142,9 +118,6 @@ def bildirim_ciz(bgr, metin):
     return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
 
-# =====================================================================
-# MediaPipe (canlı önizleme hattı: VIDEO modu)
-# =====================================================================
 _poz_bulucu = None
 _yuz_bulucu = None
 
@@ -182,12 +155,7 @@ def yuz_tespit(kucuk, zaman_ms, hedef_boyut):
     return np.array([[n.x * w, n.y * h] for n in sonuc.face_landmarks[0]], dtype=np.float32)
 
 
-# =====================================================================
-# Adımlar: her biri (görsel, sol_kart, sag_kart, palet, ipucu) döndürür
-# kart = [(etiket, değer), ...]
-# =====================================================================
 class Canli:
-    """Canlı önizlemede kareler arası taşınan bilgiler."""
     govde = AH.GovdeOrtalayici(15)
     ten = deque(maxlen=12)
     kalite = None
@@ -276,7 +244,6 @@ def adim_vucut(kare, noktalar, maske):
     if siluet is None:
         return kare, [("Durum", "Silüet yok")], bos_sag, [], "Sade bir arka plan önünde dur."
 
-    # Eğim düzeltme: omuz çizgisi yatay olacak şekilde döndür
     duz, M, egim = AH.egim_duzelt(siluet, p(body.SOL_OMUZ), p(body.SAG_OMUZ))
     so, sa = AH.noktayi_donustur(M, p(body.SOL_OMUZ)), AH.noktayi_donustur(M, p(body.SAG_OMUZ))
     ko, ka = AH.noktayi_donustur(M, p(body.SOL_KALCA)), AH.noktayi_donustur(M, p(body.SAG_KALCA))
@@ -369,11 +336,7 @@ def adim_kenar(kare):
     return gorsel, sol, kalite_karti(Canli.kalite), [], "Arka plandaki kenar yoğunluğu kaliteyi etkiler."
 
 
-# =====================================================================
-# Tam çözünürlüklü analiz hattı (arka plan iş parçacığı)
-# =====================================================================
 def tam_analiz(kareler):
-    """5 tam çözünürlüklü kareyi analiz eder, çoğunluk oyu ve güven skoru üretir."""
     KAYIT_KLASORU.mkdir(exist_ok=True)
     zaman = datetime.now().strftime("%Y%m%d_%H%M%S")
     kaliteler = [AH.kalite_raporu(k) for k in kareler]
@@ -431,7 +394,6 @@ def tam_analiz(kareler):
         (KAYIT_KLASORU / f"{zaman}_renk.jpg").write_bytes(renk_gorsel)
     (KAYIT_KLASORU / f"{zaman}_rapor.json").write_text(json.dumps(rapor, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Yerel geçmiş: her analiz gecmis.json dosyasına eklenir
     gecmis_yolu = KAYIT_KLASORU / "gecmis.json"
     try:
         gecmis = json.loads(gecmis_yolu.read_text(encoding="utf-8"))
@@ -455,14 +417,11 @@ def rapor_ozeti(rapor):
     return "Kaydedildi · " + (" · ".join(parcalar) if parcalar else "kişi/yüz bulunamadı")
 
 
-# =====================================================================
-# Sağ panel
-# =====================================================================
 class Arayuz:
     def __init__(self):
         self.aktif = "1"
-        self.butonlar = []          # (x1, y1, x2, y2, eylem) panel koordinatında
-        self.istek = None           # fareyle tıklanan eylem
+        self.butonlar = []
+        self.istek = None
 
     def tikla(self, x, y):
         for x1, y1, x2, y2, eylem in self.butonlar:
@@ -472,7 +431,6 @@ class Arayuz:
 
 
 def gosterge_durumlari(kalite, analiz_calisiyor, kisi_var):
-    """Üstteki ince göstergenin 4 parçası: (ad, durum) durum: iyi / uyari / bos."""
     return [
         ("Kamera", "iyi"),
         ("Işık", "iyi" if kalite["isik"] >= 0.55 else "uyari"),
@@ -489,11 +447,9 @@ def panel_ciz(arayuz, yukseklik, sol_kart, sag_kart, palet, ipucu, gosterge, fps
     x0, x1 = KENAR, W - KENAR
     c.line((0, 0, 0, yukseklik), fill=CIZGI, width=1)
 
-    # --- Başlık ---
     c.text((x0, 14), "Stil Analiz", font=F_LOGO, fill=BORDO)
     c.text((x0, 45), "Görüntü işleme laboratuvarı", font=F_ALT, fill=YUMUSAK)
 
-    # --- Modül durum göstergesi (ince çizgi + küçük etiket) ---
     y = 72
     parca = (x1 - x0 - 3 * 8) / 4
     renkler = {"iyi": BORDO, "uyari": KARAMEL, "bos": KUM, "calisiyor": BORDO_ACIK}
@@ -502,7 +458,6 @@ def panel_ciz(arayuz, yukseklik, sol_kart, sag_kart, palet, ipucu, gosterge, fps
         c.rounded_rectangle((px, y, px + parca, y + 3), radius=2, fill=renkler[durum])
         c.text((px, y + 8), ad.upper(), font=F_ETIKET, fill=METIN if durum != "bos" else YUMUSAK)
 
-    # --- Adımlar ---
     y = 104
     c.text((x0, y), "ADIMLAR", font=F_ETIKET, fill=KARAMEL)
     y += 16
@@ -524,7 +479,6 @@ def panel_ciz(arayuz, yukseklik, sol_kart, sag_kart, palet, ipucu, gosterge, fps
         arayuz.butonlar.append((x0, y, x1, y + satir, no))
         y += satir + ara
 
-    # --- Ölçümler: iki mini kart ---
     y += 8
     c.text((x0, y), "ÖLÇÜMLER", font=F_ETIKET, fill=KARAMEL)
     mod = "Tam analiz sürüyor" if analiz_calisiyor else "Canlı önizleme"
@@ -543,7 +497,6 @@ def panel_ciz(arayuz, yukseklik, sol_kart, sag_kart, palet, ipucu, gosterge, fps
             c.text((kx + 12, ty + 14), _kisalt(c, deger, F_KART_DEGER, kart_w - 24), font=F_KART_DEGER, fill=METIN)
     y += kart_h + 10
 
-    # --- Palet (renk adımında) ya da ipucu ---
     if palet:
         hucre = (x1 - x0) / 8
         for i, (ad, hx) in enumerate(palet[:8]):
@@ -554,7 +507,6 @@ def panel_ciz(arayuz, yukseklik, sol_kart, sag_kart, palet, ipucu, gosterge, fps
         y += 4
     c.text((x0, y), _kisalt(c, ipucu, F_ALT, x1 - x0), font=F_ALT, fill=YUMUSAK)
 
-    # --- Alt durum satırı: butonlar ve FPS hapı ---
     by = yukseklik - 50
     c.line((x0, by - 12, x1, by - 12), fill=CIZGI, width=1)
     dugmeler = [("cek", "●  Fotoğraf çek", True), ("kayit", "Kayıtlar", False), ("cikis", "Çıkış", False)]
@@ -577,19 +529,15 @@ def panel_ciz(arayuz, yukseklik, sol_kart, sag_kart, palet, ipucu, gosterge, fps
     return cv2.cvtColor(np.array(pil), cv2.COLOR_RGB2BGR)
 
 
-# =====================================================================
-# Ana döngü
-# =====================================================================
 def kayitlari_ac():
     KAYIT_KLASORU.mkdir(exist_ok=True)
     try:
-        os.startfile(str(KAYIT_KLASORU))  # Windows
+        os.startfile(str(KAYIT_KLASORU))
     except AttributeError:
         print(f"Kayıtlar: {KAYIT_KLASORU}")
 
 
 def ekran_olcegi(genislik, yukseklik):
-    """Pencere ekrana sığsın diye küçültme oranı (1 = küçültme yok)."""
     try:
         import ctypes
         ekran_w = ctypes.windll.user32.GetSystemMetrics(0)
@@ -610,8 +558,6 @@ def main():
     kamera.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 
     pencere = "Stil Analiz - Canli Goruntu Isleme"
-    # Pencere ekrana sığmazsa Windows onu kaba biçimde küçültür ve ince harfler (l, i) kaybolur.
-    # Bu yüzden kareyi önceden ekran boyutuna INTER_AREA ile biz küçültüp ölçeklemesiz gösteriyoruz.
     cv2.namedWindow(pencere, cv2.WINDOW_AUTOSIZE)
     olcek = ekran_olcegi(GORUNTU_GENISLIGI + PANEL_GENISLIGI, int(GORUNTU_GENISLIGI * 9 / 16))
     arayuz = Arayuz()
@@ -628,14 +574,14 @@ def main():
     toplanan = []
     is_parcacigi, sonuc_kutusu = None, {}
     kare_no = 0
-    print(__doc__)
+    print("Canli kamera gosterimi. Klavye: 1-6 adimlar, S fotograf cek, K kayitlar, Q cikis")
 
     while True:
         ok, ham = kamera.read()
         if not ok:
             print("Kameradan görüntü alınamadı.")
             break
-        ham = cv2.flip(ham, 1)                       # tam çözünürlük (analiz hattı)
+        ham = cv2.flip(ham, 1)
         kamera_boyutu = (ham.shape[1], ham.shape[0])
         kare = cv2.resize(ham, (GORUNTU_GENISLIGI, int(ham.shape[0] * GORUNTU_GENISLIGI / ham.shape[1])))
         kucuk = cv2.resize(ham, (TAKIP_GENISLIGI, int(ham.shape[0] * TAKIP_GENISLIGI / ham.shape[1])))
@@ -643,7 +589,6 @@ def main():
         son_zaman = zaman_ms
         kare_no += 1
 
-        # Kalite kontrolü her 5 karede bir (hız için)
         if Canli.kalite is None or kare_no % 5 == 0:
             Canli.kalite = AH.kalite_raporu(kucuk)
 
@@ -668,12 +613,11 @@ def main():
                 gorsel, sol, sag, palet, ipucu = adim_renk(kare, nk)
             else:
                 gorsel, sol, sag, palet, ipucu = adim_kenar(kare)
-        except Exception as hata:  # gösterim sırasında program çökmesin
+        except Exception as hata:
             gorsel, sol, sag, palet, ipucu = kare, [("Hata", str(hata)[:40])], [], [], "Bir hata oluştu."
 
         simdi = time.time()
 
-        # --- Fotoğraf çekme: geri sayım -> 5 tam çözünürlüklü kare -> arka planda analiz ---
         if geri_sayim_bitis is not None:
             kalan = geri_sayim_bitis - simdi
             if kalan > 0:
@@ -718,7 +662,6 @@ def main():
             tam = cv2.resize(tam, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA)
         cv2.imshow(pencere, tam)
 
-        # --- Klavye ve fare ---
         tus = cv2.waitKey(1) & 0xFF
         eylem = arayuz.istek
         arayuz.istek = None

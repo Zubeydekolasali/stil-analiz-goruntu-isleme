@@ -1,19 +1,7 @@
-# tekrarlanabilirlik_testi.py - Farklı ışık ve açılarda sonuç ne kadar tutarlı?
-"""
-Her örnek fotoğraf 9 farklı koşulda yeniden üretilir (karanlık, parlak, sarı ışık, mavi ışık,
-±7° eğim, uzak çekim, bulanık) ve analiz tekrar edilir. Ölçülen:
-  • Etiket tutarlılığı : değişik koşulda da aynı vücut tipi / alt ton çıkıyor mu? (%)
-  • Ölçüm sapması      : oranların ve LAB renk açısının standart sapması
-  • Eski ve yeni yöntem: maskesiz ten ölçümü (renk.py) ile maskeli + yüz dışı beyaz dengeli
-                         ölçümün (analiz_hatti.py) karşılaştırması
-Sonuç: test_raporu.md ve test_sonuclari.csv
-
-Çalıştırma: python tekrarlanabilirlik_testi.py
-"""
 import sys
 from pathlib import Path
 
-PROJE = Path(__file__).resolve().parent.parent   # proje ana klasörü (testler/ klasörünün bir üstü)
+PROJE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJE))
 
 import csv
@@ -68,7 +56,7 @@ def ten_olc_iki_yontem(goruntu):
     if nk is None:
         return None, None
     x, y, w, h = cv2.boundingRect(nk[R.YUZ_OVALI].astype(np.int32))
-    eski = R._cilt_analizi(g, nk, w, g.copy())                       # maskesiz, beyaz dengesiz
+    eski = R._cilt_analizi(g, nk, w, g.copy())
     yeni = AH.ten_olc(g, AH.yuz_cilt_maskesi(g.shape, nk), AH.sac_parlakligi(g, nk))
     return eski, yeni
 

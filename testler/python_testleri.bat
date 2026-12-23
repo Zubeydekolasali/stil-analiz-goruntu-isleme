@@ -1,6 +1,4 @@
 @echo off
-rem Goruntu isleme testlerinin hepsini calistirir. Sonuc: testler\son_test_sonucu.txt
-rem Not: API testleri icin sunucu (baslat.bat) acik olmali.
 cd /d "%~dp0.."
 call "%USERPROFILE%\anaconda3\Scripts\activate.bat" stilanaliz
 set LOG=testler\son_test_sonucu.txt
